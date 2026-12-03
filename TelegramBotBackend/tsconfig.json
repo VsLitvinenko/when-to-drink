@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "module": "NodeNext",
-    "baseUrl": "src",
+    "rootDir": "src",
     "outDir": "dist",
     "sourceMap": true,
     "noImplicitAny": true,

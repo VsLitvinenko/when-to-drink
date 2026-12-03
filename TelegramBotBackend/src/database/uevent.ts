@@ -43,13 +43,15 @@ export const UEventSchema = new mongoose.Schema({
   },
 });
 
-UEventSchema.pre('save', function(next) {
+UEventSchema.pre('save', function() {
   this.updatedAt = new Date();
-  next();
 });
 
-UEventSchema.post('findOneAndDelete', function(doc, next) {
-  deleteVotesByEvent(doc._id).then(() => next());
+UEventSchema.post('findOneAndDelete', async function(doc) {
+  if (!doc) {
+    return;
+  }
+  await deleteVotesByEvent(doc._id);
 });
 
 export const UEventModel = mongoose.model('UEvent', UEventSchema);
@@ -81,8 +83,8 @@ export const deleteEventById = (id: any) => UEventModel.findByIdAndDelete(id);
 
 export const updateEvent = (id: any, val: PEvent) =>
   UEventModel.findByIdAndUpdate(id, val, { new: true })
-    .then((event) => event.save())
-    .then((event) => event.toObject());
+    .then((event) => event?.save())
+    .then((event) => event?.toObject());
 
 export const addVoteToEvent = (eventId: any, voteId: any) =>
   UEventModel.updateOne(

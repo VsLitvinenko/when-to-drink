@@ -1,11 +1,14 @@
 import { env } from '../../env';
-import { updateReportById } from '../../database';
+import { IReportDb, updateReportById } from '../../database';
 import { handleBotError, notifyUserAboutReportStatus } from '../../telegram';
 import TelegramBot from 'node-telegram-bot-api';
 
 
-export const updateReportCommandHandle = async (bot: TelegramBot, chatId: number, user?: TelegramBot.User) => {
-  if (user.id !== env.tgAdminId()) { return; }
+export const updateReportCommandHandle = async (bot: TelegramBot, chatId: number, user: TelegramBot.User) => {
+  if (user?.id !== env.tgAdminId()) {
+    return;
+  }
+  
   const msgText = '*reportId*\n*status*\n*developerNotes*';
   const options: TelegramBot.SendMessageOptions = { reply_markup: { force_reply: true, selective: true } };
   const msgToReply = await bot.sendMessage(chatId, msgText, options);
@@ -14,9 +17,13 @@ export const updateReportCommandHandle = async (bot: TelegramBot, chatId: number
     try {
       clearTimeout(timeout);
       bot.removeReplyListener(listener);
+      if (!reply.text) {
+        throw new Error('TgUpdateReportHandler: Wrong reply text');
+      }
+
       const [reportId, status, developerNotes] = reply.text.split('\n');
       const updated = await updateReportById(reportId, { status: status as any, developerNotes });
-      await notifyUserAboutReportStatus(updated);
+      await notifyUserAboutReportStatus(updated as IReportDb);
       bot.sendMessage(chatId, `Report ${reportId} updated successfully.`, { reply_markup: { remove_keyboard: true } });
     } catch (e) {
       await handleBotError(reply, e);

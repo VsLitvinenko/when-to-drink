@@ -44,7 +44,12 @@ export async function eventGetInfoHandle(
       'lastName',
       'photoUrl',
     ]);
-    
+
+  if (!event || !event.id) {
+    res.status(404);
+    throw new Error('Cannot find event');
+  }
+
   const requestUserTgId = getAuthData(res)?.user?.id;
   const creator = event.creator;
   res.status(200).json({

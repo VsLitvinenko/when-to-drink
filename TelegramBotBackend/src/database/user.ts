@@ -20,9 +20,8 @@ export const UserSchema = new mongoose.Schema({
   photoUrl: String,
 });
 
-UserSchema.pre('save', function(next) {
+UserSchema.pre('save', function() {
   this.updatedAt = new Date();
-  next();
 });
 
 UserSchema.virtual('fullName').get(function() {
@@ -33,10 +32,10 @@ export const UserModel = mongoose.model('User', UserSchema);
 
 export interface IUser {
   tgId: number;
-  username: string;
-  firstName: string;
-  lastName: string;
-  photoUrl: string;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+  photoUrl?: string;
 };
 
 export interface IUserDb extends IUser {
@@ -54,5 +53,5 @@ export const createUser = (val: IUser) => new UserModel(val).save().then((user) 
 
 export const updateUser = (id: any, val: PUser) =>
   UserModel.findByIdAndUpdate(id, val, { new: true })
-    .then((user) => user.save())
-    .then((user) => user.toObject());
+    .then((user) => user?.save())
+    .then((user) => user?.toObject());

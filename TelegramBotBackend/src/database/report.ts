@@ -37,10 +37,10 @@ export interface IReportDb {
   userTgId: number;
   chatId: number;
   description: string;
-  screenshot?: string;
+  screenshot?: string | null;
   createdAt: Date;
   status: 'open' | 'in_progress' | 'resolved';
-  developerNotes?: string;
+  developerNotes?: string | null;
 }
 
 export const createReport = async (userTgId: number, chatId: number, description: string, screenshot?: string) => {
@@ -50,6 +50,6 @@ export const createReport = async (userTgId: number, chatId: number, description
 
 export const updateReportById = async (reportId: string, updateData: Partial<IReportDb>) => {
   return await ReportModel.findByIdAndUpdate(reportId, updateData, { new: true })
-    .then((report) => report.save())
-    .then((report) => report.toObject());
+    .then((report) => report?.save())
+    .then((report) => report?.toObject());
 };

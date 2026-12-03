@@ -37,14 +37,13 @@ export const UVoteSchema = new mongoose.Schema({
   },
 });
 
-UVoteSchema.pre('save', function(next) {
+UVoteSchema.pre('save', function() {
   this.updatedAt = new Date();
-  next();
 });
 
-UVoteSchema.post('save', function(doc, next) {
+UVoteSchema.post('save', async function(doc) {
   // add vote push only unique vote ids
-  addVoteToEvent(doc.event, doc._id).then(() => next());
+  await addVoteToEvent(doc.event, doc._id);
 });
 
 export const UVoteModel = mongoose.model('UVote', UVoteSchema);
@@ -81,5 +80,5 @@ export const deleteVotesByEvent = (event: any) => UVoteModel.deleteMany({ event 
 
 export const updateVote = (id: any, val: PVote) =>
   UVoteModel.findByIdAndUpdate(id, val, { new: true })
-    .then((vote) => vote.save())
-    .then((vote) => vote.toObject());
+    .then((vote) => vote?.save())
+    .then((vote) => vote?.toObject());

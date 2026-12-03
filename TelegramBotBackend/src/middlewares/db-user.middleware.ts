@@ -13,6 +13,10 @@ export const dbUserMiddleware: RequestHandler = async (req, res, next) => {
   }
   try {
     const authData = getAuthData(res);
+    if (!authData || !authData.user) {
+      throw new Error('dbUserMiddleware: no tg auth data');
+    }
+
     const dbId = await isTgUserExist(authData.user.id);
     const iUser: IUser = {
       tgId: authData.user.id,
@@ -22,6 +26,10 @@ export const dbUserMiddleware: RequestHandler = async (req, res, next) => {
       photoUrl: authData.user.photo_url,
     };
     const user = await (!dbId ? createUser(iUser) : updateUser(dbId, iUser));
+    if (!user) {
+      throw new Error('dbUserMiddleware: cannot create/find user');
+    }
+
     console.log(`database user ${!dbId ? 'created' : 'updated'}`, user);
     logger.info(`database user ${!dbId ? 'created' : 'updated'}`, user);
     res.locals[userIdKey] = user._id;

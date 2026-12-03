@@ -2,7 +2,7 @@ import TelegramBot from 'node-telegram-bot-api';
 import { Localization, LocalizationPreset, LocalizationSet } from '../../localize/localize.model';
 
 
-export const getTgLocalize = (user: TelegramBot.User): Localization => {
+export const getTgLocalize = (user?: TelegramBot.User): Localization => {
   const loc = user?.language_code as Localization;
   return LocalizationSet.has(loc) ? loc : Localization.en;
 };

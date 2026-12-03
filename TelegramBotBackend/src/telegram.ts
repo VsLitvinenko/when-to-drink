@@ -22,6 +22,10 @@ const bot = new TelegramBot(env.tgToken(), { polling: true });
 
 export const initTgBot = () => {
   bot.on('message', async (msg) => {
+    if (!msg.from) {
+      return;
+    }
+    
     try {
       const chatId = msg.chat.id;
       const text = msg.text;
@@ -63,6 +67,10 @@ export const getBotUrl = async () => {
 };
 
 export const sendMessageOnCreateEvent = async (data: InitData, event: IEventDb) => {
+  if (!data.user) {
+    return;
+  }
+
   try {
     const botUrl = await getBotUrl();
     const loc = getTgLocalize(data.user as any);

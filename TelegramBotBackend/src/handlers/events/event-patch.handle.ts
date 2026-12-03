@@ -39,7 +39,13 @@ export async function eventPatchHandle(
     res.status(403);
     throw new Error('You have no rights to modify this event');
   }
+
   const newEvent = await updateEvent(event._id, body);
+  if (!newEvent) {
+    res.status(500);
+    throw new Error('Failed to update event');
+  }
+
   console.log('event updated', newEvent);
   logger.info('event updated', newEvent);
   res.status(200).json({
@@ -47,7 +53,7 @@ export async function eventPatchHandle(
     name: newEvent.name,
     starts: format(newEvent.starts, 'yyyy-MM-dd'),
     ends: format(newEvent.ends, 'yyyy-MM-dd'),
-    description: newEvent.description,
+    description: newEvent.description ?? undefined,
     specifyDaysOfWeek: newEvent.specifyDaysOfWeek,
     isoDaysOfWeek: newEvent.isoDaysOfWeek,
   }); 
