@@ -70,7 +70,7 @@ export class VoteHandleClickDirective implements AfterViewInit {
       case VoteType.Maybe:
         this.data.maybeDates().add(date);
         break;
-      case VoteType.Time:
+      case VoteType.Time: {
         // open time modal and wait for user input
         buttonEl.style.opacity = '0.7';
         const action = new Promise<TimeModalDataParam>((resolve) => {
@@ -94,6 +94,7 @@ export class VoteHandleClickDirective implements AfterViewInit {
         };
         this.data.timeDates().set(date, voteDate);
         break;
+      }
     }
   }
 }

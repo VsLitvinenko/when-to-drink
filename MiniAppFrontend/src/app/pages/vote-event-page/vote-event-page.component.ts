@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, viewChild } from '@angular/core';
-import { IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView, ViewDidLeave, ViewWillEnter } from '@ionic/angular/standalone';
+import { IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView, ViewDidLeave, ViewWillEnter } from '@ionic/angular';
 import { EventMainInfoComponent } from 'src/app/features/event-main-info';
 import { ResultFiltersComponent } from 'src/app/features/result-filters';
 import { VoteCalendarComponent } from 'src/app/features/vote-calendar';

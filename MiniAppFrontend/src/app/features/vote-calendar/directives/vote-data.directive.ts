@@ -1,7 +1,7 @@
 import { AfterViewInit, computed, Directive, effect, ElementRef, inject, Input, OnDestroy, signal } from '@angular/core';
-import { IonDatetime } from '@ionic/angular/standalone';
+import { IonDatetime } from '@ionic/angular';
 import { VoteDate, VoteType } from '../models';
-import { map, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { groupBy } from 'lodash';
 import { format } from 'date-fns';
 

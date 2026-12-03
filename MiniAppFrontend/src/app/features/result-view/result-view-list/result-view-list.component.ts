@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { SharedFeatureModule } from 'src/app/shared';
 import { ResultViewDirective } from '../result-view.directive';
 import { ResultDateInfoModalComponent } from '../components';
@@ -15,7 +15,7 @@ import { ResultViewHelpers } from '../models';
     ResultDateInfoModalComponent,
   ],
 })
-export class ResultViewListComponent  implements OnInit {
+export class ResultViewListComponent {
   private readonly data = inject(ResultViewDirective);
   public filteredDates = this.data.filteredDates;
 
@@ -23,7 +23,5 @@ export class ResultViewListComponent  implements OnInit {
   public ResultViewLocalize = ResultViewLocalize;
 
   constructor() { }
-
-  ngOnInit() {}
 
 }

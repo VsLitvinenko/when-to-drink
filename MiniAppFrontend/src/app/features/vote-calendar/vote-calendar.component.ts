@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, Output, output, signal, viewChild } from '@angular/core';
 import { PreventContextDirective, VoteDataDirective, VoteHandleClickDirective, VoteHandlePopoverDirective } from './directives';
 import { distinctUntilChanged, finalize, map, merge, Observable, shareReplay, startWith, Subject, switchMap, tap, withLatestFrom } from 'rxjs';
-import { IonDatetime, IonChip, IonPopover, IonModal } from '@ionic/angular/standalone';
+import { IonDatetime, IonChip, IonPopover, IonModal } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
 import { format, getISODay } from 'date-fns';
 import { TimeModalDataAction, VoteDate, VoteType } from './models';

@@ -1,5 +1,5 @@
-import { Component, computed, inject, input, OnDestroy, OnInit, Output } from '@angular/core';
-import { IonDatetime, IonDatetimeButton, IonInput, IonModal, IonSpinner, IonTextarea, IonCheckbox, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
+import { Component, computed, inject, input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { IonDatetime, IonDatetimeButton, IonInput, IonModal, IonSpinner, IonTextarea, IonCheckbox, IonSelect, IonSelectOption } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
 import { EditEventFormLocalize } from './edit-event-form.localize';
 import { LocalizeService } from 'src/app/shared/localize';
@@ -17,6 +17,7 @@ import { isEqual } from 'lodash';
   selector: 'app-edit-event-form',
   templateUrl: './edit-event-form.component.html',
   styleUrls: ['./edit-event-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     SharedFeatureModule,
     IonInput,
@@ -79,7 +80,7 @@ export class EditEventFormComponent implements OnInit, OnDestroy {
   private readonly eventInfoManual$ = new Subject<EventInfo>();
   public readonly eventInfo$ = toObservable(this.eventId).pipe(
     tap(() => this.eventFormGroup.disable()),
-    switchMap((eventId) => !!eventId ? this.request.getEventInfo(eventId) : of(null)),
+    switchMap((eventId) => eventId ? this.request.getEventInfo(eventId) : of(null)),
     tap(() => this.eventFormGroup.enable()),
     shareReplay(1)
   );

@@ -46,7 +46,7 @@ export class ResultViewCalendarPickerDirective implements AfterViewInit, OnDestr
     startWith(undefined),
     pairwise(),
     tap(([oldEvent, newEvent]) => this.handleButtonStyles(oldEvent, newEvent)),
-    map(([oldEvent, newEvent]) => newEvent?.voteDate),
+    map(([, newEvent]) => newEvent?.voteDate),
     tap(() => this.noActionsAfterReset = false),
   );
 

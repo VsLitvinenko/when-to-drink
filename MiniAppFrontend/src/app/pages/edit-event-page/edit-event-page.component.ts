@@ -1,7 +1,7 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { PageCommonModule } from 'src/app/shared';
 import { EditEventFormComponent } from 'src/app/features/edit-event-form';
-import { IonButton, ViewDidLeave } from '@ionic/angular/standalone';
+import { IonButton, ViewDidLeave } from '@ionic/angular';
 import { LocalizeService } from 'src/app/shared/localize';
 import { TelegramService, ToastService } from 'src/app/core/services';
 import { EditEventPageLocalize } from './edit-event-page.localize';
@@ -18,6 +18,7 @@ import { ConfirmService } from 'src/app/core/confirm';
     EditEventFormComponent,
     IonButton,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     class: 'app-page-inner',
   },

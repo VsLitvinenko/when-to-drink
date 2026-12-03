@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PageCommonModule } from 'src/app/shared';
 import { NotPermittedPageLocalize } from './not-permitted-page.localize';
 
@@ -7,6 +7,7 @@ import { NotPermittedPageLocalize } from './not-permitted-page.localize';
   templateUrl: './not-permitted-page.component.html',
   styleUrls: ['./not-permitted-page.component.scss'],
   imports: [PageCommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     class: 'app-page-inner',
   },

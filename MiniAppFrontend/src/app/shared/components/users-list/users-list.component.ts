@@ -1,5 +1,5 @@
-import { Component, computed, ContentChild, input, output, signal, TemplateRef } from '@angular/core';
-import { IonAvatar, IonList, IonItem, IonLabel, IonSearchbar } from '@ionic/angular/standalone';
+import { Component, computed, ContentChild, input, output, signal, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
+import { IonAvatar, IonList, IonItem, IonLabel, IonSearchbar } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { LocalizePipe } from '../../localize';
 import { UsersListLocalize } from './users-list.localize';
@@ -19,6 +19,7 @@ export interface UserClickedEvent<TUser extends UserItem> {
   selector: 'app-users-list',
   templateUrl: './users-list.component.html',
   styleUrls: ['./users-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     LocalizePipe,

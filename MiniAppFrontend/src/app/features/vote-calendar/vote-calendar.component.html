@@ -5,7 +5,7 @@
         class="chip-container brighter"
         [class.active]="defaultVoteType === VoteType.Ready"
         (click)="defaultVoteType = VoteType.Ready"
-      >
+        >
         <ion-chip color="primary">
           <ion-icon name="checkmark-outline"></ion-icon>
           <ion-label> {{ VoteCalendarLocalize.Ready | localize }} </ion-label>
@@ -15,7 +15,7 @@
         class="chip-container"
         [class.active]="defaultVoteType === VoteType.Maybe"
         (click)="defaultVoteType = VoteType.Maybe"
-      >
+        >
         <ion-chip color="warning">
           <ion-icon name="help-outline"></ion-icon>
           <ion-label> {{ VoteCalendarLocalize.Maybe | localize }} </ion-label>
@@ -25,19 +25,19 @@
         class="chip-container"
         [class.active]="defaultVoteType === VoteType.Time"
         (click)="defaultVoteType = VoteType.Time"
-      >
+        >
         <ion-chip color="success">
           <ion-icon name="time-outline"></ion-icon>
           <ion-label> {{ VoteCalendarLocalize.Time | localize }} </ion-label>
         </ion-chip>
       </div>
     </div>
-     <span class="subtitle">
+    <span class="subtitle">
       {{ VoteCalendarLocalize.ToggleStatus | localize }} <br>
       {{ VoteCalendarLocalize.Or | localize }}
       {{ (isTouchDevice
-            ? VoteCalendarLocalize.HoldDate
-            : VoteCalendarLocalize.RightClickDate) | localize }}
+      ? VoteCalendarLocalize.HoldDate
+      : VoteCalendarLocalize.RightClickDate) | localize }}
       {{ VoteCalendarLocalize.SelectSpecificStatus | localize }} <br>
     </span>
   </div>
@@ -59,7 +59,7 @@
     presentation="date"
     mode="ios"
   ></ion-datetime>
-  
+
   <ion-buttons class="vote-calendar-actions" mode="ios">
     @let noUnsaved = noUnsavedChanges | async;
     <ion-button color="medium" (click)="clearDates$.next(true)">
@@ -82,7 +82,7 @@
   mode="ios" side="top"
   alignment="center"
   [arrow]="true"
->
+  >
   <ng-template>
     <div class="popover-content">
       <ion-button
@@ -100,12 +100,13 @@
         (click)="timeModalAction.set(popover.dismiss.bind(popover))">
         <ion-icon name="time-outline" slot="icon-only"></ion-icon>
       </ion-button>
-      <ion-button
-        *ngIf="focusedDate !== undefined"
-        size="small" color="light"
-        (click)="popover.dismiss({ clear: true })">
-        <ion-icon name="ban-outline" slot="icon-only"></ion-icon>
-      </ion-button>
+      @if (focusedDate !== undefined) {
+        <ion-button
+          size="small" color="light"
+          (click)="popover.dismiss({ clear: true })">
+          <ion-icon name="ban-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      }
     </div>
   </ng-template>
 </ion-popover>

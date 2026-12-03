@@ -1,5 +1,5 @@
-import { Component, inject, viewChild } from '@angular/core';
-import { IonChip, IonModal } from '@ionic/angular/standalone';
+import { Component, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { IonChip, IonModal } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
 import { UsersListComponent } from 'src/app/shared/components';
 import { ResultDate, ResultUser, ResultViewHelpers } from '../../models';
@@ -10,6 +10,7 @@ import { ResultViewLocalize } from '../../result-view.localize';
   selector: 'app-result-date-info-modal',
   templateUrl: './result-date-info-modal.component.html',
   styleUrls: ['./result-date-info-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     SharedFeatureModule,
     UsersListComponent,

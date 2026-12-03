@@ -1,6 +1,6 @@
-import { Component, Input, OnInit, signal } from '@angular/core';
+import { Component, Input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonAccordion, IonAccordionGroup, IonCheckbox, IonRange } from '@ionic/angular/standalone';
+import { IonAccordion, IonAccordionGroup, IonCheckbox, IonRange } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
 import { ResultFiltersLocalize } from './result-filters.localize';
 import { isNil } from 'lodash';
@@ -9,6 +9,7 @@ import { isNil } from 'lodash';
   selector: 'app-result-filters',
   templateUrl: './result-filters.component.html',
   styleUrls: ['./result-filters.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     SharedFeatureModule,
     IonAccordionGroup,
@@ -18,7 +19,7 @@ import { isNil } from 'lodash';
     FormsModule,
   ],
 })
-export class ResultFiltersComponent  implements OnInit {
+export class ResultFiltersComponent {
   @Input() disabled: boolean | null = false;
   @Input({ required: true }) maxMembers!: number;
   @Input() set maxOverlap(n: number | null | undefined) {
@@ -36,7 +37,5 @@ export class ResultFiltersComponent  implements OnInit {
   public readonly ResultFiltersLocalize = ResultFiltersLocalize;
 
   constructor() { }
-
-  ngOnInit() {}
 
 }

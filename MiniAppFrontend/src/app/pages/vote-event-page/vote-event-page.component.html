@@ -10,7 +10,7 @@
 
   @let info = eventMainInfo.info();
   @let users = eventMainInfo.users();
-  @let daysOfWeek = info?.specifyDaysOfWeek ? info?.isoDaysOfWeek : [];
+  @let daysOfWeek = info?.specifyDaysOfWeek ? $safeNavigationMigration(info?.isoDaysOfWeek) : [];
 
   <ion-segment mode="ios">
     <ion-segment-button value="vote" contentId="vote">
@@ -21,7 +21,7 @@
     </ion-segment-button>
   </ion-segment>
 
-  @if (isEventEnded(info?.ends)) {
+  @if (isEventEnded($safeNavigationMigration(info?.ends))) {
     <div class="event-ended-warning">
       <ion-icon name="alert-circle-outline"/>
       <span class="label"> {{ VotePageLocalize.EventEnded | localize }} </span>
@@ -35,8 +35,8 @@
           appFeatureLoad
           placeholderOpacity="0.75"
           [eventId]="eventId()"
-          [minDate]="info?.starts"
-          [maxDate]="info?.ends"
+          [minDate]="$safeNavigationMigration(info?.starts)"
+          [maxDate]="$safeNavigationMigration(info?.ends)"
           [daysOfWeek]="daysOfWeek"
           (noUnsavedChanges)="onNoUnsavedChanges($event)"
           (voteUpdated)="
@@ -51,7 +51,7 @@
           #filters
           [disabled]="resLoading.loading$ | async"
           [maxMembers]="users?.length ?? 0"
-          [maxOverlap]="result.info()?.maxOverlap"
+          [maxOverlap]="$safeNavigationMigration(result.info()?.maxOverlap)"
         ></app-result-filters>
         <app-result-view-picker-control
           #viewPicker
@@ -78,8 +78,8 @@
             }
             @case (ViewPick.Calendar) {
               <app-result-view-calendar
-                [minDate]="info?.starts"
-                [maxDate]="info?.ends"
+                [minDate]="$safeNavigationMigration(info?.starts)"
+                [maxDate]="$safeNavigationMigration(info?.ends)"
                 [daysOfWeek]="daysOfWeek"
               ></app-result-view-calendar>
             }
