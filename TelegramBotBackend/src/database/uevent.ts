@@ -32,6 +32,13 @@ export const UEventSchema = new mongoose.Schema({
     }],
     default: () => ([] as any[]),
   },
+  members: {
+    type: [{
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: 'User',
+    }],
+    default: () => ([] as any[]),
+  },
   createdAt: {
     type: Date,
     immutable: true,
@@ -71,6 +78,7 @@ export interface IEventDb extends IEvent {
   createdAt: Date;
   updatedAt: Date;
   votes: any[];
+  members: any[];
 }
 
 export type PEvent = Partial<IEvent>;
@@ -78,8 +86,12 @@ export type PEvent = Partial<IEvent>;
 export const getEventById = (id: any) => UEventModel.findById(id);
 export const getEventsByCreator = (creator: any) => UEventModel.find({ creator });
 export const isEventExist = (id: any) => UEventModel.exists({ _id: id }).then((exist) => exist?._id);
-export const createEvent = (val: IEvent) => new UEventModel(val).save().then((uEvent) => uEvent.toObject());
 export const deleteEventById = (id: any) => UEventModel.findByIdAndDelete(id);
+
+export const createEvent = (val: IEvent) =>
+  new UEventModel({ ...val, members: [val.creator] })
+    .save()
+    .then((uEvent) => uEvent.toObject());
 
 export const updateEvent = (id: any, val: PEvent) =>
   UEventModel.findByIdAndUpdate(id, val, { new: true })
@@ -90,6 +102,24 @@ export const addVoteToEvent = (eventId: any, voteId: any) =>
   UEventModel.updateOne(
     { _id: eventId },
     { $addToSet: { votes: voteId } }
+  );
+
+export const addMemberToEvent = (eventId: any, userId: any) =>
+  UEventModel.updateOne(
+    { _id: eventId },
+    { $addToSet: { members: userId } }
+  );
+
+export const removeMemberFromEvent = (eventId: any, userId: any) =>
+  UEventModel.updateOne(
+    { _id: eventId },
+    { $pull: { members: userId } }
+  );
+
+export const removeVoteFromEvent = (eventId: any, voteId: any) =>
+  UEventModel.updateOne(
+    { _id: eventId },
+    { $pull: { votes: voteId } }
   );
 
 

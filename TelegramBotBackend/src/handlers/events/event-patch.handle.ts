@@ -1,5 +1,5 @@
 import { getDbUserId } from './../../middlewares';
-import { getEventById, IEventDb, updateEvent } from '../../database';
+import { getEventById, IEventDb, PEvent, updateEvent } from '../../database';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
 import { format } from 'date-fns';
@@ -22,6 +22,14 @@ type ReqBody = {
 
 type ReqRes = ReqBody & { id: string };
 const logger = createLogChild('handler', 'event');
+const editableFields: ReadonlyArray<keyof ReqBody> = [
+  'name',
+  'starts',
+  'ends',
+  'description',
+  'specifyDaysOfWeek',
+  'isoDaysOfWeek',
+];
 
 /*-------------------------request-------------------------*/
 
@@ -29,7 +37,6 @@ export async function eventPatchHandle(
   req: Request<ReqPar, ReqRes, ReqBody>,
   res: Response<ReqRes>
 ) {
-  const body = req.body;
   const creator = getDbUserId(res);
   const event = await getEventById(req.params.id).select<ECreator>('creator');
   if (!event) {
@@ -40,7 +47,14 @@ export async function eventPatchHandle(
     throw new Error('You have no rights to modify this event');
   }
 
-  const newEvent = await updateEvent(event._id, body);
+  const body = req.body ?? {};
+  const updates: PEvent = Object.fromEntries(
+    editableFields
+      .filter((field) => Object.prototype.hasOwnProperty.call(body, field))
+      .map((field) => [field, body[field]])
+  );
+
+  const newEvent = await updateEvent(event._id, updates);
   if (!newEvent) {
     res.status(500);
     throw new Error('Failed to update event');
