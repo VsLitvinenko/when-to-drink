@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="frontend - ng serve" type="haulmont.webtools.run.configurations.npm" packageJsonPath="C:\repos\when-to-drink\MiniAppFrontend\package.json" nodeRuntime="$USER_HOME$/AppData/Local/Volta/tools/image/node/26.14.0/node.exe" packageManagerPath="C:\Program Files\Volta\npm.cmd" nodeOptions="" passParentEnvs="true" command="run" scriptName="start" startBrowserAfterLaunch="false" browserUrl="" startBrowserWithDebugger="false">
+    <method v="2" />
+  </configuration>
+</component>

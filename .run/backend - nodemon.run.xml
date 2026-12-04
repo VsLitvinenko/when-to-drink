@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="backend - nodemon" type="haulmont.webtools.run.configurations.npm" packageJsonPath="C:\repos\when-to-drink\TelegramBotBackend\package.json" nodeRuntime="C:\Program Files\Volta\node.exe" packageManagerPath="C:\Program Files\Volta\npm.cmd" nodeOptions="" passParentEnvs="true" command="run" scriptName="server" startBrowserAfterLaunch="false" browserUrl="" startBrowserWithDebugger="false">
+    <method v="2" />
+  </configuration>
+</component>

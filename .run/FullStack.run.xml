@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="FullStack" type="CompoundRunConfigurationType">
+    <toRun name="frontend - ng serve" type="haulmont.webtools.run.configurations.npm" />
+    <toRun name="backend - nodemon" type="haulmont.webtools.run.configurations.npm" />
+    <method v="2" />
+  </configuration>
+</component>
