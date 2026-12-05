@@ -7,7 +7,7 @@
     <!-- header -->
     <ion-item slot="header" class="header-item">
       <ion-avatar slot="start">
-        <img appImgLoad [src]="$safeNavigationMigration(eventInfo?.creator?.photoUrl)"/>
+        <img appImgLoad [src]="eventInfo?.creator?.photoUrl"/>
       </ion-avatar>
       <ion-label> {{ eventInfo?.name ?? 'Event name' }} </ion-label>
       <ion-button
@@ -71,7 +71,7 @@
 
       <ion-item>
         <ion-label> {{ EventMainInfoLocalize.Starts | localize }} </ion-label>
-        <ion-note> {{ $safeNavigationMigration(eventInfo?.starts) | date : 'dd.MM.yyyy'}} </ion-note>
+        <ion-note> {{ eventInfo?.starts | date : 'dd.MM.yyyy'}} </ion-note>
       </ion-item>
 
       @let hasDaysOfWeek = !!(eventInfo?.specifyDaysOfWeek && eventInfo?.isoDaysOfWeek?.length);
@@ -79,7 +79,7 @@
 
       <ion-item [lines]="hasDaysOfWeek || hasDescription ? '' : 'none'">
         <ion-label> {{ EventMainInfoLocalize.Ends | localize }} </ion-label>
-        <ion-note> {{ $safeNavigationMigration(eventInfo?.ends) | date : 'dd.MM.yyyy'}} </ion-note>
+        <ion-note> {{ eventInfo?.ends | date : 'dd.MM.yyyy'}} </ion-note>
       </ion-item>
 
       @if (hasDaysOfWeek) {
