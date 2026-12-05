@@ -1,7 +1,8 @@
 import { InitData, parse, validate } from '@telegram-apps/init-data-node';
-import { env } from '../env';
 import { RequestHandler, Response } from 'express';
+import { User } from 'node-telegram-bot-api';
 import { createLogChild } from '../logs';
+import { env } from '../env';
 
 const authDataKey = 'initData';
 const logger = createLogChild('middleware', 'auth');
@@ -27,6 +28,7 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
   }
 }
 
-export const getAuthData = (res: Response): InitData | undefined => {
+type InitDataWithUser = InitData & { user: User }
+export const getAuthData = (res: Response): InitDataWithUser => {
   return res.locals[authDataKey];
 }
