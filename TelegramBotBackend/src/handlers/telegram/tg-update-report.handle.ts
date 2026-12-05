@@ -23,7 +23,11 @@ export const updateReportCommandHandle = async (bot: TelegramBot, chatId: number
 
       const [reportId, status, developerNotes] = reply.text.split('\n');
       const updated = await updateReportById(reportId, { status: status as any, developerNotes });
-      await notifyUserAboutReportStatus(updated as IReportDb);
+      if (!updated) {
+        throw new Error('TgUpdateReportHandler: Cannot update report');
+      }
+
+      await notifyUserAboutReportStatus(updated);
       bot.sendMessage(chatId, `Report ${reportId} updated successfully.`, { reply_markup: { remove_keyboard: true } });
     } catch (e) {
       await handleBotError(reply, e);

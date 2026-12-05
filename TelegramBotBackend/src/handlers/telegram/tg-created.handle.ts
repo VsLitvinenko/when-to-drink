@@ -8,8 +8,8 @@ export const createdCommandHandle = async (bot: TelegramBot, chatId: number, use
   const loc = getTgLocalize(user);
   const botUrl = await getBotUrl();
   const dbUser = await isTgUserExist(user.id);
-  const events = !dbUser ? [] : await getEventsByCreator(dbUser).select<{ name: string }>('name')
-  ;
+  const events = !dbUser ? [] : await getEventsByCreator(dbUser).select<{ name: string }>('name');
+
   if (!events || events.length === 0) {
     bot.sendMessage(chatId, TelegramLocalize.NoCreatedEvents[loc]);
     return;

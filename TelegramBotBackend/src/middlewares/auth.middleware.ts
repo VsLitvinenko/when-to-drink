@@ -18,7 +18,13 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
   }
   try {
     validate(authData, env.tgToken(), { expiresIn: env.tgTokenExpiresIn() });
-    res.locals[authDataKey] = parse(authData);
+    const parsedAuthData = parse(authData);
+
+    if (!parsedAuthData.user) {
+      throw new Error('authMiddleware: No user in tg data');
+    }
+
+    res.locals[authDataKey] = parsedAuthData;
     return next();
   } catch (e) {
     res.status(403);

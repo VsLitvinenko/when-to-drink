@@ -61,5 +61,6 @@ export async function votePostHandle(
     start: d.start ? format(d.start, tFormat) : undefined,
     end: d.end ? format(d.end, tFormat) : undefined,
   }));
+
   res.status(200).json({ dates, alreadyVoted: Boolean(voteId) });
 }

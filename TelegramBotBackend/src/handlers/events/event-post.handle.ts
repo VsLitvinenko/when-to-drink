@@ -36,7 +36,7 @@ export async function eventPostHandle(
     throw new Error('Cannot get request creator');
   }
 
-  let event = await createEvent({ ...body, creator});
+  const event = await createEvent({ ...body, creator});
   if (!event) {
     res.status(500);
     throw new Error('Failed to create event');

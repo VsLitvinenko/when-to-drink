@@ -42,32 +42,23 @@ export async function resultGetHandle(
     throw new Error('Cannot find event with this id');
   }
 
-  const eInfo = await getEventById(eventId).select<EInfo>([
+  // get event start & end dates
+  const eInfo = await getEventById(eventId).select([
     'specifyDaysOfWeek',
     'isoDaysOfWeek',
     'starts',
     'ends',
-  ]);
-
-  if (!eInfo || !eInfo.starts || !eInfo.ends) {
-    res.status(404);
-    throw new Error('Cannot find event with this id');
-  }
-
-  const tgAuthData = getAuthData(res);
-  const tgUserId = tgAuthData?.user?.id;
-
+  ]) as EInfo;
   // handle days of week params to secure previously created events
   const specifyDaysOfWeek = !!(eInfo.specifyDaysOfWeek && eInfo.isoDaysOfWeek?.length);
   const daysOfWeek = eInfo.isoDaysOfWeek ?? [];
-
   // get and group data from db
-  let dbData: any[] = await UVoteModel
+  const dbData = await UVoteModel
     .aggregate<DateUserGroup>()
     .match({ event: eventId })
     .unwind('$dates')
     .match({
-      'dates.date': { 
+      'dates.date': {
         $gte: eInfo.starts,
         $lte: eInfo.ends,
       },
@@ -95,39 +86,37 @@ export async function resultGetHandle(
         }
       }}
     )
-    .sort('_id'); 
+    .sort('_id');
 
-  if (!dbData) {
-    dbData = [];
-  }
-
+  // get auth data
+  const tgUserId = getAuthData(res).user?.id;
   // convert result fields
-  const convertedDates = dbData.map((val) => {
-    const dFormat = 'yyyy-MM-dd';
-    const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
-    const date = val.start ? format(val.start, dFormat) : undefined;
-    const start = val.start?.toString() ? format(new Date(val.start), tFormat) : undefined;
-    const end = val.end?.toString() ? format(new Date(val.end), tFormat) : undefined;
-    const isWithMe = val.items.some((i: any) => i.user.tgId === tgUserId);
-    const noTimeOverlap = (start && end) ? start > end : undefined;
-    const voteType = aggregateVoteType(val.items || []);
-    const users = val.items.map((item: any) => ({
-      fullName: `${item.user.firstName} ${item.user.lastName}`,
-      photoUrl: item.user.photoUrl,
-      username: item.user.username,
-      voteType: item.voteType,
-      start: item.start?.toString() ? format(new Date(item.start), tFormat) : undefined,
-      end: item.end?.toString() ? format(new Date(item.end), tFormat) : undefined,
-    }));
-    return { date, start, end, isWithMe, noTimeOverlap, voteType, users };
-  });
-
+  const convertedDates = dbData
+    .map((val) => {
+      const dFormat = 'yyyy-MM-dd';
+      const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
+      const date = format(new Date(val._id), dFormat);
+      const start = val.start ? format(val.start, tFormat) : undefined;
+      const end = val.end ? format(val.end, tFormat) : undefined;
+      const isWithMe = val.items.some((i) => i.user.tgId === tgUserId);
+      const noTimeOverlap = (start && end) ? start > end : undefined;
+      const voteType = aggregateVoteType(val.items);
+      const users = val.items.map((item) => ({
+        fullName: `${item.user.firstName} ${item.user.lastName}`,
+        photoUrl: item.user.photoUrl,
+        username: item.user.username,
+        voteType: item.voteType,
+        start: item.start ? format(item.start, tFormat) : undefined,
+        end: item.end ? format(item.end, tFormat) : undefined,
+      }));
+      return { date, start, end, isWithMe, noTimeOverlap, voteType, users };
+    });
   // return result
   res.status(200).json({
     eventId: String(eventId),
-    dates: convertedDates as any,
+    dates: convertedDates,
     maxOverlap: convertedDates.length > 0
-      ? Math.max(...convertedDates.map((i) => i.users?.length || 0))
+      ? Math.max(...convertedDates.map((i) => i.users.length))
       : 0,
   });
 }
