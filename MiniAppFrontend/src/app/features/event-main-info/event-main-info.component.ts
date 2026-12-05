@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, Output } from '@angular/core';
 import { IonAccordion, IonAccordionGroup, IonAvatar, IonModal, IonPopover } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
 import { AvatarsListComponent, UsersListComponent } from 'src/app/shared/components';
@@ -40,6 +40,7 @@ export class EventMainInfoComponent {
   private readonly request = inject(EventMainInfoRequestService);
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
 
+  @Output() refresh = new EventEmitter<void>();
   private refreshInfo$ = new Subject<boolean>();
   private refreshUsers$ = new Subject<boolean>();
 
@@ -66,10 +67,9 @@ export class EventMainInfoComponent {
   );
 
 
-
   public readonly info = toSignal(this.info$);
   public readonly users = toSignal(this.users$);
-  
+
   private readonly local = inject(LocalizeService);
   public readonly localizeFormat$ = this.local.localizationWithFormat$;
   public readonly EventMainInfoLocalize = EventMainInfoLocalize;
@@ -77,7 +77,7 @@ export class EventMainInfoComponent {
   private readonly tools = inject(SmallToolsService);
   public readonly daysOfWeek = this.tools.daysOfWeek;
 
-  constructor() { }
+  constructor() {}
 
   public refreshInfo(): void {
     this.refreshInfo$.next(true);

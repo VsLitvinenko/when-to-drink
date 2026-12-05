@@ -61,14 +61,20 @@ export class VoteCalendarComponent {
   public readonly saveDates$ = new Subject<boolean>();
 
   private readonly request = inject(VoteCalendarRequestService);
+  private readonly refresh$ = new Subject<void>();
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
 
   // get init data
   private readonly loadedEventVote$ = toObservable(this.eventId).pipe(
-    tap(() => this.featureLoad?.incrLoading()),
     switchMap((eventId) =>
-      this.request.getEventVote(eventId)
-        .pipe(finalize(() => this.featureLoad?.decrLoading()))
+      this.refresh$.pipe(
+        startWith(void 0),
+        tap(() => this.featureLoad?.incrLoading()),
+        switchMap(() =>
+          this.request.getEventVote(eventId)
+            .pipe(finalize(() => this.featureLoad?.decrLoading()))
+        )
+      )
     ),
     shareReplay(1)
   );
@@ -104,12 +110,12 @@ export class VoteCalendarComponent {
       map((dates) => dates.slice())
     ),
   );
-  
+
   public readonly startTime = signal(format(new Date(), timeFormat));
   public readonly endTime = signal(format(new Date(), timeFormat));
   public lastAppliedStartTime = this.startTime();
   public lastAppliedEndTime = this.endTime();
-  
+
   public readonly isTimeInvalid = computed(() => {
     const startDate = new Date(this.startTime());
     const endDate = new Date(this.endTime());
@@ -140,6 +146,10 @@ export class VoteCalendarComponent {
 
   constructor() { }
 
+  public refresh(): void {
+    this.refresh$.next(void 0);
+  }
+
   public updateFocusedDate(voteDate?: VoteDate): void {
     this.focusedDate = voteDate;
 
@@ -149,7 +159,7 @@ export class VoteCalendarComponent {
     const endValue = voteDate?.end
       ? format(voteDate.end, timeFormat)
       : this.lastAppliedEndTime;
-      
+
     this.startTime.set(startValue);
     this.endTime.set(endValue);
   }
@@ -165,5 +175,5 @@ export class VoteCalendarComponent {
     }
     timeModal.dismiss();
   }
-  
+
 }

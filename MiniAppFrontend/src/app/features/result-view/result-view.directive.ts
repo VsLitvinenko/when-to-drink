@@ -27,11 +27,11 @@ export class ResultViewDirective {
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
 
   private readonly refresh$ = new Subject<boolean>();
-  private readonly eventid$ = toObservable(this.eventId);
-  
+  private readonly eventId$ = toObservable(this.eventId);
+
   private readonly info$ = this.refresh$.pipe(
     startWith(true),
-    switchMap(() => this.eventid$),
+    switchMap(() => this.eventId$),
     tap(() => this.featureLoad?.incrLoading()),
     switchMap((eventId) =>
       this.request.getEventResults(eventId)
@@ -57,7 +57,7 @@ export class ResultViewDirective {
     const filteredDates = this.filteredDates();
     return new Map(filteredDates.map((i) => [this.formatVoteDate(i.date), i]));
   });
-  
+
   constructor() { }
 
   public refresh(): void {
