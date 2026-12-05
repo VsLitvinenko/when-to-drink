@@ -41,7 +41,7 @@ export async function eventJoinHandle(
   }
 
   await addMemberToEvent(event._id, userId);
-  const members = [...new Set([...memberIds, String(userId)])];
+  const members = Array.from(new Set([...memberIds, String(userId)]));
   console.log('event joined', event._id, userId);
   logger.info('event joined', { eventId: event._id, userId });
   res.status(200).json({
