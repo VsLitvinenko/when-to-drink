@@ -25,7 +25,7 @@
         [arrow]="false">
         <ng-template>
           <ion-list class="popover-menu-list" lines="none">
-            <ion-item button [detail]="false" (click)="refresh.next(void 0); refreshInfo(); refreshUsers()">
+            <ion-item button [detail]="false" (click)="refresh.emit(void 0); refreshInfo(); refreshUsers()">
               <ion-icon name="refresh-outline" slot="start" color="medium"/>
               <ion-label> {{ EventMainInfoLocalize.Refresh | localize }} </ion-label>
             </ion-item>
@@ -37,6 +37,13 @@
               <ion-icon name="link-outline" slot="start" color="medium"/>
               <ion-label> {{ EventMainInfoLocalize.Link | localize }} </ion-label>
             </ion-item>
+            <!-- non-creator actions -->
+            @if (!eventInfo?.canEdit) {
+              <ion-item button [detail]="false" (click)="leaveEvent()">
+                <ion-icon name="log-out-outline" slot="start" color="danger"/>
+                <ion-label color="danger"> {{ EventMainInfoLocalize.Leave | localize }} </ion-label>
+              </ion-item>
+            }
             <!-- creator only actions -->
             @if (eventInfo?.canEdit) {
               <ion-item button [detail]="false" (click)="redirectToEdit()">

@@ -120,11 +120,31 @@ export class EventMainInfoComponent {
     this.router.navigate(['edit'], { queryParams });
   }
 
+  public leaveEvent(): void {
+    const header = this.local.localizeSync(EventMainInfoLocalize.LeaveQuestion);
+    const message = this.local.localizeSync(EventMainInfoLocalize.YouCanJoinLater);
+    const okText = this.local.localizeSync(EventMainInfoLocalize.Leave);
+    const toastMessage = this.local.localizeSync(EventMainInfoLocalize.EventWasLeft);
+
+    this.confirm.createConfirm({ header, message, okText, okDanger: true }).pipe(
+      filter(Boolean),
+      tap(() => this.featureLoad?.incrLoading()),
+      switchMap(() => this.request.leaveEvent(this.eventId())),
+      tap(() => this.toast.info(toastMessage, 'log-out-outline')),
+      finalize(() => this.featureLoad?.decrLoading())
+    ).subscribe(() => {
+      this.refreshInfo();
+      this.refreshUsers();
+      this.refresh.emit(void 0);
+    });
+  }
+
   public deleteEvent(): void {
     const header = this.local.localizeSync(EventMainInfoLocalize.DeleteQuestion);
     const message = this.local.localizeSync(EventMainInfoLocalize.CannotBeUndone);
     const okText = this.local.localizeSync(EventMainInfoLocalize.Delete);
     const toastMessage = this.local.localizeSync(EventMainInfoLocalize.EventWasDeleted);
+
     this.confirm.createConfirm({ header, message, okText, okDanger: true }).pipe(
       filter(Boolean),
       tap(() => this.featureLoad?.incrLoading()),

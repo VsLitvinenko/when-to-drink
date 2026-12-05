@@ -16,6 +16,10 @@ enum LocalizeEnum {
   EventWasDeleted = 'EventWasDeleted',
   DeleteQuestion = 'DeleteQuestion',
   CannotBeUndone = 'CannotBeUndone',
+  Leave = 'Leave',
+  LeaveQuestion = 'LeaveQuestion',
+  YouCanJoinLater = 'YouCanJoinLater',
+  EventWasLeft = 'EventWasLeft',
   YouCanVoteLater = 'YouCanVoteLater',
   JoinInvitation = 'JoinInvitation',
   JoinAction = 'JoinAction',
@@ -81,6 +85,22 @@ export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
   CannotBeUndone: {
     en: 'This cannot be undone',
     ru: 'Это нельзя отменить',
+  },
+  Leave: {
+    en: 'Leave',
+    ru: 'Покинуть',
+  },
+  LeaveQuestion: {
+    en: 'Leave event?',
+    ru: 'Покинуть событие?',
+  },
+  YouCanJoinLater: {
+    en: 'You can join again later, but your vote will be lost',
+    ru: 'Вы сможете присоединиться снова позже, но ваш голос будет утерян',
+  },
+  EventWasLeft: {
+    en: 'You have left the event',
+    ru: 'Вы покинули событие',
   },
   YouCanVoteLater: {
     en: 'And pick the dates whenever works for you',
