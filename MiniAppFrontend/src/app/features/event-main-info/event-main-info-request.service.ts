@@ -14,9 +14,10 @@ export interface EventInfo {
   isoDaysOfWeek?: number[];
   creator: UserItem;
   canEdit: boolean;
+  isUserMember: boolean;
 }
 
-export type EventUser = UserItem & { username?: string }
+export type EventUser = UserItem & { username?: string; alreadyVoted: boolean }
 
 @Injectable({
   providedIn: 'root'
@@ -32,7 +33,15 @@ export class EventMainInfoRequestService {
   }
 
   public getEventUsers(eventId: string): Observable<EventUser[]> {
-    return this.http.get<UserItem[]>(`${this.baseUrl}/users/${eventId}`);
+    return this.http.get<EventUser[]>(`${this.baseUrl}/users/${eventId}`);
+  }
+
+  public joinEvent(eventId: string): Observable<unknown> {
+    return this.http.post<unknown>(`${this.baseUrl}/join/${eventId}`, {});
+  }
+
+  public leaveEvent(eventId: string): Observable<unknown> {
+    return this.http.post<unknown>(`${this.baseUrl}/leave/${eventId}`, {});
   }
 
   public deleteEvent(eventId: string): Observable<unknown> {

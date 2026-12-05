@@ -1,8 +1,7 @@
 import { format } from 'date-fns';
-import { getEventById, IEventDb, isEventExist, IUserDb } from '../../database';
+import { getEventById, getUserByTgId, IEventDb, isEventExist, IUserDb } from '../../database';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
-
 
 /*-------------------------types-------------------------*/
 
@@ -13,6 +12,7 @@ type ReqPar = {
 type ReqRes = {
   id: string;
   canEdit: boolean;
+  isUserMember: boolean;
   name: string;
   starts: string;
   ends: string;
@@ -50,11 +50,14 @@ export async function eventGetInfoHandle(
     throw new Error('Cannot find event');
   }
 
-  const requestUserTgId = getAuthData(res)?.user?.id;
+  const requestUserTgId = getAuthData(res).user.id;
+  const dbUser = await getUserByTgId(requestUserTgId);
+
   const creator = event.creator;
   res.status(200).json({
     id: String(event.id),
     canEdit: requestUserTgId === creator.tgId,
+    isUserMember: !!dbUser && event.members.includes(dbUser.id),
     name: event.name,
     starts: format(event.starts, 'yyyy-MM-dd'),
     ends: format(event.ends, 'yyyy-MM-dd'),

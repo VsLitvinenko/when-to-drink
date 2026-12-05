@@ -16,6 +16,9 @@ enum LocalizeEnum {
   EventWasDeleted = 'EventWasDeleted',
   DeleteQuestion = 'DeleteQuestion',
   CannotBeUndone = 'CannotBeUndone',
+  YouCanVoteLater = 'YouCanVoteLater',
+  JoinInvitation = 'JoinInvitation',
+  JoinAction = 'JoinAction',
 }
 
 export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -78,5 +81,17 @@ export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
   CannotBeUndone: {
     en: 'This cannot be undone',
     ru: 'Это нельзя отменить',
+  },
+  YouCanVoteLater: {
+    en: 'And pick the dates whenever works for you',
+    ru: 'А даты выбери, когда будет удобно',
+  },
+  JoinInvitation: {
+    en: 'Join this event!',
+    ru: 'Присоединись к событию!',
+  },
+  JoinAction: {
+    en: 'I am in',
+    ru: 'Я в деле',
   },
 };

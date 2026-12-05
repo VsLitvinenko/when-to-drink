@@ -11,6 +11,7 @@ import { filter, finalize, from, shareReplay, startWith, Subject, switchMap, tak
 import { EventMainInfoRequestService } from './event-main-info-request.service';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FeatureLoadDirective, ImgLoadDirective } from 'src/app/shared/directives';
+import { EventJoinToastService } from './event-join-toast.service';
 
 @Component({
   selector: 'app-event-main-info',
@@ -52,6 +53,14 @@ export class EventMainInfoComponent {
       this.request.getEventInfo(eventId)
         .pipe(finalize(() => this.featureLoad?.decrLoading()))
     ),
+    tap((event) => {
+      if (!event.isUserMember) {
+        this.joinToastService.show(event.id, () => {
+          this.refreshInfo();
+          this.refreshUsers();
+        });
+      }
+    }),
     shareReplay(1)
   );
 
@@ -75,6 +84,7 @@ export class EventMainInfoComponent {
   public readonly EventMainInfoLocalize = EventMainInfoLocalize;
 
   private readonly tools = inject(SmallToolsService);
+  private readonly joinToastService = inject(EventJoinToastService);
   public readonly daysOfWeek = this.tools.daysOfWeek;
 
   constructor() {}
