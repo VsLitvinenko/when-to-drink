@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, linkedSignal, Output } from '@angular/core';
+import { filter, finalize, from, map, of, shareReplay, startWith, Subject, switchMap, take, tap, timer } from 'rxjs';
 import { IonAccordion, IonAccordionGroup, IonAvatar, IonModal, IonPopover } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
 import { AvatarsListComponent, UsersListComponent } from 'src/app/shared/components';
@@ -7,7 +8,6 @@ import { Router } from '@angular/router';
 import { SmallToolsService, TelegramService, ToastService } from 'src/app/core/services';
 import { ConfirmService } from 'src/app/core/confirm';
 import { LocalizeService } from 'src/app/shared/localize';
-import { filter, finalize, from, shareReplay, startWith, Subject, switchMap, take, tap } from 'rxjs';
 import { EventMainInfoRequestService } from './event-main-info-request.service';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FeatureLoadDirective, ImgLoadDirective } from 'src/app/shared/directives';
@@ -87,6 +87,20 @@ export class EventMainInfoComponent {
   private readonly joinToastService = inject(EventJoinToastService);
   public readonly daysOfWeek = this.tools.daysOfWeek;
 
+  private readonly notifyCooldownDate = linkedSignal(() => {
+    const info = this.info();
+    return info?.notificationCooldown
+      ? new Date(info.notificationCooldown)
+      : null;
+  });
+
+  protected readonly canNotify$ = toObservable(this.notifyCooldownDate).pipe(
+    switchMap((date) => date
+      ? timer(date).pipe(map(() => true), startWith(false))
+      : of(true)
+    )
+  );
+
   constructor() {}
 
   public refreshInfo(): void {
@@ -113,6 +127,30 @@ export class EventMainInfoComponent {
     if (this.eventId()) {
       this.tg.shareEvent(this.eventId(), this.info()?.name);
     }
+  }
+
+  public notifyMembers(): void {
+    const header = this.local.localizeSync(EventMainInfoLocalize.NotifyQuestion);
+    const message = this.local.localizeSync(EventMainInfoLocalize.NotifyDetails);
+    const okText = this.local.localizeSync(EventMainInfoLocalize.NotifyAction);
+    const sentMessage = this.local.localizeSync(EventMainInfoLocalize.NotificationSent);
+    const emptyMessage = this.local.localizeSync(EventMainInfoLocalize.AllAnswered);
+
+    this.confirm.createConfirm({ header, message, okText }).pipe(
+      filter(Boolean),
+      tap(() => this.featureLoad?.incrLoading()),
+      switchMap(() => this.request.notifyMembers(this.eventId())),
+      finalize(() => this.featureLoad?.decrLoading())
+    ).subscribe((res) => {
+      if (res.notificationCooldown) {
+        this.notifyCooldownDate.set(new Date(res.notificationCooldown));
+      }
+      if (res.notified > 0) {
+        this.toast.success(sentMessage, 'notifications-outline');
+      } else {
+        this.toast.light(emptyMessage, 'checkmark-outline');
+      }
+    });
   }
 
   public redirectToEdit(): void {

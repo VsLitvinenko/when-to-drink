@@ -19,6 +19,7 @@ type ReqRes = {
   description?: string;
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
+  notificationCooldown?: string;
   creator: {
     fullName: string;
     photoUrl?: string;
@@ -64,6 +65,9 @@ export async function eventGetInfoHandle(
     description: event.description,
     specifyDaysOfWeek: event.specifyDaysOfWeek,
     isoDaysOfWeek: event.isoDaysOfWeek ?? undefined,
+    notificationCooldown: !!event.notificationCooldown
+      ? format(event.notificationCooldown, "yyyy-MM-dd'T'HH:mm:ss")
+      : undefined,
     creator: {
       fullName: `${creator.firstName} ${creator.lastName}`,
       photoUrl: creator.photoUrl,

@@ -15,9 +15,16 @@ export interface EventInfo {
   creator: UserItem;
   canEdit: boolean;
   isUserMember: boolean;
+  notificationCooldown?: Date;
 }
 
 export type EventUser = UserItem & { username?: string; alreadyVoted: boolean }
+
+export type EventNotifyResult = {
+  id: string;
+  notified: number;
+  notificationCooldown?: Date | null;
+};
 
 @Injectable({
   providedIn: 'root'
@@ -42,6 +49,10 @@ export class EventMainInfoRequestService {
 
   public leaveEvent(eventId: string): Observable<unknown> {
     return this.http.post<unknown>(`${this.baseUrl}/leave/${eventId}`, {});
+  }
+
+  public notifyMembers(eventId: string): Observable<EventNotifyResult> {
+    return this.http.post<EventNotifyResult>(`${this.baseUrl}/notify/${eventId}`, {});
   }
 
   public deleteEvent(eventId: string): Observable<unknown> {

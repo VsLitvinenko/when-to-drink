@@ -55,7 +55,7 @@ export async function eventNotifyHandle(
   );
 
   const usersToNotify = (event.members ?? [])
-//     .filter((m) => String(m._id) !== String(event.creator))
+    .filter((m) => String(m._id) !== String(event.creator))
     .filter((m) => !answeredUserIds.has(String(m._id)))
     .map((m) => ({ tgId: m.tgId, tgLanguageCode: m.tgLanguageCode }));
 

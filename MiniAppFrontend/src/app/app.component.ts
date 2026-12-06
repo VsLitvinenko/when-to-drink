@@ -28,6 +28,8 @@ import {
   addOutline,
   banOutline,
   arrowUp,
+  notificationsOutline,
+  notificationsOffOutline,
 } from 'ionicons/icons';
 
 
@@ -65,6 +67,8 @@ export class AppComponent implements OnInit, OnDestroy {
       createOutline,
       arrowForward,
       alertCircleOutline,
+      notificationsOutline,
+      notificationsOffOutline,
       trashOutline,
       addOutline,
       banOutline,

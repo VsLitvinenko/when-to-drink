@@ -10,6 +10,10 @@ enum LocalizeEnum {
   Refresh = 'Refresh',
   Share = 'Share',
   Link = 'Link',
+  Notify = 'Notify',
+  NotifyQuestion = 'NotifyQuestion',
+  NotifyDetails = 'NotifyDetails',
+  NotifyAction = 'NotifyAction',
   Edit = 'Edit',
   Delete = 'Delete',
   ClipboardLink = 'ClipboardLink',
@@ -23,6 +27,8 @@ enum LocalizeEnum {
   YouCanVoteLater = 'YouCanVoteLater',
   JoinInvitation = 'JoinInvitation',
   JoinAction = 'JoinAction',
+  NotificationSent = 'NotificationSent',
+  AllAnswered = 'AllAnswered',
 }
 
 export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -61,6 +67,22 @@ export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
   Link: {
     en: 'Link',
     ru: 'Ссылка',
+  },
+  Notify: {
+    en: 'Notify',
+    ru: 'Напомнить',
+  },
+  NotifyQuestion: {
+    en: 'Send reminders?',
+    ru: 'Отправить напоминание?',
+  },
+  NotifyDetails: {
+    en: 'The bot will notify members who have not voted yet. Once per hour at most.',
+    ru: 'Бот отправит уведомление тем, кто ещё не проголосовал. Не чаще раза в час.',
+  },
+  NotifyAction: {
+    en: 'Send',
+    ru: 'Отправить',
   },
   Edit: {
     en: 'Edit',
@@ -113,5 +135,13 @@ export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
   JoinAction: {
     en: 'I am in',
     ru: 'Я в деле',
+  },
+  NotificationSent: {
+    en: 'Reminder was sent to the members',
+    ru: 'Напоминание отправлено участникам',
+  },
+  AllAnswered: {
+    en: 'Everyone has already answered',
+    ru: 'Все уже ответили',
   },
 };

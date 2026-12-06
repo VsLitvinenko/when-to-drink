@@ -71,6 +71,11 @@ ion-popover {
     padding: 0.25rem 0;
     background-color: var(--popover-menu-bg);
     white-space: nowrap;
+
+    .disabled-list-item {
+      pointer-events: none;
+      opacity: 0.5;
+    }
   }
 }
 
