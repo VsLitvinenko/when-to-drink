@@ -58,7 +58,6 @@
         <app-result-view-picker-control
           #viewPicker
           [disabled]="resLoading.loading$ | async"
-          (refresh)="resultRef.refresh()"
         ></app-result-view-picker-control>
         <app-result-view-picker-container
           appFeatureLoad
