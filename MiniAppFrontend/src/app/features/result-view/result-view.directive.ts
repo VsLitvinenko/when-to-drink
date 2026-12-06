@@ -18,8 +18,7 @@ export class ResultViewDirective {
   public readonly eventId = input.required<string>();
   // filters
   public readonly min = input.required<number>();
-  public readonly noMaybe = input.required<boolean>();
-  public readonly noTime = input.required<boolean>();
+  public readonly countOnlyReady = input.required<boolean>();
   public readonly onlyWithMe = input.required<boolean>();
   public readonly trimPast = input.required<boolean>();
 
@@ -44,13 +43,15 @@ export class ResultViewDirective {
   private readonly dates = computed(() => this.info()?.dates ?? []);
 
   public readonly filteredDates = computed(() => {
-    return this.dates().filter((date) =>
-      date.users.length >= this.min()
-      && (!this.trimPast() || date.date >= today)
-      && (!this.noMaybe() || date.voteType !== VoteType.Maybe)
-      && (!this.noTime() || date.voteType !== VoteType.Time)
-      && (!this.onlyWithMe() || date.isWithMe)
-    );
+    return this.dates().filter((date) => {
+      const filterLength = this.countOnlyReady()
+        ? date.users.filter((u) => u.voteType === VoteType.Ready).length
+        : date.users.length;
+
+      return filterLength >= this.min()
+        && (!this.trimPast() || date.date >= today)
+        && (!this.onlyWithMe() || date.isWithMe) ;
+    });
   });
 
   private readonly filteredDatesMap = computed(() => {

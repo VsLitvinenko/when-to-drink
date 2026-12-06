@@ -26,10 +26,9 @@ export class ResultFiltersComponent {
     if (!isNil(n)) {
       this.membersCount.set(n);
     }
-  } 
+  }
 
-  public readonly noMaybe = signal<boolean>(false);
-  public readonly noTime = signal<boolean>(false);
+  public readonly countOnlyReady = signal<boolean>(false);
   public readonly onlyWithMe = signal<boolean>(false);
   public readonly trimPast = signal<boolean>(true);
   public readonly membersCount = signal<number>(1);

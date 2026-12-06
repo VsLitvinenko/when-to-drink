@@ -1,26 +1,15 @@
 
 <ion-accordion-group mode="ios" [class.disabled]="disabled">
   <ion-accordion value="filters" toggleIcon="remove-outline">
-    
+
     <ion-item slot="header" class="header-item">
       <ion-label> {{ ResultFiltersLocalize.FilterResults | localize }} </ion-label>
     </ion-item>
 
     <ion-list slot="content" mode="ios">
       <ion-item>
-        <ion-checkbox [(ngModel)]="noMaybe">
-          {{ ResultFiltersLocalize.Exclude | localize }}
-          <ion-text color="warning">
-            {{ ResultFiltersLocalize.Maybe | localize }}
-          </ion-text>
-        </ion-checkbox>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox [(ngModel)]="noTime">
-          {{ ResultFiltersLocalize.Exclude | localize }}
-          <ion-text color="success">
-            {{ ResultFiltersLocalize.Time | localize }}
-          </ion-text>
+        <ion-checkbox [(ngModel)]="trimPast">
+          {{ ResultFiltersLocalize.IgnorePastDates | localize }}
         </ion-checkbox>
       </ion-item>
       <ion-item>
@@ -29,8 +18,11 @@
         </ion-checkbox>
       </ion-item>
       <ion-item>
-        <ion-checkbox [(ngModel)]="trimPast">
-          {{ ResultFiltersLocalize.IgnorePastDates | localize }}
+        <ion-checkbox [(ngModel)]="countOnlyReady">
+          {{ ResultFiltersLocalize.OnlyMembers | localize }}
+          <ion-text color="primary">
+            {{ ResultFiltersLocalize.Ready | localize }}
+          </ion-text>
         </ion-checkbox>
       </ion-item>
 
