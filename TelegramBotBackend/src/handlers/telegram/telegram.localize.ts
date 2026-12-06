@@ -15,9 +15,9 @@ export const getTgLocalize = (user?: TelegramBot.User): Localization => {
 enum LocalizeEnum {
   StartMessage = 'StartMessage',
   NoCreatedEvents = 'NoCreatedEvents',
-  NoVotedEvents = 'NoVotedEvents',
+  NoMemberEvents = 'NoMemberEvents',
   AmountOfCreated = 'AmountOfCreated',
-  AmountOfVoted = 'AmountOfVoted',
+  AmountOfMemberEvents = 'AmountOfMemberEvents',
   EventCreated = 'EventCreated',
   ShareWithFriends = 'ShareWithFriends',
   RemindToVote = 'RemindToVote',
@@ -38,16 +38,16 @@ export const TelegramLocalize: LocalizationPreset<LocalizeEnum> = {
     en: 'You have not created any events yet',
     ru: 'Вы все еще не создали ни одного события',
   },
-  NoVotedEvents: {
-    en: 'You have not voted in any events yet',
-    ru: 'Вы все еще не поучаствовали ни в одном событии',
+  NoMemberEvents: {
+    en: 'You are not a member of any upcoming events yet',
+    ru: 'Вы пока не участвуете ни в одном предстоящем событии',
   },
   AmountOfCreated: {
     en: 'Amount of created events',
     ru: 'Всего создано событий',
   },
-  AmountOfVoted: {
-    en: 'Amount of events you have voted',
+  AmountOfMemberEvents: {
+    en: 'Amount of upcoming events you take part in',
     ru: 'Количество событий, в которых вы участвуете',
   },
   EventCreated: {

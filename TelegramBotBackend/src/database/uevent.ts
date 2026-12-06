@@ -87,6 +87,11 @@ export type PEvent = Partial<IEvent>;
 
 export const getEventById = (id: any) => UEventModel.findById(id);
 export const getEventsByCreator = (creator: any) => UEventModel.find({ creator });
+
+export const getActiveEventsByMember = (member: any) => UEventModel
+	.find({ members: member, ends: { $gt: new Date() } })
+	.sort({ ends: 1 });
+
 export const isEventExist = (id: any) => UEventModel.exists({ _id: id }).then((exist) => exist?._id);
 export const deleteEventById = (id: any) => UEventModel.findByIdAndDelete(id);
 
