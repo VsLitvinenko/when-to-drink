@@ -1,6 +1,5 @@
 import { AfterViewInit, Directive, ElementRef, inject, OnDestroy, Output } from '@angular/core';
-import { distinctUntilChanged, fromEvent, map, merge, Observable, pairwise, ReplaySubject, startWith, switchMap, tap } from 'rxjs';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { filter, fromEvent, map, merge, pairwise, ReplaySubject, startWith, switchMap, tap } from 'rxjs';
 import { ResultViewDirective } from '../result-view.directive';
 import { ResultDate } from '../models';
 
@@ -40,24 +39,15 @@ export class ResultViewCalendarPickerDirective implements AfterViewInit, OnDestr
       });
       return merge(...buttonClicks);
     }),
-    distinctUntilChanged((prev, curr) => !this.noActionsAfterReset && prev === curr),
     map((buttonEl) => this.getDateSelectedEvent(buttonEl)),
     map((event) => event.voteDate ? event : undefined),
     startWith(undefined),
     pairwise(),
     tap(([oldEvent, newEvent]) => this.handleButtonStyles(oldEvent, newEvent)),
-    map(([, newEvent]) => newEvent?.voteDate),
-    tap(() => this.noActionsAfterReset = false),
+    map(([, newEvent]) => newEvent?.voteDate)
   );
 
-  // clear selected date if buttons or filters was updated
-  private noActionsAfterReset: boolean = true;
-
-  @Output() dateSelected = merge(
-    this.voteDateSelected$ as Observable<ResultDate | undefined>,
-    this.getResetDateEvent(this.dateButtons$),
-    this.getResetDateEvent(toObservable(this.data.filteredDates))
-  );
+  @Output() dateSelected = this.voteDateSelected$.pipe(filter(Boolean));
 
   constructor() { }
 
@@ -68,13 +58,6 @@ export class ResultViewCalendarPickerDirective implements AfterViewInit, OnDestr
   ngOnDestroy(): void {
     this.dateButtons$.complete();
     this.rootObs.disconnect();
-  }
-
-  private getResetDateEvent(obs$: Observable<any>): Observable<undefined> {
-    return obs$.pipe(
-      tap(() => this.noActionsAfterReset = true),
-      map(() => undefined)
-    );
   }
 
   private getDateSelectedEvent(buttonEl: HTMLButtonElement): DateSelectedEvent {
@@ -91,7 +74,12 @@ export class ResultViewCalendarPickerDirective implements AfterViewInit, OnDestr
   }
 
   private handleButtonStyles(oldEvent?: DateSelectedEvent, newEvent?: DateSelectedEvent): void {
-    if (oldEvent && !this.noActionsAfterReset) {
+    if (oldEvent?.buttonEl === newEvent?.buttonEl) {
+      // same button, keep styles
+      return;
+    }
+
+    if (oldEvent) {
       // return prev style if needed
       const el = oldEvent.buttonEl;
       el.style.backgroundColor = `${oldEvent.prevBgColor} !important`;
