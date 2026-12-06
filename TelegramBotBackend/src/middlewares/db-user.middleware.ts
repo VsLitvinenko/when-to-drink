@@ -24,6 +24,7 @@ export const dbUserMiddleware: RequestHandler = async (req, res, next) => {
       firstName: authData.user.first_name,
       lastName: authData.user.last_name,
       photoUrl: authData.user.photo_url,
+      tgLanguageCode: authData.user.language_code,
     };
     const user = await (!dbId ? createUser(iUser) : updateUser(dbId, iUser));
     if (!user) {

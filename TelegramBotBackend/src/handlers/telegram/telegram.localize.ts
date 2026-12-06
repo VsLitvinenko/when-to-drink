@@ -2,9 +2,13 @@ import TelegramBot from 'node-telegram-bot-api';
 import { Localization, LocalizationPreset, LocalizationSet } from '../../localize/localize.model';
 
 
-export const getTgLocalize = (user?: TelegramBot.User): Localization => {
-  const loc = user?.language_code as Localization;
+export const getTgLocalizeByCode = (languageCode?: string): Localization => {
+  const loc = languageCode as Localization;
   return LocalizationSet.has(loc) ? loc : Localization.en;
+};
+
+export const getTgLocalize = (user?: TelegramBot.User): Localization => {
+  return getTgLocalizeByCode(user?.language_code);
 };
 
 
@@ -16,6 +20,7 @@ enum LocalizeEnum {
   AmountOfVoted = 'AmountOfVoted',
   EventCreated = 'EventCreated',
   ShareWithFriends = 'ShareWithFriends',
+  RemindToVote = 'RemindToVote',
   ReportBugInit = 'ReportBugInit',
   ReportBugCancel = 'ReportBugCancel',
   ReportBugSuccess = 'ReportBugSuccess',
@@ -52,6 +57,10 @@ export const TelegramLocalize: LocalizationPreset<LocalizeEnum> = {
   ShareWithFriends: {
     en: 'Do not forget to share it with your friends!',
     ru: 'Не забудьте поделиться им с друзьями!'
+  },
+  RemindToVote: {
+    en: 'Reminder: choose the days that work for you in the event "{eventName}".',
+    ru: 'Напоминание: отметь подходящие дни в событии «{eventName}».',
   },
   ReportBugInit: {
     en: 'Please describe the issue you encountered. Optionally attach a screenshot as a photo (not a file).',

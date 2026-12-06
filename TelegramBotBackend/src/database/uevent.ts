@@ -25,6 +25,7 @@ export const UEventSchema = new mongoose.Schema({
   },
   isoDaysOfWeek: [Number],
   description: String,
+  notificationCooldown: Date,
   votes: {
     type: [{
       type: mongoose.SchemaTypes.ObjectId,
@@ -71,6 +72,7 @@ export interface IEvent {
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
   description?: string;
+  notificationCooldown?: string,
 }
 
 export interface IEventDb extends IEvent {
@@ -97,6 +99,15 @@ export const updateEvent = (id: any, val: PEvent) =>
   UEventModel.findByIdAndUpdate(id, val, { new: true })
     .then((event) => event?.save())
     .then((event) => event?.toObject());
+
+export const setEventNotificationCooldown = (id: any, date?: Date)  => {
+  const notificationCooldownMs = 1000 * 60 * 60;
+  const cooldownDate = date ?? new Date(Date.now() + notificationCooldownMs);
+  return UEventModel.updateOne(
+    { _id: id },
+    { notificationCooldown: cooldownDate }
+  ).then(() => cooldownDate);
+}
 
 export const addVoteToEvent = (eventId: any, voteId: any) =>
   UEventModel.updateOne(

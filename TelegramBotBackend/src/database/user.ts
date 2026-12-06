@@ -18,6 +18,7 @@ export const UserSchema = new mongoose.Schema({
   firstName: String,
   lastName: String,
   photoUrl: String,
+  tgLanguageCode: String,
 });
 
 UserSchema.pre('save', function() {
@@ -36,6 +37,7 @@ export interface IUser {
   firstName?: string;
   lastName?: string;
   photoUrl?: string;
+  tgLanguageCode?: string;
 };
 
 export interface IUserDb extends IUser {
