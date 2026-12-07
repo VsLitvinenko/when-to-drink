@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { SharedFeatureModule } from 'src/app/shared';
 import { ResultViewDirective } from '../result-view.directive';
 import { ResultDateInfoModalComponent } from '../components';
 import { ResultViewLocalize } from '../result-view.localize';
 import { ResultViewHelpers } from '../models';
+import { groupBy } from 'lodash';
+import { startOfMonth } from 'date-fns';
+import { LocalizeService } from 'src/app/shared/localize';
+import { SortByPipe } from 'src/app/shared/pipes';
 
 @Component({
   selector: 'app-result-view-list',
@@ -13,14 +17,21 @@ import { ResultViewHelpers } from '../models';
   imports: [
     SharedFeatureModule,
     ResultDateInfoModalComponent,
+    SortByPipe,
   ],
 })
 export class ResultViewListComponent {
   private readonly data = inject(ResultViewDirective);
-  public filteredDates = this.data.filteredDates;
+  protected readonly groupedDates = computed(() => {
+    const dates = this.data.filteredDates();
+    return groupBy(dates, (d) => startOfMonth(d.date));
+  });
 
-  public readonly Helpers = ResultViewHelpers;
-  public ResultViewLocalize = ResultViewLocalize;
+  protected readonly Helpers = ResultViewHelpers;
+  protected readonly ResultViewLocalize = ResultViewLocalize;
+
+  private readonly loc = inject(LocalizeService);
+  protected readonly localizeFormat$ = this.loc.localizationWithFormat$;
 
   constructor() { }
 
