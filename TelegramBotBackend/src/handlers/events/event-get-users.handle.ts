@@ -9,6 +9,7 @@ type ReqPar = {
 };
 
 type ReqRes = Array<{
+	id: string;
   fullName: string;
   photoUrl?: string;
   username?: string;
@@ -29,6 +30,7 @@ export async function eventGetUsersHandle(
   const event = await getEventById(eventId)
     .select<EMembers>('members')
     .populate<{ members: VUserInfo[] }>('members', [
+			'_id',
       'username',
       'firstName',
       'lastName',
@@ -45,6 +47,7 @@ export async function eventGetUsersHandle(
   const mappedUsers = event.members
     .filter((member) => !!member)
     .map((member) => ({
+			id: String(member._id),
       fullName: `${member.firstName} ${member.lastName}`,
       photoUrl: member.photoUrl,
       username: member.username,
