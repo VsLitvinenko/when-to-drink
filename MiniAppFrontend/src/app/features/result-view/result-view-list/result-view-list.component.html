@@ -1,7 +1,6 @@
-<ion-list mode="ios">
-  @let dateLocalize = (localizeFormat$ | async) ?? undefined;
-
-  @for (group of (groupedDates() | keyvalue | sortBy : 'key' : 'desc'); track group.key) {
+@let dateLocalize = (localizeFormat$ | async) ?? undefined;
+@for (group of (groupedDates() | keyvalue | sortBy : 'key' : 'desc'); track group.key) {
+  <ion-list mode="ios">
     <ion-item class="month-group-item">
       <ion-note>
         {{ group.key |  date : 'LLLL  y': '' : dateLocalize| titlecase }}
@@ -34,12 +33,14 @@
         </ion-note>
       </ion-item>
     }
-  } @empty {
+  </ion-list>
+} @empty {
+  <ion-list mode="ios">
     <ion-item lines="none">
       <ion-icon slot="start" name="calendar-clear-outline" color="medium"></ion-icon>
       <ion-note class="no-data"> {{ ResultViewLocalize.NoData | localize }} </ion-note>
     </ion-item>
-  }
-</ion-list>
+  </ion-list>
+}
 
 <app-result-date-info-modal #infoModal></app-result-date-info-modal>
