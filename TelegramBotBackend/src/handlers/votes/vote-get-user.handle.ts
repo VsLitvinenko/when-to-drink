@@ -55,12 +55,18 @@ export async function voteGetUserHandle(
   // convert dates
   const dFormat = 'yyyy-MM-dd';
   const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
-  const dates = vote!.dates.map((d) => ({
-    date: format(d.date, dFormat),
-    voteType: d.voteType,
-    start: d.start ? format(d.start, tFormat) : undefined,
-    end: d.end ? format(d.end, tFormat) : undefined,
-  }));
+  const dates = vote!.dates
+    .sort((a, b) =>
+      new Date(a.date).getTime() -
+      new Date(b.date).getTime()
+    )
+    .map((d) => ({
+      date: format(d.date, dFormat),
+      voteType: d.voteType,
+      start: d.start ? format(d.start, tFormat) : undefined,
+      end: d.end ? format(d.end, tFormat) : undefined,
+    }));
+
   res.status(200).json({ dates, alreadyVoted: true });
 }
 
