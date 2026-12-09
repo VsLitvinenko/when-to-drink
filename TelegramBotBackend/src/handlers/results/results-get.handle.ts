@@ -1,7 +1,7 @@
 import { getAuthData } from '../../middlewares';
 import { getEventById, IEvent, isEventExist, IUserDb, UVoteModel } from '../../database';
 import { Request, Response } from 'express';
-import { format } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
 
 
 /*-------------------------types-------------------------*/
@@ -11,7 +11,7 @@ type ReqQuery = {
 }
 type ReqRes = {
   eventId: string;
-  maxOverlap: number;
+  actualOverlap: number;
   dates: Array<{
     date: string;
     voteType: string;
@@ -101,23 +101,20 @@ export async function resultGetHandle(
       const isWithMe = val.items.some((i) => i.user.tgId === tgUserId);
       const noTimeOverlap = (start && end) ? start > end : undefined;
       const voteType = aggregateVoteType(val.items);
-      const users = val.items.map((item) => ({
-        fullName: `${item.user.firstName} ${item.user.lastName}`,
-        photoUrl: item.user.photoUrl,
-        username: item.user.username,
-        voteType: item.voteType,
-        start: item.start ? format(item.start, tFormat) : undefined,
-        end: item.end ? format(item.end, tFormat) : undefined,
-      }));
+      const users = val.items.map((item) => mapUser(item, tFormat));
       return { date, start, end, isWithMe, noTimeOverlap, voteType, users };
     });
+
+  const today = startOfDay(new Date());
+  const actualOverlaps = dbData
+    .filter((d) => new Date(d._id) >= today)
+    .map((d) => d.items.length);
+    
   // return result
   res.status(200).json({
     eventId: String(eventId),
     dates: convertedDates,
-    maxOverlap: convertedDates.length > 0
-      ? Math.max(...convertedDates.map((i) => i.users.length))
-      : 0,
+    actualOverlap: !!actualOverlaps.length ? Math.max(...actualOverlaps) : 0,
   });
 }
 
@@ -150,3 +147,12 @@ const aggregateVoteType = (dates: DateUser[]): string => {
     return 'ready'
   }
 };
+
+const mapUser = (item: DateUser, tFormat: string) => ({
+  fullName: `${item.user.firstName} ${item.user.lastName}`,
+  photoUrl: item.user.photoUrl,
+  username: item.user.username,
+  voteType: item.voteType,
+  start: item.start ? format(item.start, tFormat) : undefined,
+  end: item.end ? format(item.end, tFormat) : undefined,
+});

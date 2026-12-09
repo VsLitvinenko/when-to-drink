@@ -22,7 +22,7 @@ import { isNil } from 'lodash';
 export class ResultFiltersComponent {
   @Input() disabled: boolean | null = false;
   @Input({ required: true }) maxMembers!: number;
-  @Input() set maxOverlap(n: number | null | undefined) {
+  @Input() set actualOverlap(n: number | null | undefined) {
     if (!isNil(n)) {
       this.membersCount.set(n);
     }

@@ -53,7 +53,7 @@
           #filters
           [disabled]="resLoading.loading$ | async"
           [maxMembers]="users?.length ?? 0"
-          [maxOverlap]="resultRef.info()?.maxOverlap"
+          [actualOverlap]="resultRef.info()?.actualOverlap"
         ></app-result-filters>
         <app-result-view-picker-control
           #viewPicker
