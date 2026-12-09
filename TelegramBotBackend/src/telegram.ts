@@ -7,7 +7,7 @@ import {
   createdCommandHandle,
   getTgLocalize,
   getTgLocalizeByCode,
-  memberCommandHandle,
+  joinedCommandHandle,
   reportBugCommandHandle,
   startCommandHandle,
   TelegramLocalize,
@@ -37,8 +37,8 @@ export const initTgBot = () => {
         case '/created':
           await createdCommandHandle(bot, chatId, msg.from);
           break;
-        case '/member':
-          await memberCommandHandle(bot, chatId, msg.from);
+        case '/joined':
+          await joinedCommandHandle(bot, chatId, msg.from);
           break;
         case '/reportbug':
           await reportBugCommandHandle(bot, chatId, msg.from);

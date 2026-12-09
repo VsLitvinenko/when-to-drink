@@ -4,7 +4,7 @@ import { getBotUrl } from '../../telegram';
 import TelegramBot from 'node-telegram-bot-api';
 
 
-export const memberCommandHandle = async (bot: TelegramBot, chatId: number, user: TelegramBot.User) => {
+export const joinedCommandHandle = async (bot: TelegramBot, chatId: number, user: TelegramBot.User) => {
 	const dbUser = await isTgUserExist(user.id);
 	if (!dbUser) {
 		return;
