@@ -30,6 +30,7 @@ import {
   arrowUp,
   notificationsOutline,
   notificationsOffOutline,
+  arrowBackOutline,
 } from 'ionicons/icons';
 
 
@@ -73,6 +74,7 @@ export class AppComponent implements OnInit, OnDestroy {
       addOutline,
       banOutline,
       arrowUp,
+      arrowBackOutline,
     });
   }
 

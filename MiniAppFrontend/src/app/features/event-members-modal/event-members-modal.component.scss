@@ -1,0 +1,57 @@
+ion-modal {
+  --height: auto;
+  app-users-list {
+    height: 60vh;
+    padding: 1rem;
+  }
+}
+
+.selected-user-container {
+  padding: 1rem;
+  height: 60vh;
+
+  .back-button {
+    margin-left: 0.75rem;
+    margin-top: 3px;
+  }
+
+  ion-list {
+    background: transparent;
+    padding-right: 1rem;
+    max-height: calc(100% - 7rem);
+    overflow-y: auto;
+  }
+
+  ion-item {
+    --background: transparent;
+  }
+
+  ion-item.user-item {
+    padding-bottom: 0.625rem;
+  }
+
+  .skeleton-container {
+    display: flex;
+    flex-direction: column;
+    padding-left: 1rem;
+  }
+
+  ion-skeleton-text {
+    height: 1.75rem;
+    margin-block: 0.5rem;
+    --border-radius: 0.25rem;
+  }
+}
+
+::ng-deep {
+  .event-members-modal {
+    .not-active {
+      pointer-events: none;
+      opacity: 0.5;
+
+      &::part(detail-icon) {
+        display: none;
+      }
+    }
+  }
+}

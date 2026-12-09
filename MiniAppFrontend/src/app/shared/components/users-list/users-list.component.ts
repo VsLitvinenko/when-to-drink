@@ -1,4 +1,4 @@
-import { Component, computed, ContentChild, input, output, signal, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, ContentChild, input, output, signal, TemplateRef } from '@angular/core';
 import { IonAvatar, IonList, IonItem, IonLabel, IonSearchbar } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { LocalizePipe } from '../../localize';
@@ -19,7 +19,6 @@ export interface UserClickedEvent<TUser extends UserItem> {
   selector: 'app-users-list',
   templateUrl: './users-list.component.html',
   styleUrls: ['./users-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     LocalizePipe,
@@ -32,13 +31,13 @@ export interface UserClickedEvent<TUser extends UserItem> {
   ],
 })
 export class UsersListComponent<TUser extends UserItem> {
-  
-  public readonly clickable = input(false);
-
   public readonly users = input.required<TUser[]>();
-  public readonly searchStr = signal<string | null | undefined>(null);
+  public readonly clickable = input(false);
+  public readonly itemNgClass = input<((user: TUser) => any) | undefined>(undefined);
 
-  public readonly filteredUsers = computed(() => {
+  protected readonly searchStr = signal<string | null | undefined>(null);
+
+  protected readonly filteredUsers = computed(() => {
     const users = this.users();
     const searchStr = this.searchStr()?.toLowerCase();
     return !searchStr
@@ -55,9 +54,9 @@ export class UsersListComponent<TUser extends UserItem> {
   @ContentChild('altLabel', { static: true }) altLabelTemplateRef?: TemplateRef<any>;
   @ContentChild('end', { static: true }) endTemplateRef?: TemplateRef<any>;
 
-  public readonly UsersListLocalize = UsersListLocalize;
+  protected readonly UsersListLocalize = UsersListLocalize;
 
-  public onUserClicked(index: number, user: TUser): void {
+  protected onUserClicked(index: number, user: TUser): void {
     if (this.clickable()) {
       this.userClicked.emit({ index, user: {...user} });
     }

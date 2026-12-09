@@ -18,7 +18,11 @@ export interface EventInfo {
   notificationCooldown?: Date;
 }
 
-export type EventUser = UserItem & { username?: string; alreadyVoted: boolean }
+export type EventUser = UserItem & {
+  id?: string;
+  username?: string;
+  alreadyVoted: boolean
+};
 
 export type EventNotifyResult = {
   id: string;

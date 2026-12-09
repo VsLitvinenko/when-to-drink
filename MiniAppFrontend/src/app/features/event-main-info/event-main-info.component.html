@@ -73,7 +73,7 @@
     <ion-list class="info-list" slot="content" mode="ios">
       @let membersCount = eventUsers?.length ?? 0;
       @if (membersCount > 0) {
-        <ion-item button [detail]="false" (click)="usersModal.present()">
+        <ion-item button [detail]="true" (click)="membersModal.show(eventUsers ?? [])">
           <ion-label>
             {{ membersCount }}
             {{ EventMainInfoLocalize.Member | localizeMany : membersCount }}
@@ -121,23 +121,5 @@
   </ion-accordion>
 </ion-accordion-group>
 
-<ion-modal
-  #usersModal
-  [initialBreakpoint]="1"
-  [breakpoints]="[0, 1]">
-  <ng-template>
-    <app-users-list
-      [users]="eventUsers ?? []"
-      (searchFocused)="usersModal.backdropDismiss = !$event"
-      >
-      <ng-template #end let-user>
-        @if (user.username) {
-          <ion-note class="username">
-            {{ '@' + user.username }}
-          </ion-note>
-        }
-      </ng-template>
-    </app-users-list>
-  </ng-template>
-</ion-modal>
+<app-event-members-modal #membersModal [eventId]="eventInfo?.id!"/>
 

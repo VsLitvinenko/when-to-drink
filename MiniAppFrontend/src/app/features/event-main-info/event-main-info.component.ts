@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, linkedSignal, Output } from '@angular/core';
 import { filter, finalize, from, map, of, shareReplay, startWith, Subject, switchMap, take, tap, timer } from 'rxjs';
-import { IonAccordion, IonAccordionGroup, IonAvatar, IonModal, IonPopover } from '@ionic/angular';
+import { IonAccordion, IonAccordionGroup, IonAvatar, IonPopover } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
-import { AvatarsListComponent, UsersListComponent } from 'src/app/shared/components';
+import { AvatarsListComponent } from 'src/app/shared/components';
 import { EventMainInfoLocalize } from './event-main-info.localize';
-import { Router } from '@angular/router';
 import { SmallToolsService, TelegramService, ToastService } from 'src/app/core/services';
-import { ConfirmService } from 'src/app/core/confirm';
-import { LocalizeService } from 'src/app/shared/localize';
 import { EventMainInfoRequestService } from './event-main-info-request.service';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FeatureLoadDirective, ImgLoadDirective } from 'src/app/shared/directives';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { EventJoinToastService } from './event-join-toast.service';
+import { EventMembersModalComponent } from '../event-members-modal';
+import { LocalizeService } from 'src/app/shared/localize';
+import { ConfirmService } from 'src/app/core/confirm';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-event-main-info',
@@ -23,10 +24,9 @@ import { EventJoinToastService } from './event-join-toast.service';
     IonAccordionGroup,
     IonAccordion,
     IonAvatar,
-    IonModal,
     IonPopover,
+    EventMembersModalComponent,
     AvatarsListComponent,
-    UsersListComponent,
     ImgLoadDirective,
   ],
 })
