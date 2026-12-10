@@ -4,6 +4,7 @@ import { SharedFeatureModule } from 'src/app/shared';
 import { UsersListComponent } from 'src/app/shared/components';
 import { EventUser } from '../event-main-info/event-main-info-request.service';
 import { EventMembersModalRequestService } from './event-members-modal-request.service';
+import { EventMembersModalLocalize } from './event-members-modal.localize';
 import { IonAvatar, IonModal, IonSkeletonText } from '@ionic/angular';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ImgLoadDirective } from 'src/app/shared/directives';
@@ -12,8 +13,6 @@ import { ResultViewHelpers } from '../result-view';
 import { startOfMonth } from 'date-fns';
 import { groupBy } from 'lodash';
 import { of } from 'rxjs';
-import { EventMembersModalLocalize } from './event-members-modal.localize';
-
 
 
 @Component({

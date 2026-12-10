@@ -2,8 +2,7 @@
   #modal
   [initialBreakpoint]="1"
   [breakpoints]="[0, 1]"
-  (ionModalDidDismiss)="clearData()"
-  >
+  (ionModalDidDismiss)="clearData()">
   <ng-template>
     @if (resultDate) {
       <div class="header">
@@ -29,10 +28,9 @@
         [users]="resultDate.users"
         [clickable]="true"
         (userClicked)="toggleUserMode($event.user)"
-        (searchFocused)="modal.backdropDismiss = !$event"
-        >
+        (searchFocused)="modal.backdropDismiss = !$event">
         <ng-template #altLabel let-user>
-          <ion-label>
+          <ion-label class="user-label">
             @if (timeModeIndexes.has(user.index)) {
               <ion-text color="medium">
                 {{ user.username ? ('@' + user.username) : user.fullName }}
