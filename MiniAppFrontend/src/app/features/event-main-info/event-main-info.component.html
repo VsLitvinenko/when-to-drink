@@ -7,7 +7,8 @@
     <!-- header -->
     <ion-item slot="header" class="header-item">
       <ion-avatar slot="start">
-        <img appImgLoad [src]="eventInfo?.creator?.photoUrl"/>
+        @let imgSrc = !eventInfo ? null : ((eventInfo.avatarUrl | dbImageSrc) ?? eventInfo.creator.photoUrl);
+        <img appImgLoad [src]="imgSrc"/>
       </ion-avatar>
       <ion-label> {{ eventInfo?.name ?? 'Event name' }} </ion-label>
       <ion-button

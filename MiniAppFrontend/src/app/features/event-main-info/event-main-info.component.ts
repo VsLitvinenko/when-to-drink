@@ -12,6 +12,7 @@ import { EventJoinToastService } from './event-join-toast.service';
 import { EventMembersModalComponent } from '../event-members-modal';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ConfirmService } from 'src/app/core/confirm';
+import { DbImageSrcPipe } from 'src/app/shared/pipes';
 import { Router } from '@angular/router';
 
 @Component({
@@ -28,6 +29,7 @@ import { Router } from '@angular/router';
     EventMembersModalComponent,
     AvatarsListComponent,
     ImgLoadDirective,
+    DbImageSrcPipe,
   ],
 })
 export class EventMainInfoComponent {
