@@ -5,6 +5,7 @@ import { imageCompress, ImageCompressOptions } from '../../helpers';
 import { ToastService } from 'src/app/core/services';
 import { LocalizePipe, LocalizeService } from '../../localize';
 import { ImageLoaderLocalize } from './image-loader.localize';
+import { ImgLoadDirective } from '../../directives';
 
 @Component({
   selector: 'app-image-loader',
@@ -19,6 +20,7 @@ import { ImageLoaderLocalize } from './image-loader.localize';
     IonLabel,
     IonList,
     LocalizePipe,
+    ImgLoadDirective,
   ],
   host: {
     '[class.disabled]': 'disabled()'
