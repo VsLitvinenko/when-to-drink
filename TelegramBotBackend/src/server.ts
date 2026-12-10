@@ -1,11 +1,12 @@
-import { authMiddleware, dbUserMiddleware, errorHandleMiddleware, getAuthData, getDbUserId } from './middlewares';
-import { eventsRouter, resultsRouter, utilsRouter, votesRouter } from './routes';
+import { avatarsRouter, eventAvatarsRouter, eventsRouter, resultsRouter, utilsRouter, votesRouter } from './routes';
+import { authMiddleware, dbUserMiddleware, errorHandleMiddleware } from './middlewares';
 import { env } from './env';
+import compression from 'compression';
+import bodyParser from 'body-parser';
 import express from 'express';
 import http from 'http';
 import cors from 'cors';
-import compression from 'compression';
-import bodyParser from 'body-parser';
+
 
 const app = express();
 
@@ -14,19 +15,22 @@ export const initServer = () => {
   app.use(compression());
   app.use(bodyParser.json());
 
+  // health check
+  app.post('/health', (req, res) => {
+    console.log('health check');
+    res.json({ health: true });
+  });
+
+  // images rote
+  app.use('api/avatars', avatarsRouter);
+
   app.use(authMiddleware);
   app.use(dbUserMiddleware);
 
-  // health check
-  app.post('/health', (req, res) => {
-    const authData = getAuthData(res);
-    const dbUserId = getDbUserId(res);
-    console.log('TG AUTH DATA', authData);
-    res.json({ tgAuth: authData, dbId: dbUserId });
-  });
-
   // routes
   app.use('/api/events', eventsRouter);
+  app.use('/api/events', eventAvatarsRouter);
+
   app.use('/api/votes', votesRouter);
   app.use('/api/results', resultsRouter);
   app.use('/api/utils', utilsRouter);

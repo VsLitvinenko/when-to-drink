@@ -1,6 +1,7 @@
-import mongoose from 'mongoose';
-import { IUserDb } from './user';
 import { addMemberToEvent, addVoteToEvent, removeVoteFromEvent } from './uevent';
+import { IUserDb } from './user';
+import mongoose from 'mongoose';
+
 
 export const UVoteSchema = new mongoose.Schema({
   user: {
@@ -48,6 +49,12 @@ UVoteSchema.post('save', async function(doc) {
   await addMemberToEvent(doc.event, doc.user);
 });
 
+UVoteSchema.post('findOneAndDelete', async function(doc) {
+  if (!doc) { return; }
+  console.log('UVoteSchema POST findOneAndDelete');
+  await removeVoteFromEvent(doc.event, doc._id);
+});
+
 export const UVoteModel = mongoose.model('UVote', UVoteSchema);
 
 export interface IVote {
@@ -82,11 +89,7 @@ export const deleteVotesByEvent = (event: any) => UVoteModel.deleteMany({ event 
 
 export const deleteVoteByUser = async (eventId: any, userId: any) => {
   const vote = await UVoteModel.findOneAndDelete({ event: eventId, user: userId });
-  if (!vote) {
-    return null;
-  }
-  await removeVoteFromEvent(eventId, vote._id);
-  return vote;
+  return vote ?? null;
 };
 
 export const updateVote = (id: any, val: PVote) =>

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { deleteVotesByEvent } from './uvote';
+import { deleteEventAvatarByEvent } from './eavatar';
 
 export const UEventSchema = new mongoose.Schema({
   creator: {
@@ -25,6 +26,7 @@ export const UEventSchema = new mongoose.Schema({
   },
   isoDaysOfWeek: [Number],
   description: String,
+  avatarUrl: String,
   notificationCooldown: Date,
   votes: {
     type: [{
@@ -56,10 +58,9 @@ UEventSchema.pre('save', function() {
 });
 
 UEventSchema.post('findOneAndDelete', async function(doc) {
-  if (!doc) {
-    return;
-  }
+  if (!doc) {  return; }
   await deleteVotesByEvent(doc._id);
+  await deleteEventAvatarByEvent(doc._id);
 });
 
 export const UEventModel = mongoose.model('UEvent', UEventSchema);
@@ -72,6 +73,7 @@ export interface IEvent {
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
   description?: string;
+  avatarUrl?: string;
   notificationCooldown?: string,
 }
 
