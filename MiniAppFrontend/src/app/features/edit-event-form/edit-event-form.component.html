@@ -1,12 +1,12 @@
 @let localizeFormat = (localizeFormat$ | async) ?? undefined;
-@let disabled = eventForm().disabled() || loading();
+@let disabled = eventForm().disabled();
 
 <div class="image-loader-container">
   <app-image-loader
-    [defaultPreview]="eventInfo()?.avatarUrl | dbImageSrc"
     [(loadedImage)]="eventAvatarFile"
     (loadedImageChange)="onAvatarUpdate($event)"
-  />
+    [defaultPreview]="eventInfo()?.avatarUrl | dbImageSrc"
+    [disabled]="disabled"/>
 </div>
 
 <ion-list mode="ios" [inset]="true" [class.form-disabled]="disabled">

@@ -20,12 +20,16 @@ import { ImageLoaderLocalize } from './image-loader.localize';
     IonList,
     LocalizePipe,
   ],
+  host: {
+    '[class.disabled]': 'disabled()'
+  },
 })
 export class ImageLoaderComponent {
   public readonly loadedImage = model<File | null>(null);
+  public readonly disabled = input<boolean>(false);
 
   public readonly defaultPreview = input<string | null>();
-  public readonly compressOptions = input<ImageCompressOptions | null>()
+  public readonly compressOptions = input<ImageCompressOptions | null>();
 
   protected readonly avatarPreview = linkedSignal(() => {
     const image = this.loadedImage();
