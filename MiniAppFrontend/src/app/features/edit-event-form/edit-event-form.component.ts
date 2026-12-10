@@ -124,6 +124,7 @@ export class EditEventFormComponent {
 
   protected onAvatarUpdate(event: File | null): void {
     // is avatar was null before
+    this.eventAvatarFile.set(event);
     this.isAvatarUpdated.set(!(event === null && !this.eventInfo()?.avatarUrl));
   }
 

@@ -3,8 +3,7 @@
 
 <div class="image-loader-container">
   <app-image-loader
-    [(loadedImage)]="eventAvatarFile"
-    (loadedImageChange)="onAvatarUpdate($event)"
+    (loadedImageChange)="onAvatarUpdate($event ?? null)"
     [defaultPreview]="eventInfo()?.avatarUrl | dbImageSrc"
     [disabled]="disabled"/>
 </div>

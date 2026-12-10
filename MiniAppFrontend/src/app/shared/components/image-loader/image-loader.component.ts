@@ -25,7 +25,7 @@ import { ImageLoaderLocalize } from './image-loader.localize';
   },
 })
 export class ImageLoaderComponent {
-  public readonly loadedImage = model<File | null>(null);
+  public readonly loadedImage = model<File | null | undefined>(undefined);
   public readonly disabled = input<boolean>(false);
 
   public readonly defaultPreview = input<string | null>();
