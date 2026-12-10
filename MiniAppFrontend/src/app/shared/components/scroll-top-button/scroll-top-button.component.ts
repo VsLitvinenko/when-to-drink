@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { LocalizePipe } from '../../localize';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { IonButton, IonContent, IonIcon } from '@ionic/angular';
 import { auditTime, distinctUntilChanged, map, share, startWith } from 'rxjs';
 import { ScrollTopButtonLocalize } from './scroll-top-button.localize';
 import { animate, style, transition, trigger } from '@angular/animations';
+import { LocalizePipe } from '../../localize';
 
 @Component({
   selector: 'app-scroll-top-button',
@@ -16,7 +16,6 @@ import { animate, style, transition, trigger } from '@angular/animations';
     IonButton,
     IonIcon,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [
     trigger('ifAnimation', [
       transition(':enter', [

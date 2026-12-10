@@ -1,13 +1,13 @@
-import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { PageCommonModule } from 'src/app/shared';
 import { EditEventFormComponent } from 'src/app/features/edit-event-form';
 import { IonButton, ViewDidLeave } from '@ionic/angular';
 import { LocalizeService } from 'src/app/shared/localize';
 import { TelegramService, ToastService } from 'src/app/core/services';
 import { EditEventPageLocalize } from './edit-event-page.localize';
-import { Router } from '@angular/router';
 import { from, Observable, of, switchMap, take } from 'rxjs';
 import { ConfirmService } from 'src/app/core/confirm';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-edit-event-page',
@@ -18,7 +18,6 @@ import { ConfirmService } from 'src/app/core/confirm';
     EditEventFormComponent,
     IonButton,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     class: 'app-page-inner',
   },
@@ -31,7 +30,7 @@ export class EditEventPageComponent implements ViewDidLeave {
   private readonly toast = inject(ToastService);
   private readonly tg = inject(TelegramService);
   private readonly confirm = inject(ConfirmService);
-  
+
   private readonly local = inject(LocalizeService);
   public readonly EditEventPageLocalize = EditEventPageLocalize;
 

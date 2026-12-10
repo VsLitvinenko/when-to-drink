@@ -1,4 +1,4 @@
-import { Component, Input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { SharedFeatureModule } from 'src/app/shared';
 import { ViewPick } from '../models/view-pick.enum';
 
@@ -6,7 +6,6 @@ import { ViewPick } from '../models/view-pick.enum';
   selector: 'app-result-view-picker-control',
   templateUrl: './result-view-picker-control.component.html',
   styleUrls: ['./result-view-picker-control.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedFeatureModule],
 })
 export class ResultViewPickerControlComponent {
@@ -14,8 +13,6 @@ export class ResultViewPickerControlComponent {
 
   public readonly ViewPick = ViewPick;
   public readonly value = signal(ViewPick.List);
-
-//   @Output() refresh = new EventEmitter();
 
   constructor() {}
 }

@@ -1,15 +1,14 @@
-import { Component, Input, signal, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { IonAccordion, IonAccordionGroup, IonCheckbox, IonRange } from '@ionic/angular';
-import { SharedFeatureModule } from 'src/app/shared';
 import { ResultFiltersLocalize } from './result-filters.localize';
+import { Component, Input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { SharedFeatureModule } from 'src/app/shared';
 import { isNil } from 'lodash';
 
 @Component({
   selector: 'app-result-filters',
   templateUrl: './result-filters.component.html',
   styleUrls: ['./result-filters.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     SharedFeatureModule,
     IonAccordionGroup,

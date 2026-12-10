@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonButton } from '@ionic/angular';
 import { PageCommonModule } from 'src/app/shared';
 import { NotFoundPageLocalize } from './not-found-page.localize';
@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
     PageCommonModule,
     IonButton,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     class: 'app-page-inner',
   },
