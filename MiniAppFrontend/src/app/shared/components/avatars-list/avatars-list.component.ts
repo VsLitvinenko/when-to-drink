@@ -12,7 +12,7 @@ import { ImgLoadDirective } from '../../directives';
   imports: [
     IonAvatar,
     ImgLoadDirective
-],
+  ],
 })
 export class AvatarsListComponent {
   public readonly users = input.required<UserItem[]>();
