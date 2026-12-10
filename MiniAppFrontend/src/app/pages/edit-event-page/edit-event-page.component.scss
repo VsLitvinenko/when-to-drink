@@ -1,10 +1,20 @@
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  height: 100%;
+}
+
 .title {
   margin-left: 1.25rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 
 .done-actions {
-  margin: 1rem;
+  justify-self: flex-end;
+  padding: 0 1rem 1rem;
+  margin-top: auto;
 
   display: grid;
   gap: 0.75rem;
