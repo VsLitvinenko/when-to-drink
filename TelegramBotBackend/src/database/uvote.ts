@@ -51,7 +51,6 @@ UVoteSchema.post('save', async function(doc) {
 
 UVoteSchema.post('findOneAndDelete', async function(doc) {
   if (!doc) { return; }
-  console.log('UVoteSchema POST findOneAndDelete');
   await removeVoteFromEvent(doc.event, doc._id);
 });
 
@@ -93,6 +92,6 @@ export const deleteVoteByUser = async (eventId: any, userId: any) => {
 };
 
 export const updateVote = (id: any, val: PVote) =>
-  UVoteModel.findByIdAndUpdate(id, val, { new: true })
+  UVoteModel.findByIdAndUpdate(id, val, { returnDocument: 'after' })
     .then((vote) => vote?.save())
     .then((vote) => vote?.toObject());

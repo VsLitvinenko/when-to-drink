@@ -47,8 +47,7 @@ EventAvatarSchema.post('save', async function(doc) {
 
 EventAvatarSchema.post('findOneAndDelete', async function(doc) {
   if (!doc) { return; }
-  console.log('EventAvatarSchema POST findOneAndDelete');
-  await updateEvent(doc.event, { avatarUrl: undefined });
+  await updateEvent(doc.event, { avatarUrl: null });
 });
 
 export const EventAvatarModel = mongoose.model('EAvatar', EventAvatarSchema);
@@ -79,7 +78,7 @@ export const deleteEventAvatarByEvent = (event: any) =>
   EventAvatarModel.findOneAndDelete({ event }).then((avatar) => avatar?.toObject());
 
 export const updateEventAvatar = (id: any, val: Partial<Omit<IEventAvatar, 'event'>>) =>
-  EventAvatarModel.findByIdAndUpdate(id, val, { new: true })
+  EventAvatarModel.findByIdAndUpdate(id, val, { returnDocument: 'after' })
     .then((avatar) => avatar?.save())
     .then((avatar) => avatar?.toObject());
 
@@ -87,7 +86,7 @@ export const upsertEventAvatar = (event: any, val: Omit<IEventAvatar, 'event'>) 
   EventAvatarModel.findOneAndUpdate(
     { event },
     { ...val, event },
-    { new: true, upsert: true }
+    { upsert: true, returnDocument: 'after' }
   )
     .then((avatar) => avatar?.save())
     .then((avatar) => avatar?.toObject());

@@ -49,7 +49,7 @@ export const createReport = async (userTgId: number, chatId: number, description
 }
 
 export const updateReportById = async (reportId: string, updateData: Partial<IReportDb>) => {
-  return await ReportModel.findByIdAndUpdate(reportId, updateData, { new: true })
+  return await ReportModel.findByIdAndUpdate(reportId, updateData, { returnDocument: 'after' })
     .then((report) => report?.save())
     .then((report) => report?.toObject());
 };

@@ -73,7 +73,7 @@ export interface IEvent {
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
   description?: string;
-  avatarUrl?: string;
+  avatarUrl?: string | null;
   notificationCooldown?: string,
 }
 
@@ -103,7 +103,7 @@ export const createEvent = (val: IEvent) =>
     .then((uEvent) => uEvent.toObject());
 
 export const updateEvent = (id: any, val: PEvent) =>
-  UEventModel.findByIdAndUpdate(id, val, { new: true })
+  UEventModel.findByIdAndUpdate(id, val, { returnDocument: 'after' })
     .then((event) => event?.save())
     .then((event) => event?.toObject());
 
