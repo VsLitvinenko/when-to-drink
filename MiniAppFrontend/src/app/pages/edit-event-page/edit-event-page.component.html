@@ -5,29 +5,28 @@
     : EditEventPageLocalize.CreateEvent) | localize }}
   </h3>
 
+  @if (eventId()) {
+    <div class="done-actions" [class.disabled]="form.eventForm().disabled()">
+      <ion-button class="big-button" mode="ios" size="small" color="dark" (click)="redirectToEvent()">
+        <ion-icon name="arrow-forward" slot="end"/>
+        <span> {{ EditEventPageLocalize.GoTo | localize }} </span>
+      </ion-button>
+
+      <ion-button mode="ios" size="small" color="light" (click)="copyToClipboard()">
+        <ion-icon name="link-outline" slot="start"/>
+        <span> {{ EditEventPageLocalize.Link | localize }} </span>
+      </ion-button>
+
+      <ion-button mode="ios" size="small" color="light" (click)="share()">
+        <ion-icon name="arrow-redo-outline" slot="start"/>
+        <span> {{ EditEventPageLocalize.Share | localize }} </span>
+      </ion-button>
+    </div>
+  }
+
   <app-edit-event-form
     #form
     [eventId]="eventId()"
     (noUnsavedChanges)="onNoUnsavedChanges($event)"
   ></app-edit-event-form>
-
-  @if (eventId()) {
-    <div
-      class="done-actions"
-      [class.disabled]="form.eventForm().disabled()"
-    >
-      <ion-button mode="ios" size="small" color="light" (click)="copyToClipboard()">
-        <ion-icon name="link-outline" slot="start"/>
-        <span> {{ EditEventPageLocalize.Link | localize }} </span>
-      </ion-button>
-      <ion-button mode="ios" size="small" color="light" (click)="share()">
-        <ion-icon name="arrow-redo-outline" slot="start"/>
-        <span> {{ EditEventPageLocalize.Share | localize }} </span>
-      </ion-button>
-      <ion-button mode="ios" size="small" color="light" (click)="redirectToEvent()">
-        <ion-icon name="arrow-forward" slot="end"/>
-        <span> {{ EditEventPageLocalize.GoTo | localize }} </span>
-      </ion-button>
-    </div>
-  }
 </ion-content>
