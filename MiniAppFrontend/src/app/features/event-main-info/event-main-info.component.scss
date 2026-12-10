@@ -23,34 +23,12 @@ ion-accordion-group {
 }
 
 ion-list.info-list {
-  margin-top: 0.5rem;
+  // margin-top: 0.25rem;
   background: transparent;
 }
+
 ion-item {
   --background: transparent;
-
-  &.header-item {
-    border-radius: 0.5rem;
-    --padding-start: 0.75rem;
-    --min-height: 3.7rem;
-    ion-avatar {
-      width: 3rem !important;
-      height: 3rem !important;
-    }
-    .menu-button {
-      margin-right: -1rem;
-      ion-icon {
-        font-size: 1.25rem;
-      }
-    }
-    ::ng-deep {
-      .ion-accordion-toggle-icon {
-        position: absolute;
-        right: 3rem;
-      }
-    }
-  }
-
   &.notes-item {
     ion-label {
       margin-bottom: auto;
@@ -60,6 +38,55 @@ ion-item {
       margin-left: max(20%, 2.5rem);
       text-align: end;
     }
+  }
+}
+
+ion-item.header-item {
+  align-items: flex-start;
+  border-radius: 0.5rem;
+
+  --padding-start: 0.75rem;
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+
+  ion-avatar {
+    width: 54px;
+    height: 54px;
+    transition: all 250ms;
+  }
+
+  ion-label {
+    margin-block: 1.25rem;
+  }
+
+  .menu-button {
+    margin-right: -1rem;
+    ion-icon {
+      font-size: 1.25rem;
+    }
+  }
+
+  ::ng-deep {
+    .ion-accordion-toggle-icon {
+      position: absolute;
+      right: 3rem;
+      top: 0.65rem;
+    }
+  }
+}
+
+ion-accordion.accordion-expanding,
+ion-accordion.accordion-expanded {
+  .header-item {
+    ion-label {
+      display: none;
+    }
+  }
+
+  ion-avatar {
+    margin-left: calc(33vw - 1.75rem);
+    width: 34vw;
+    height: 34vw;
   }
 }
 

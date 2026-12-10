@@ -1,6 +1,7 @@
 import { LocalizationPreset } from '../../shared/localize';
 
 enum LocalizeEnum {
+  EventName = 'EventName',
   Member = 'Member',
   Initiator = 'Initiator',
   Starts = 'Starts',
@@ -32,6 +33,10 @@ enum LocalizeEnum {
 }
 
 export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
+  EventName: {
+    en: 'Event name',
+    ru: 'Название события',
+  },
   Member: {
     en: 'member',
     ru: 'участник',
