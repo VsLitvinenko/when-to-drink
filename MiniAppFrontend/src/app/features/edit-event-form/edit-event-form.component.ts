@@ -1,23 +1,42 @@
-import { Component, computed, inject, input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { IonDatetime, IonDatetimeButton, IonInput, IonModal, IonSpinner, IonTextarea, IonCheckbox, IonSelect, IonSelectOption } from '@ionic/angular';
+import { EdiEventFormRequestService, EventBody, EventInfo } from './edit-event-form-request.service';
+import { Component, computed, inject, input, linkedSignal, Output, signal } from '@angular/core';
+import { disabled, form, FormField, required, validateTree} from '@angular/forms/signals';
+import { ImageLoaderComponent } from 'src/app/shared/components';
+import { rxResource, toObservable } from '@angular/core/rxjs-interop';
 import { SharedFeatureModule } from 'src/app/shared';
-import { EditEventFormLocalize } from './edit-event-form.localize';
+import { DbImageSrcPipe } from 'src/app/shared/pipes';
 import { LocalizeService } from 'src/app/shared/localize';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { addMonths, format } from 'date-fns';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { EditEventFormLocalize } from './edit-event-form.localize';
 import { SmallToolsService, ToastService } from 'src/app/core/services';
-import { combineLatest, filter, map, of, shareReplay, Subject, switchMap, take, takeUntil, tap, merge } from 'rxjs';
-import { EdiEventFormRequestService, EventInfo } from './edit-event-form-request.service';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
+import { map, Observable, of, switchMap, tap } from 'rxjs';
+import { addMonths, format } from 'date-fns';
 import { isEqual } from 'lodash';
 
+
+const emptyEventForm = (): EventBody => ({
+  name: '',
+  description: '',
+  starts: format(new Date(), 'yyyy-MM-dd'),
+  ends: format(addMonths(new Date(), 1), 'yyyy-MM-dd'),
+  specifyDaysOfWeek: false,
+  isoDaysOfWeek: [],
+});
+
+const infoToFormValue = (event: EventInfo): EventBody => ({
+  name: event.name,
+  starts: event.starts,
+  ends: event.ends,
+  description: event.description ?? '',
+  specifyDaysOfWeek: event.specifyDaysOfWeek ?? false,
+  isoDaysOfWeek: event.isoDaysOfWeek ?? [],
+});
 
 @Component({
   selector: 'app-edit-event-form',
   templateUrl: './edit-event-form.component.html',
   styleUrls: ['./edit-event-form.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     SharedFeatureModule,
     IonInput,
@@ -29,123 +48,132 @@ import { isEqual } from 'lodash';
     IonCheckbox,
     IonSelect,
     IonSelectOption,
-    ReactiveFormsModule,
+    FormField,
+    ImageLoaderComponent,
+    DbImageSrcPipe,
   ],
 })
-export class EditEventFormComponent implements OnInit, OnDestroy {
-  public readonly eventId = input<string | undefined>();
+export class EditEventFormComponent {
+  public readonly eventId = input<string | undefined>(undefined);
 
-  private readonly startVal = format(new Date(), 'yyyy-MM-dd');
-  private readonly endVal = format(addMonths(new Date(), 1), 'yyyy-MM-dd');
-
-  public readonly eventFormGroup = new FormGroup({
-    name: new FormControl('', Validators.required),
-    starts: new FormControl(this.startVal, Validators.required),
-    ends: new FormControl(this.endVal, Validators.required),
-    description: new FormControl(''),
-    specifyDaysOfWeek: new FormControl(false),
-    isoDaysOfWeek: new FormControl([] as number[]),
+  protected readonly eventInfoResource = rxResource({
+    params: () => ({ id: this.eventId() }),
+    stream: ({ params }) => params.id
+      ? this.request.getEventInfo(params.id)
+      : of(null)
   });
 
-  private readonly startDate = toSignal(
-    this.eventFormGroup.controls.starts.valueChanges,
-    { initialValue: this.startVal }
-  );
-
-  private readonly endDate = toSignal(
-    this.eventFormGroup.controls.ends.valueChanges,
-    { initialValue: this.endVal }
-  );
-
-  public readonly isDatesInvalid = computed(() => {
-    const startDate = new Date(this.startDate() as string);
-    const endDate = new Date(this.endDate() as string);
-    return startDate >= endDate;
+  // signal to save form initial value
+  protected readonly eventInfo = linkedSignal<EventInfo | null>(() => {
+    return this.eventInfoResource.hasValue() ? this.eventInfoResource.value() : null;
   });
+
+  // signal with actual form values
+  protected readonly eventInfoModel = linkedSignal<EventBody>(() => {
+    const info = this.eventInfo();
+    return info ? infoToFormValue(info) : emptyEventForm();
+  });
+
+  // signal form
+  public readonly eventForm = form(this.eventInfoModel, (path) => {
+    disabled(path, { when: () => this.loading() || this.eventInfoResource.isLoading() });
+
+    required(path.name);
+    required(path.starts);
+    required(path.ends);
+
+    validateTree(path, (ctx) => {
+      const starts = new Date(ctx.valueOf(path.starts));
+      const ends = new Date(ctx.valueOf(path.ends));
+      return starts >= ends ? { kind: 'datesStartAfterEnd' } : null;
+    });
+  });
+
+  // avatar file value
+  protected readonly eventAvatarFile = signal<File | null>(null);
+  private readonly isAvatarUpdated = signal<boolean>(false);
+
+  private readonly request = inject(EdiEventFormRequestService);
+  protected readonly loading = signal<boolean>(false);
 
   private readonly local = inject(LocalizeService);
-  public readonly localizeFormat$ = this.local.localizationWithFormat$;
-  public readonly EditEventFormLocalize = EditEventFormLocalize;
+  protected readonly localizeFormat$ = this.local.localizationWithFormat$;
+  protected readonly EditEventFormLocalize = EditEventFormLocalize;
 
+  private readonly toast = inject(ToastService);
   private readonly tools = inject(SmallToolsService);
   public readonly daysOfWeek = this.tools.daysOfWeek.map((date, i) => ({ date, value: i + 1, }));
 
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
 
-  private readonly toast = inject(ToastService);
-  private readonly request = inject(EdiEventFormRequestService);
-  public readonly loading$ = new Subject<boolean>();
+  protected readonly noUnsaved = computed<boolean>(() => {
+    const compareVal = this.eventInfo() ?? emptyEventForm();
+    const formValue = this.eventInfoModel();
 
-  private readonly eventInfoManual$ = new Subject<EventInfo>();
-  public readonly eventInfo$ = toObservable(this.eventId).pipe(
-    tap(() => this.eventFormGroup.disable()),
-    switchMap((eventId) => eventId ? this.request.getEventInfo(eventId) : of(null)),
-    tap(() => this.eventFormGroup.enable()),
-    shareReplay(1)
-  );
-
-  private readonly initFormValues = this.eventFormGroup.getRawValue(); 
-  @Output() noUnsavedChanges = combineLatest([
-    this.eventFormGroup.valueChanges,
-    merge(this.eventInfo$, this.eventInfoManual$)
-  ]).pipe(
-    map(([formValue, info]) => {
-      const compareVal = info ?? this.initFormValues;
-      return Object.entries(formValue).every(([key, value]) => {
-        const infoValue = (compareVal as any)[key];
-        return isEqual(infoValue, value);
-      });
-    }),
-    shareReplay(1)
-  );
-
-  private readonly destroyed$ = new Subject<void>();
-
-  constructor() { }
-
-  ngOnInit(): void {
-    this.eventInfo$.pipe(
-      filter((info) => info !== null),
-      takeUntil(this.destroyed$)
-    ).subscribe((info) => {
-      this.eventFormGroup.patchValue({
-        name: info.name,
-        starts: info.starts,
-        ends: info.ends,
-        description: info.description,
-        specifyDaysOfWeek: info.specifyDaysOfWeek === true,
-        isoDaysOfWeek: info.isoDaysOfWeek ?? [],
-      });
+    const formWasUpdated = () => !Object.entries(formValue).every(([key, value]) => {
+      const infoValue = (compareVal as any)[key];
+      return isEqual(infoValue, value);
     });
+
+    return !this.isAvatarUpdated() && !formWasUpdated();
+  });
+
+  @Output() noUnsavedChanges = toObservable(this.noUnsaved);
+
+
+  protected onAvatarUpdate(event: File | null): void {
+    // is avatar was null before
+    this.isAvatarUpdated.set(!(event === null && !this.eventInfo()?.avatarUrl));
   }
 
-  ngOnDestroy(): void {
-    this.destroyed$.next(void 0);
-    this.destroyed$.complete();
-  }
-
-  public saveChanges(): void {
+  protected saveChanges(): void {
     const eventId = this.eventId();
-    const formValue = this.eventFormGroup.getRawValue() as any;
+    const formValue = this.eventInfoModel();
 
-    const request$ = eventId
+    const mainRequest$ = eventId
       ? this.request.updateEvent(eventId, formValue)
       : this.request.createEvent(formValue);
-    
-    this.eventFormGroup.disable();
-    request$.pipe(take(1)).subscribe((newEvent) => {
-      this.eventFormGroup.enable();
-      const mes = this.local.localizeSync(EditEventFormLocalize.HasBeenSaved);
-      this.toast.info(mes, 'cloud-done-outline');
-      this.eventInfoManual$.next(newEvent);
-      this.updateIdQueryParam(newEvent.id);
-    });
+
+    this.loading.set(true);
+
+    mainRequest$.pipe(
+      switchMap((res) => this.getAvatarRequest(res.id).pipe(
+        // update image if needed
+        map((avatarUrl) => ({ ...res, avatarUrl }))
+      )),
+      tap(() => this.loading.set(false))
+    ).subscribe((res) => this.onSaved(res));
+  }
+
+  private getAvatarRequest(eventId: string): Observable<string | null> {
+    const file = this.eventAvatarFile();
+
+    if (file !== null) {
+      // load new avatar
+      return this.request.uploadEventAvatar(eventId, file).pipe(map((r) => r.avatarUrl ?? null))
+    } else if (this.isAvatarUpdated()) {
+      // remove avatar
+      return this.request.deleteEventAvatar(eventId).pipe(map(() => null));
+    } else {
+      return of(null);
+    }
+  }
+
+  private onSaved(event: EventInfo): void {
+    const mes = this.local.localizeSync(EditEventFormLocalize.HasBeenSaved);
+    this.toast.info(mes, 'cloud-done-outline');
+
+    this.eventInfo.set(event);
+    this.eventAvatarFile.set(null);
+    this.isAvatarUpdated.set(false);
+
+    this.updateIdQueryParam(event.id);
   }
 
   private updateIdQueryParam(eventId: string): void {
     const options: NavigationExtras = {
-      queryParams: { eventId }, 
+      queryParams: { eventId },
       relativeTo: this.activatedRoute,
       queryParamsHandling: 'merge',
     };
