@@ -1,0 +1,62 @@
+import { CommonModule } from '@angular/common';
+import { Component, computed, inject, input, model } from '@angular/core';
+import { IonAvatar, IonIcon, IonItem, IonLabel, IonList } from '@ionic/angular';
+import { imageCompress, ImageCompressOptions } from '../../helpers';
+import { ToastService } from 'src/app/core/services';
+import { LocalizePipe, LocalizeService } from '../../localize';
+import { ImageLoaderLocalize } from './image-loader.localize';
+
+@Component({
+  selector: 'app-image-loader',
+  templateUrl: './image-loader.component.html',
+  styleUrls: ['./image-loader.component.scss'],
+  imports: [
+    CommonModule,
+    IonItem,
+    IonList,
+    IonAvatar,
+    IonIcon,
+    IonLabel,
+    IonList,
+    LocalizePipe,
+  ],
+})
+export class ImageLoaderComponent {
+  public readonly loadedImage = model<File | null>(null);
+
+  public readonly defaultPreview = input<string | null>();
+  public readonly compressOptions = input<ImageCompressOptions | null>()
+
+  protected readonly avatarPreview = computed(() => {
+    const image = this.loadedImage();
+    const preview = this.defaultPreview();
+    return image ? URL.createObjectURL(image) : preview;
+  });
+
+  private readonly toast = inject(ToastService);
+  private readonly localize = inject(LocalizeService);
+  protected readonly ImageLoaderLocalize = ImageLoaderLocalize;
+
+  constructor() { }
+
+  protected async onAvatarSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+
+    if (!file) {
+      return;
+    } else if (!file.type.startsWith('image/')) {
+      const message = this.localize.localizeSync(ImageLoaderLocalize.UnsupportedFileFormat);
+      this.toast.error(message);
+      return;
+    }
+
+    const prepared = await imageCompress(file);
+    this.loadedImage.set(prepared);
+  }
+
+  protected removeImage(): void {
+    this.loadedImage.set(null);
+  }
+}

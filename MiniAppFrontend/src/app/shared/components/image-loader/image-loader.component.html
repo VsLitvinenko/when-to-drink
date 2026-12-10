@@ -1,0 +1,30 @@
+<ion-avatar (click)="fileInput.click()">
+  @if (avatarPreview(); as src) {
+    <img [src]="src" alt="" />
+  } @else {
+    <ion-icon name="image-outline" />
+  }
+</ion-avatar>
+
+<ion-list mode="ios" [inset]="true">
+  <ion-item [button]="true" (click)="fileInput.click()">
+    <ion-icon slot="start" name="camera-outline" color="primary"/>
+    <ion-label>{{ ImageLoaderLocalize.ChooseImage | localize }}</ion-label>
+  </ion-item>
+
+  @if (avatarPreview()) {
+    <ion-item [button]="true" (click)="removeImage()">
+      <ion-icon slot="start" name="trash-outline" color="danger"/>
+      <ion-label>{{ ImageLoaderLocalize.RemoveImage | localize }}</ion-label>
+    </ion-item>
+  }
+</ion-list>
+
+<input
+  #fileInput
+  style="display: none;"
+  type="file"
+  accept="image/*"
+  class="hidden-file-input"
+  (change)="onAvatarSelected($event)"
+/>
