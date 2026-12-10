@@ -26,6 +26,13 @@ ion-modal {
     --background: transparent;
   }
 
+  ion-label.text-overflow {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 1rem;
+  }
+
   ion-item.user-item {
     padding-top: 3px;
     padding-bottom: 0.625rem;

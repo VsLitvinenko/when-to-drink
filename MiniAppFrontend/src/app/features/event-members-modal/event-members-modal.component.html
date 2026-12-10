@@ -12,14 +12,17 @@
           class="back-button"
           (click)="selectedUser.set(null)">
           <ion-icon slot="start" name="arrow-back-outline"/>
-          <span> {{ EventMembersModalLocalize.Back| localize }} </span>
+          <span> {{ EventMembersModalLocalize.Back | localize }} </span>
         </ion-button>
 
         <ion-item mode="ios" lines="none" class="user-item">
           <ion-avatar slot="start">
             <img appImgLoad [src]="user.photoUrl"/>
           </ion-avatar>
-          <ion-label> {{ user.fullName }} </ion-label>
+          <ion-label class="text-overflow"> {{ user.fullName }} </ion-label>
+          @if (user.username) {
+            <ion-note> @{{ user.username }} </ion-note>
+          }
         </ion-item>
 
         <ion-list mode="ios">
