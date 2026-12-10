@@ -9,11 +9,11 @@ enum LocalizeEnum {
 export const ImageLoaderLocalize: LocalizationPreset<LocalizeEnum> = {
   ChooseImage: {
     en: 'Choose any image',
-    ru: 'Выбрать изображение',
+    ru: 'Выбрать фото',
   },
   RemoveImage: {
     en: 'Remove image',
-    ru: 'Удалить изображение',
+    ru: 'Удалить фото',
   },
   UnsupportedFileFormat: {
     en: 'File format is not supported',

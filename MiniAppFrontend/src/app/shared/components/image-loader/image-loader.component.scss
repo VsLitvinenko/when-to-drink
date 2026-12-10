@@ -32,4 +32,10 @@ ion-list {
   ion-item {
     --background: transparent;
   }
+
+  ion-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, model } from '@angular/core';
+import { Component, inject, input, linkedSignal, model } from '@angular/core';
 import { IonAvatar, IonIcon, IonItem, IonLabel, IonList } from '@ionic/angular';
 import { imageCompress, ImageCompressOptions } from '../../helpers';
 import { ToastService } from 'src/app/core/services';
@@ -27,7 +27,7 @@ export class ImageLoaderComponent {
   public readonly defaultPreview = input<string | null>();
   public readonly compressOptions = input<ImageCompressOptions | null>()
 
-  protected readonly avatarPreview = computed(() => {
+  protected readonly avatarPreview = linkedSignal(() => {
     const image = this.loadedImage();
     const preview = this.defaultPreview();
     return image ? URL.createObjectURL(image) : preview;
@@ -58,5 +58,6 @@ export class ImageLoaderComponent {
 
   protected removeImage(): void {
     this.loadedImage.set(null);
+    this.avatarPreview.set(null);
   }
 }
