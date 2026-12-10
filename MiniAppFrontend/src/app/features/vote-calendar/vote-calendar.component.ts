@@ -4,8 +4,8 @@ import { distinctUntilChanged, finalize, map, merge, Observable, shareReplay, st
 import { IonDatetime, IonChip, IonPopover, IonModal } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
 import { format, getISODay } from 'date-fns';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TimeModalDataAction, VoteDate, VoteType } from './models';
-import { FormsModule } from '@angular/forms';
 import { SmallToolsService, ToastService } from 'src/app/core/services';
 import { LocalizeService } from 'src/app/shared/localize';
 import { VoteCalendarLocalize } from './vote-calendar.localize';
@@ -27,11 +27,11 @@ const timeFormat = "yyyy-MM-dd'T'HH:mm:ss";
     IonChip,
     IonPopover,
     IonModal,
-    FormsModule,
     VoteDataDirective,
     VoteHandleClickDirective,
     VoteHandlePopoverDirective,
     PreventContextDirective,
+    ReactiveFormsModule
   ],
 })
 export class VoteCalendarComponent {
@@ -111,16 +111,19 @@ export class VoteCalendarComponent {
     ),
   );
 
-  public readonly startTime = signal(format(new Date(), timeFormat));
-  public readonly endTime = signal(format(new Date(), timeFormat));
-  public lastAppliedStartTime = this.startTime();
-  public lastAppliedEndTime = this.endTime();
 
-  public readonly isTimeInvalid = computed(() => {
-    const startDate = new Date(this.startTime());
-    const endDate = new Date(this.endTime());
-    return startDate >= endDate;
-  });
+  protected readonly timeFormGroup = new FormGroup({
+    start: new FormControl(format(new Date(), timeFormat)),
+    end: new FormControl(format(new Date(), timeFormat)),
+  })
+
+  protected lastAppliedStartTime = this.timeFormGroup.value.start!;
+  protected lastAppliedEndTime = this.timeFormGroup.value.end!;
+
+  protected readonly isTimeInvalid$ = this.timeFormGroup.valueChanges.pipe(
+    startWith(this.timeFormGroup.value),
+    map(({ start, end }) => new Date(start!) >= new Date(end!))
+  );
 
   public focusedDate?: VoteDate = undefined;
   public timeModalAction = signal<TimeModalDataAction | undefined>(undefined);
@@ -153,23 +156,28 @@ export class VoteCalendarComponent {
   public updateFocusedDate(voteDate?: VoteDate): void {
     this.focusedDate = voteDate;
 
-    const startValue = voteDate?.start
+    const start = voteDate?.start
       ? format(voteDate.start, timeFormat)
       : this.lastAppliedStartTime;
-    const endValue = voteDate?.end
+    const end = voteDate?.end
       ? format(voteDate.end, timeFormat)
       : this.lastAppliedEndTime;
 
-    this.startTime.set(startValue);
-    this.endTime.set(endValue);
+    this.timeFormGroup.setValue({ start, end })
   }
 
   public onTimeSelected(timeModal: IonModal): void {
-    this.lastAppliedStartTime = this.startTime();
-    this.lastAppliedEndTime = this.endTime();
+    this.lastAppliedStartTime = this.timeFormGroup.value.start!;
+    this.lastAppliedEndTime = this.timeFormGroup.value.end!;
+
     const action = this.timeModalAction();
     if (action) {
-      action({ time: true, start: this.startTime(), end: this.endTime() });
+      action({
+        time: true,
+        start: this.timeFormGroup.value.start!,
+        end: this.timeFormGroup.value.end!,
+      });
+
       this.timeModalAction.set(undefined);
       this.timeModalCancel.set(undefined);
     }
