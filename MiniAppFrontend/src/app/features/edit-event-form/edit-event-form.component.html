@@ -1,3 +1,4 @@
+@let invalidDates = eventForm().errors().some((e) => e.kind === InvalidDatesError);
 @let localizeFormat = (localizeFormat$ | async) ?? undefined;
 @let disabled = eventForm().disabled();
 
@@ -10,7 +11,10 @@
 
 <ion-list mode="ios" [inset]="true" [class.form-disabled]="disabled">
   <ion-item>
-    <ion-label> {{ EditEventFormLocalize.Name | localize }} </ion-label>
+    <ion-label [color]="eventForm.name().invalid() ? 'danger' : undefined">
+      {{ EditEventFormLocalize.Name | localize }}
+    </ion-label>
+
     <ion-input
       color="dark" slot="end"
       [formField]="eventForm.name"
@@ -19,8 +23,10 @@
   </ion-item>
 
   <ion-item (click)="startDateModal.present()">
-    <ion-label> {{ EditEventFormLocalize.Starts | localize }} </ion-label>
-    <ion-datetime-button datetime="datetimeStart"></ion-datetime-button>
+    <ion-label [color]="invalidDates ? 'danger' : undefined">
+      {{ EditEventFormLocalize.Starts | localize }}
+    </ion-label>
+    <ion-datetime-button datetime="datetimeStart"/>
     <ion-modal
       #startDateModal
       class="event-datetime-modal"
@@ -41,8 +47,10 @@
   </ion-item>
 
   <ion-item (click)="endDateModal.present()">
-    <ion-label> {{ EditEventFormLocalize.Ends | localize }} </ion-label>
-    <ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
+    <ion-label [color]="invalidDates ? 'danger' : undefined">
+      {{ EditEventFormLocalize.Ends | localize }}
+    </ion-label>
+    <ion-datetime-button datetime="datetimeEnd"/>
     <ion-modal
       #endDateModal
       class="event-datetime-modal"
@@ -103,8 +111,12 @@
   expand="block"
   class="save-changes-button"
   (click)="saveChanges()"
-  [disabled]=" disabled || noUnsaved() || !eventInfo()?.canEdit"
->
+  [disabled]="
+    disabled ||
+    noUnsaved() ||
+    eventForm().invalid() ||
+    !eventInfo()?.canEdit
+  ">
   @if (disabled) {
     <ion-spinner mode="ios" slot="start"></ion-spinner>
   } @else {

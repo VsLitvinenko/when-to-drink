@@ -13,7 +13,7 @@
 }
 
 ion-avatar {
-  background-color: var(--ion-color-light);
+  background-color: var(--ion-color-light, #f4f5f8);
   position: relative;
   width: 4.25rem;
   height: 4.25rem;
@@ -35,7 +35,7 @@ ion-list {
   flex-grow: 1;
   margin: 0 !important;
   padding-block: 2px;
-  background-color: var(--ion-color-light);
+  background-color: var(--ion-color-light, #f4f5f8);
 
   ion-item {
     --background: transparent;

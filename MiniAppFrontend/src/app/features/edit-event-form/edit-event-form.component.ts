@@ -75,6 +75,7 @@ export class EditEventFormComponent {
   });
 
   // signal form
+  protected readonly InvalidDatesError = 'datesStartAfterEnd';
   public readonly eventForm = form(this.eventInfoModel, (path) => {
     disabled(path, { when: () => this.loading() || this.eventInfoResource.isLoading() });
 
@@ -85,7 +86,7 @@ export class EditEventFormComponent {
     validateTree(path, (ctx) => {
       const starts = new Date(ctx.valueOf(path.starts));
       const ends = new Date(ctx.valueOf(path.ends));
-      return starts >= ends ? { kind: 'datesStartAfterEnd' } : null;
+      return starts >= ends ? { kind: this.InvalidDatesError } : null;
     });
   });
 
@@ -120,7 +121,6 @@ export class EditEventFormComponent {
   });
 
   @Output() noUnsavedChanges = toObservable(this.noUnsaved);
-
 
   protected onAvatarUpdate(event: File | null): void {
     // is avatar was null before
