@@ -1,6 +1,6 @@
+import { getAvatarUrl, getEventById, IEvent, upsertEventAvatar } from '../../database';
 import { randomUUID } from 'node:crypto';
 import { getDbUserId } from './../../middlewares';
-import { getEventById, IEvent, upsertEventAvatar } from '../../database';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
 
@@ -62,7 +62,7 @@ export async function eventAvatarPostHandle(
 
   res.status(200).json({
     id: String(event._id),
-    avatarUrl: `/api/avatars/${avatar.publicId}`,
+    avatarUrl: getAvatarUrl(avatar),
   });
 }
 

@@ -22,7 +22,7 @@ export const initServer = () => {
   });
 
   // images rote
-  app.use('api/avatars', avatarsRouter);
+  app.use('/api/avatars', avatarsRouter);
 
   app.use(authMiddleware);
   app.use(dbUserMiddleware);

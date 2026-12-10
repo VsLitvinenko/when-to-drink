@@ -41,8 +41,7 @@ EventAvatarSchema.pre('save', function() {
 });
 
 EventAvatarSchema.post('save', async function(doc) {
-  const avatarUrl = `/api/avatars/${doc.publicId}`;
-  console.log('EventAvatarSchema POST save', avatarUrl);
+  const avatarUrl = getAvatarUrl(doc);
   await updateEvent(doc.event, { avatarUrl });
 });
 
@@ -92,3 +91,6 @@ export const upsertEventAvatar = (event: any, val: Omit<IEventAvatar, 'event'>) 
   )
     .then((avatar) => avatar?.save())
     .then((avatar) => avatar?.toObject());
+
+
+export const getAvatarUrl = (i: Pick<IEventAvatar, 'publicId'>) => `/api/avatars/${i.publicId}`;
