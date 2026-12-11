@@ -61,7 +61,10 @@
 }
 
 ion-datetime {
-  border-radius: 0;
+  &:last-child {
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+  }
 }
 
 ion-popover {

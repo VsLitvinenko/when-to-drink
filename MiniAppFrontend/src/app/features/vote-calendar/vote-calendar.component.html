@@ -54,26 +54,29 @@
     [firstDayOfWeek]="1"
     [min]="minDate() ?? undefined"
     [max]="maxDate() ?? undefined"
+    [disabled]="disabled()"
     [isDateEnabled]="isDateEnabled()"
     [locale]="localizeFormat$ | async"
     presentation="date"
     mode="ios"
   ></ion-datetime>
 
-  <ion-buttons class="vote-calendar-actions" mode="ios">
-    @let noUnsaved = noUnsavedChanges | async;
-    <ion-button color="medium" (click)="clearDates$.next(true)">
-      {{ VoteCalendarLocalize.Clear | localize }}
-    </ion-button>
-    <div class="right">
-      <ion-button color="danger" (click)="resetDates$.next(true)" [disabled]="noUnsaved">
-        {{ VoteCalendarLocalize.Cancel | localize }}
+  @if (!disabled()) {
+    <ion-buttons class="vote-calendar-actions" mode="ios">
+      @let noUnsaved = noUnsavedChanges | async;
+      <ion-button color="medium" (click)="clearDates$.next(true)">
+        {{ VoteCalendarLocalize.Clear | localize }}
       </ion-button>
-      <ion-button color="primary" (click)="saveDates$.next(true)" [disabled]="noUnsaved">
-        {{ VoteCalendarLocalize.Save | localize }}
-      </ion-button>
-    </div>
-  </ion-buttons>
+      <div class="right">
+        <ion-button color="danger" (click)="resetDates$.next(true)" [disabled]="noUnsaved">
+          {{ VoteCalendarLocalize.Cancel | localize }}
+        </ion-button>
+        <ion-button color="primary" (click)="saveDates$.next(true)" [disabled]="noUnsaved">
+          {{ VoteCalendarLocalize.Save | localize }}
+        </ion-button>
+      </div>
+    </ion-buttons>
+  }
 </div>
 
 <ion-popover

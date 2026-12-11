@@ -41,6 +41,7 @@ export class VoteCalendarComponent {
   public readonly eventId = input.required<string>();
   public readonly minDate = input();
   public readonly maxDate = input();
+  public readonly disabled = input<boolean>(false);
   public readonly daysOfWeek = input<number[]>();
   public readonly voteUpdated = output<EventVote>();
 
