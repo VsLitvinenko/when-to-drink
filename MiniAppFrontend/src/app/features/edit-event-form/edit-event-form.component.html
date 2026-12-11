@@ -1,5 +1,6 @@
 @let invalidDates = eventForm().errors().some((e) => e.kind === InvalidDatesError);
 @let localizeFormat = (localizeFormat$ | async) ?? undefined;
+@let canEdit = !eventInfo() || eventInfo()!.canEdit;
 @let disabled = eventForm().disabled();
 
 <div class="image-loader-container">
@@ -111,12 +112,8 @@
   expand="block"
   class="save-changes-button"
   (click)="saveChanges()"
-  [disabled]="
-    disabled ||
-    noUnsaved() ||
-    eventForm().invalid() ||
-    !eventInfo()?.canEdit
-  ">
+  [disabled]="disabled || !canEdit || noUnsaved() || eventForm().invalid()"
+>
   @if (disabled) {
     <ion-spinner mode="ios" slot="start"></ion-spinner>
   } @else {
