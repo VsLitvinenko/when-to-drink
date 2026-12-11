@@ -14,11 +14,13 @@ type ReqRes = {
   actualOverlap: number;
   dates: Array<{
     date: string;
-    voteType: string;
     isWithMe: boolean;
     start?: string;
     end?: string;
     noTimeOverlap?: boolean;
+    countReady: number;
+    countMaybe: number;
+    countTime: number;
     users: Array<{
       fullName: string;
       photoUrl?: string;
@@ -100,9 +102,8 @@ export async function resultGetHandle(
       const end = val.end ? format(val.end, tFormat) : undefined;
       const isWithMe = val.items.some((i) => i.user.tgId === tgUserId);
       const noTimeOverlap = (start && end) ? start > end : undefined;
-      const voteType = aggregateVoteType(val.items);
       const users = val.items.map((item) => mapUser(item, tFormat));
-      return { date, start, end, isWithMe, noTimeOverlap, voteType, users };
+      return { date, start, end, isWithMe, noTimeOverlap, users, ...countVoteTypes(val) };
     });
 
   const today = startOfDay(new Date());
@@ -136,18 +137,6 @@ type DateUserGroup = {
   items: DateUser[];
 };
 
-const aggregateVoteType = (dates: DateUser[]): string => {
-  const voteTypes = dates.map((val) => val.voteType);
-  const voteTypesSet = new Set(voteTypes);
-  if (voteTypesSet.has('maybe')) {
-    return 'maybe';
-  } else if (voteTypesSet.has('time')) {
-    return 'time';
-  } else {
-    return 'ready'
-  }
-};
-
 const mapUser = (item: DateUser, tFormat: string) => ({
   fullName: `${item.user.firstName} ${item.user.lastName}`,
   photoUrl: item.user.photoUrl,
@@ -156,3 +145,25 @@ const mapUser = (item: DateUser, tFormat: string) => ({
   start: item.start ? format(item.start, tFormat) : undefined,
   end: item.end ? format(item.end, tFormat) : undefined,
 });
+
+const countVoteTypes = (group: DateUserGroup) => {
+  let countReady = 0;
+  let countMaybe = 0;
+  let countTime = 0;
+
+  group.items.forEach((i) => {
+    switch (i.voteType) {
+      case 'ready':
+        countReady++;
+        break;
+      case 'maybe':
+        countMaybe++;
+        break;
+      case 'time':
+        countTime++;
+        break;
+    }
+  });
+
+  return { countReady, countMaybe, countTime };
+};

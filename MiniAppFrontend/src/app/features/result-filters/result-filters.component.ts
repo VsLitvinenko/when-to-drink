@@ -27,7 +27,7 @@ export class ResultFiltersComponent {
     }
   }
 
-  public readonly countOnlyReady = signal<boolean>(false);
+  public readonly onlyReady = signal<boolean>(false);
   public readonly onlyWithMe = signal<boolean>(false);
   public readonly trimPast = signal<boolean>(true);
   public readonly membersCount = signal<number>(1);

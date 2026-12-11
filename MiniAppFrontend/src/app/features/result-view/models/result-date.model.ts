@@ -3,6 +3,11 @@ import { ResultUser } from './result-user.model';
 
 export interface ResultDate extends VoteDate {
   isWithMe: boolean;
-  noTimeOverlap?: boolean;
   users: ResultUser[];
+
+  countReady: number;
+  countMaybe: number;
+  countTime: number;
+
+  noTimeOverlap?: boolean;
 }

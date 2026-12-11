@@ -18,7 +18,7 @@ export class ResultViewDirective {
   public readonly eventId = input.required<string>();
   // filters
   public readonly min = input.required<number>();
-  public readonly countOnlyReady = input.required<boolean>();
+  public readonly onlyReady = input.required<boolean>();
   public readonly onlyWithMe = input.required<boolean>();
   public readonly trimPast = input.required<boolean>();
 
@@ -43,16 +43,17 @@ export class ResultViewDirective {
   private readonly dates = computed(() => this.info()?.dates ?? []);
 
   public readonly filteredDates = computed(() => {
-    return this.dates().filter((date) => {
-      const filterLength = this.countOnlyReady()
-        ? date.users.filter((u) => u.voteType === VoteType.Ready).length
-        : date.users.length;
+    // voteTypes based on min filter
+    const dates = this.calculateVoteTypes(this.dates(), this.min());
 
-      return filterLength >= this.min()
-        && (!this.trimPast() || date.date >= today)
-        && (!this.onlyWithMe() || date.isWithMe) ;
-    });
+    return dates.filter((d) =>
+      d.users.length >= this.min() &&
+      (!this.onlyReady() || d.voteType === VoteType.Ready) &&
+      (!this.trimPast() || d.date >= today) &&
+      (!this.onlyWithMe() || d.isWithMe)
+    );
   });
+
 
   private readonly filteredDatesMap = computed(() => {
     const filteredDates = this.filteredDates();
@@ -72,5 +73,20 @@ export class ResultViewDirective {
   public getVoteDate(date: Date): ResultDate | undefined {
     const formatted = this.formatVoteDate(date);
     return this.filteredDatesMap().get(formatted);
+  }
+
+  private calculateVoteTypes(dates: ResultDate[], min: number): ResultDate[] {
+    return dates.map((d) => {
+      let voteType: VoteType;
+      if (d.countReady >= min) {
+        voteType = VoteType.Ready;
+      } else if ((d.countReady + d.countTime) >= min) {
+        voteType = VoteType.Time;
+      } else {
+        voteType = VoteType.Maybe;
+      }
+
+      return { ...d, voteType };
+    });
   }
 }

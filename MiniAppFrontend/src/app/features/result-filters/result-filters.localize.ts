@@ -2,7 +2,7 @@ import { LocalizationPreset } from '../../shared/localize';
 
 enum LocalizeEnum {
   FilterResults = 'FilterResults',
-  OnlyMembers = 'OnlyMembers',
+  Only = 'Only',
   Ready = 'Ready',
   IgnorePastDates = 'IgnorePastDates',
   OnlyWithMe = 'OnlyWithMe',
@@ -15,9 +15,9 @@ export const ResultFiltersLocalize: LocalizationPreset<LocalizeEnum> = {
     en: 'Filter results',
     ru: 'Фильтровать результаты',
   },
-  OnlyMembers: {
-    en: 'Members who are',
-    ru: 'Участники, которые',
+  Only: {
+    en: 'Only',
+    ru: 'Только',
   },
   Ready: {
     en: '"ready"',
