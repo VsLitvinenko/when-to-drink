@@ -124,19 +124,19 @@
   ">
   <ng-template>
     <div class="time-modal-content">
-      <div class="time-pickers" [formGroup]="timeFormGroup">
+      <div class="time-pickers">
         <div class="pick">
           <ion-label> {{ VoteCalendarLocalize.StartTime | localize }} </ion-label>
-          <ion-datetime formControlName="start" presentation="time" mode="ios"/>
+          <ion-datetime [formField]="timeForm.start" presentation="time" mode="ios"/>
         </div>
         <div class="pick">
           <ion-label> {{ VoteCalendarLocalize.EndTime | localize }} </ion-label>
-          <ion-datetime formControlName="end" presentation="time" mode="ios"/>
+          <ion-datetime [formField]="timeForm.end" presentation="time" mode="ios"/>
         </div>
       </div>
       <ion-button
         mode="ios"
-        [disabled]="isTimeInvalid$ | async"
+        [disabled]="timeForm().invalid()"
         (click)="onTimeSelected(timeModal)">
         {{ VoteCalendarLocalize.SpecifyTime | localize }}
       </ion-button>

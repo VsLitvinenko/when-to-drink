@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, Output, ou
 import { PreventContextDirective, VoteDataDirective, VoteHandleClickDirective, VoteHandlePopoverDirective } from './directives';
 import { distinctUntilChanged, finalize, map, merge, Observable, shareReplay, startWith, Subject, switchMap, tap, withLatestFrom } from 'rxjs';
 import { IonDatetime, IonChip, IonPopover, IonModal } from '@ionic/angular';
-import { SharedFeatureModule } from 'src/app/shared';
-import { format, getISODay } from 'date-fns';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TimeModalDataAction, VoteDate, VoteType } from './models';
 import { SmallToolsService, ToastService } from 'src/app/core/services';
 import { LocalizeService } from 'src/app/shared/localize';
 import { VoteCalendarLocalize } from './vote-calendar.localize';
 import { EventVote, VoteCalendarRequestService } from './vote-calendar-request.service';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { form, FormField, validateTree } from '@angular/forms/signals';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { SharedFeatureModule } from 'src/app/shared';
+import { format, getISODay } from 'date-fns';
 import { isEqual } from 'lodash';
 
 const timeFormat = "yyyy-MM-dd'T'HH:mm:ss";
@@ -27,11 +27,11 @@ const timeFormat = "yyyy-MM-dd'T'HH:mm:ss";
     IonChip,
     IonPopover,
     IonModal,
+    FormField,
     VoteDataDirective,
     VoteHandleClickDirective,
     VoteHandlePopoverDirective,
     PreventContextDirective,
-    ReactiveFormsModule
   ],
 })
 export class VoteCalendarComponent {
@@ -111,19 +111,21 @@ export class VoteCalendarComponent {
     ),
   );
 
+  protected readonly timeFormModel = signal({
+    start: format(new Date(), timeFormat),
+    end: format(new Date(), timeFormat)
+  });
 
-  protected readonly timeFormGroup = new FormGroup({
-    start: new FormControl(format(new Date(), timeFormat)),
-    end: new FormControl(format(new Date(), timeFormat)),
+  protected readonly timeForm = form(this.timeFormModel, (path) => {
+    validateTree(path, (ctx) => {
+      const start = new Date(ctx.valueOf(path.start));
+      const end = new Date(ctx.valueOf(path.end));
+      return start >= end ? { kind: 'datesStartAfterEnd' } : null;
+    });
   })
 
-  protected lastAppliedStartTime = this.timeFormGroup.value.start!;
-  protected lastAppliedEndTime = this.timeFormGroup.value.end!;
-
-  protected readonly isTimeInvalid$ = this.timeFormGroup.valueChanges.pipe(
-    startWith(this.timeFormGroup.value),
-    map(({ start, end }) => new Date(start!) >= new Date(end!))
-  );
+  protected lastAppliedStartTime = this.timeFormModel().start;
+  protected lastAppliedEndTime = this.timeFormModel().end;
 
   public focusedDate?: VoteDate = undefined;
   public timeModalAction = signal<TimeModalDataAction | undefined>(undefined);
@@ -163,21 +165,16 @@ export class VoteCalendarComponent {
       ? format(voteDate.end, timeFormat)
       : this.lastAppliedEndTime;
 
-    this.timeFormGroup.setValue({ start, end })
+    this.timeFormModel.set({ start, end });
   }
 
   public onTimeSelected(timeModal: IonModal): void {
-    this.lastAppliedStartTime = this.timeFormGroup.value.start!;
-    this.lastAppliedEndTime = this.timeFormGroup.value.end!;
+    this.lastAppliedStartTime = this.timeFormModel().start;
+    this.lastAppliedEndTime = this.timeFormModel().end;
 
     const action = this.timeModalAction();
     if (action) {
-      action({
-        time: true,
-        start: this.timeFormGroup.value.start!,
-        end: this.timeFormGroup.value.end!,
-      });
-
+      action({ time: true, ...this.timeFormModel() });
       this.timeModalAction.set(undefined);
       this.timeModalCancel.set(undefined);
     }
