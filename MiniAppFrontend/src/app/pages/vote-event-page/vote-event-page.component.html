@@ -1,6 +1,6 @@
 
-<ion-content class="ion-padding">
-  <app-scroll-top-button/>
+<ion-content class="ion-padding" (ionScroll)="scrollTopButton.manualEvents$.next($event)">
+  <app-scroll-top-button #scrollTopButton/>
   <app-event-main-info
     #eventMainInfo
     appFeatureLoad

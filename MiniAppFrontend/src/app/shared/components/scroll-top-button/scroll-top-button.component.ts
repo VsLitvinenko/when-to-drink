@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { IonButton, IonContent, IonIcon } from '@ionic/angular';
-import { auditTime, distinctUntilChanged, map, share, startWith } from 'rxjs';
+import { auditTime, distinctUntilChanged, map, Observable, share, startWith, Subject } from 'rxjs';
 import { ScrollTopButtonLocalize } from './scroll-top-button.localize';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { LocalizePipe } from '../../localize';
@@ -33,11 +33,18 @@ export class ScrollTopButtonComponent implements OnInit {
   @Input() thresholdPx: number = 400;
 
   private readonly ionContent = inject(IonContent);
+  public readonly manualEvents$ = new Subject<any>();
 
   public readonly ScrollTopButtonLocalize = ScrollTopButtonLocalize;
   public manualHideButton: boolean = false;
 
-  public showButton$ = this.ionContent.ionScroll.pipe(
+  private get scrollEvent$(): Observable<any> {
+    // return this.ionContent.ionScroll;
+    // ionScroll does not work not in output idk why
+    return this.manualEvents$;
+  }
+
+  public showButton$ = this.scrollEvent$.pipe(
     auditTime(250),
     map((event) => event.detail.scrollTop > this.thresholdPx),
     startWith(false),
