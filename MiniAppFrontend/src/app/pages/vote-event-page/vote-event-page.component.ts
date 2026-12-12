@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView, ViewDidLeave, ViewWillEnter } from '@ionic/angular';
 import { ResultViewPickerContainerComponent, ResultViewPickerControlComponent, ViewPick } from '../../features/result-view-picker';
 import { ResultViewCalendarComponent, ResultViewDirective, ResultViewListComponent } from 'src/app/features/result-view';
@@ -64,6 +64,11 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   public readonly VotePageLocalize = VotePageLocalize;
   private readonly today = startOfDay(new Date());
 
+  protected readonly hasEventEnded = computed(() => {
+    const ends = this.mainInfoComponent().info()?.ends;
+    return ends ? this.today > new Date(ends) : false;
+  });
+
   constructor() {
     effect(() => {
       const event = this.mainInfoComponent().info();
@@ -98,10 +103,6 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
     return this.preventLeave
       ? this.confirm.createConfirm({ header, message })
       : of(true);
-  }
-
-  public isEventEnded(ends?: Date): boolean {
-    return ends ? this.today > new Date(ends) : false;
   }
 
   public onNoUnsavedChanges(noUnsaved: boolean): void {
