@@ -1,0 +1,77 @@
+import { getEventById, IEventDb, IUserDb } from '../../database';
+import { notifyEventMembersAboutResultDate } from '../../telegram';
+import { getDbUserId } from '../../middlewares';
+import { Request, Response } from 'express';
+import { createLogChild } from '../../logs';
+import { format } from 'date-fns';
+
+
+/*-------------------------types-------------------------*/
+
+type ReqPar = {
+  id: string;
+};
+
+type ReqRes = {
+  id: string;
+  resultDate: string;
+  notified: number;
+};
+
+const logger = createLogChild('handler', 'result');
+
+/*-------------------------request-------------------------*/
+
+export async function resultNotifyHandle(
+  req: Request<ReqPar, ReqRes>,
+  res: Response<ReqRes>
+) {
+  const creator = getDbUserId(res);
+  const event = await getEventById(req.params.id)
+    .select<EMembers>(['_id', 'creator', 'name', 'members', 'resultDate', 'notificationCooldown'])
+    .populate<{ members: VUserInfo[] }>('members', ['_id', 'tgId', 'tgLanguageCode']);
+
+  if (!event) {
+    res.status(404);
+    throw new Error('Cannot find event to notify');
+  } else if (String(event.creator) !== String(creator)) {
+    res.status(403);
+    throw new Error('You have no rights to notify this event members');
+  } else if (!event.resultDate) {
+    res.status(422);
+    throw new Error('Result date is not selected for this event');
+  }
+
+  const notificationCooldown = event.notificationCooldown
+    ? new Date(event.notificationCooldown).getTime()
+    : null;
+
+  if (notificationCooldown !== null && notificationCooldown > Date.now()) {
+    res.status(429);
+    throw new Error('Event members were notified less than an hour ago');
+  }
+
+  // notify all event participants except creator about the selected date
+  const users = (event.members ?? [])
+    .filter((member) => !!member)
+    .filter((member) => String(member._id) !== String(event.creator))
+    .map((member) => ({ tgId: member.tgId, tgLanguageCode: member.tgLanguageCode }));
+
+  const date = new Date(event.resultDate);
+  const notified = await notifyEventMembersAboutResultDate(event as any, users, date);
+
+  const requestRes = {
+    id: String(event._id),
+    resultDate: format(event.resultDate, 'yyyy-MM-dd'),
+    notified,
+  };
+
+  console.log('event members notified about result date', requestRes);
+  logger.info('event members notified about result date', requestRes);
+  res.status(200).json(requestRes);
+}
+
+/*-------------------------helpers-------------------------*/
+
+type EMembers = Pick<IEventDb, '_id' | 'creator' | 'name' | 'members' | 'resultDate' | 'notificationCooldown'>;
+type VUserInfo = Pick<IUserDb, '_id' | 'tgId' | 'tgLanguageCode'>;

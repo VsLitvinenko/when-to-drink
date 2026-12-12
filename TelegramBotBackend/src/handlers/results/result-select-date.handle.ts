@@ -1,5 +1,4 @@
-import { getEventById, IEventDb, IUserDb, isEventDateVoted, setEventResultDate } from '../../database';
-import { notifyEventMembersAboutResultDate } from '../../telegram';
+import { getEventById, IEventDb, isEventDateVoted, setEventResultDate } from '../../database';
 import { getDbUserId } from '../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
@@ -19,7 +18,6 @@ type ReqBody = {
 type ReqRes = {
   id: string;
   resultDate: string | null;
-  notified: number;
 };
 
 const logger = createLogChild('handler', 'result');
@@ -45,9 +43,7 @@ export async function resultSelectDateHandle(
     throw new Error('Invalid date format');
   }
 
-  const event = await getEventById(req.params.id)
-    .select<EMembers>(['_id', 'creator', 'name', 'members'])
-    .populate<{ members: VUserInfo[] }>('members', ['_id', 'tgId', 'tgLanguageCode']);
+  const event = await getEventById(req.params.id).select<ECreator>(['_id', 'creator']);
 
   if (!event) {
     res.status(404);
@@ -63,22 +59,10 @@ export async function resultSelectDateHandle(
   }
 
   await setEventResultDate(event._id, date);
-  let notified = 0;
-
-  if (date) {
-    // notify all event participants except creator about the selected date
-    const users = (event.members ?? [])
-      .filter((member) => !!member)
-      .filter((member) => String(member._id) !== String(event.creator))
-      .map((member) => ({ tgId: member.tgId, tgLanguageCode: member.tgLanguageCode }));
-
-    notified = await notifyEventMembersAboutResultDate(event as any, users, date);
-  }
 
   const requestRes = {
     id: String(event._id),
     resultDate: date ? format(date, 'yyyy-MM-dd') : null,
-    notified,
   };
 
   console.log('event result date selected', requestRes);
@@ -88,5 +72,4 @@ export async function resultSelectDateHandle(
 
 /*-------------------------helpers-------------------------*/
 
-type EMembers = Pick<IEventDb, '_id' | 'creator' | 'name' | 'members'>;
-type VUserInfo = Pick<IUserDb, '_id' | 'tgId' | 'tgLanguageCode'>;
+type ECreator = Pick<IEventDb, '_id' | 'creator'>;

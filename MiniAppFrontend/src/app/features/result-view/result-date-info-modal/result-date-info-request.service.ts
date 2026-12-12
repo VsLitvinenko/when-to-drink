@@ -7,6 +7,11 @@ import { Observable } from 'rxjs';
 export interface SelectResultDateResponse {
   id: string;
   resultDate: string | null;
+}
+
+export interface NotifyResultDateResponse {
+  id: string;
+  resultDate: string;
   notified: number;
 }
 
@@ -24,6 +29,13 @@ export class ResultDateInfoRequestService {
     return this.http.post<SelectResultDateResponse>(
       `${this.baseUrl}/select-date/${eventId}`,
       body
+    );
+  }
+
+  public notifyResultDate(eventId: string): Observable<NotifyResultDateResponse> {
+    return this.http.post<NotifyResultDateResponse>(
+      `${this.baseUrl}/notify/${eventId}`,
+      {}
     );
   }
 }
