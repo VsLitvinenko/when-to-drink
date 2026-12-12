@@ -23,7 +23,7 @@
   </ion-segment>
 
   @if (hasEventEnded()) {
-    <div class="event-info-warning danger">
+    <div class="event-info-warning danger margin">
       <ion-icon name="alert-circle-outline"/>
       <span class="label"> {{ VotePageLocalize.EventEnded | localize }} </span>
     </div>
@@ -49,6 +49,13 @@
     </ion-segment-content>
     <ion-segment-content id="info">
       <div class="segment-view-content">
+        @if (info?.resultDate) {
+          <div class="event-info-warning primary">
+            <ion-icon name="calendar-outline"/>
+            <span class="label"> {{ VotePageLocalize.ResultDate | localize }} </span>
+            <ion-button size="small"> {{ VotePageLocalize.Show | localize }} </ion-button>
+          </div>
+        }
         <app-result-filters
           #filters
           [disabled]="resLoading.loading$ | async"

@@ -37,14 +37,23 @@ ion-segment-view {
 }
 
 .event-info-warning {
-  margin: 0.75rem 0.75rem 0.25rem;
-  padding: 0.5rem 1.15rem;
+  padding: 0.5rem 1rem;
   border-radius: 0.5rem;
+
+  &.margin {
+    margin: 0.75rem 0.75rem 0.25rem;
+  }
 
   &.danger {
     color: var(--ion-color-danger-shade, #ad000d);
     $color-bg: var(--ion-color-danger-rgb, 197, 0, 15);
     background-color: rgba($color-bg, 0.12);
+  }
+
+  &.primary {
+    color: var(--ion-color-primary-shade, #ad000d);
+    $color-bg: var(--ion-color-primary-rgb, 197, 0, 15);
+    background-color: rgba($color-bg, 0.2);
   }
 
   display: flex;
@@ -55,6 +64,12 @@ ion-segment-view {
     width: 1.5rem;
     height: 1.5rem;
   }
+
+  ion-button {
+    margin: 0;
+    margin-left: auto;
+  }
+
   .label {
     font-size: 0.9rem;
   }

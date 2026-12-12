@@ -12,7 +12,7 @@ export class EventResultDateToastService {
 
   public show(resultDate: Date, onShowResults?: () => void): void {
     const header = this.local.localizeSync(VotePageLocalize.ResultDateSelected);
-    const buttonText = this.local.localizeSync(VotePageLocalize.ShowResults);
+    const buttonText = this.local.localizeSync(VotePageLocalize.Results);
 
     const message = this.local
       .localizeSync(VotePageLocalize.ResultDateMessage)
