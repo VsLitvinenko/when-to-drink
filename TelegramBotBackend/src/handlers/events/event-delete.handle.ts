@@ -2,6 +2,7 @@ import { getDbUserId } from './../../middlewares';
 import { deleteEventById, getEventById, IEvent } from '../../database';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -19,6 +20,10 @@ export async function eventDeleteHandle(
   req: Request<ReqPar, ReqRes>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.params.id)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const creator = getDbUserId(res);
   const event = await getEventById(req.params.id).select<ECreator>('creator');
   if (!event) {

@@ -1,7 +1,8 @@
 import { env } from '../../env';
-import { IReportDb, updateReportById } from '../../database';
+import { updateReportById } from '../../database';
 import { handleBotError, notifyUserAboutReportStatus } from '../../telegram';
 import TelegramBot from 'node-telegram-bot-api';
+import { isValidObjectId } from 'mongoose';
 
 
 export const updateReportCommandHandle = async (bot: TelegramBot, chatId: number, user: TelegramBot.User) => {
@@ -22,6 +23,9 @@ export const updateReportCommandHandle = async (bot: TelegramBot, chatId: number
       }
 
       const [reportId, status, developerNotes] = reply.text.split('\n');
+      if (!isValidObjectId(reportId)) {
+        throw new Error('TgUpdateReportHandler: Invalid report id');
+      }
       const updated = await updateReportById(reportId, { status: status as any, developerNotes });
       if (!updated) {
         throw new Error('TgUpdateReportHandler: Cannot update report');

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { getDbUserId } from './../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -23,6 +24,10 @@ export async function eventAvatarPostHandle(
   req: Request<ReqPar, ReqRes>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.params.id)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const file = req.file;
   const creator = getDbUserId(res);
 

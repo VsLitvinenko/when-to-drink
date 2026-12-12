@@ -4,6 +4,7 @@ import { getDbUserId } from './../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
 import { format } from 'date-fns';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -26,6 +27,10 @@ export async function eventNotifyHandle(
   req: Request<ReqPar, ReqRes>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.params.id)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const creator = getDbUserId(res);
   const event = await getEventById(req.params.id)
     .select<EMembers>(['_id', 'creator', 'name', 'members', 'notificationCooldown'])

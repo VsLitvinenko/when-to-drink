@@ -1,5 +1,6 @@
 import { getEventById, getVotesByEvent, isEventExist, IEventDb, IUserDb, IVoteDb } from '../../database';
 import { Request, Response } from 'express';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -22,6 +23,10 @@ export async function eventGetUsersHandle(
   req: Request<ReqPar, ReqRes>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.params.id)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const eventId = await isEventExist(req.params.id);
   if (!eventId) {
     res.status(404);

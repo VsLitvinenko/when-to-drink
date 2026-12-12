@@ -2,6 +2,7 @@ import { getAuthData } from '../../middlewares';
 import { getEventById, IEvent, isEventExist, IUserDb, UVoteModel } from '../../database';
 import { Request, Response } from 'express';
 import { format, startOfDay } from 'date-fns';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -38,6 +39,10 @@ export async function resultGetHandle(
   req: Request<{}, ReqRes, {}, ReqQuery>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.query.eventId)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const eventId = await isEventExist(req.query.eventId);
   if (!eventId) {
     res.status(404);

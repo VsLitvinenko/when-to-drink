@@ -1,7 +1,7 @@
 import { getVoteById, getUserById, isEventExist, isVoteExist, IVoteDb } from '../../database';
 import { Request, Response } from 'express';
 import { format } from 'date-fns';
-import mongoose from 'mongoose';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -27,10 +27,10 @@ export async function voteGetUserHandle(
   req: Request<{}, ReqRes, {}, ReqQuery>,
   res: Response<ReqRes>
 ) {
-  if (!mongoose.isValidObjectId(req.query.eventId)) {
+  if (!isValidObjectId(req.query.eventId)) {
     res.status(400);
     throw new Error('Invalid event id');
-  } else if (!mongoose.isValidObjectId(req.query.userId)) {
+  } else if (!isValidObjectId(req.query.userId)) {
     res.status(400);
     throw new Error('Invalid user id');
   }

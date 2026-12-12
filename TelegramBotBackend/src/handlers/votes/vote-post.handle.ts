@@ -3,6 +3,7 @@ import { createVote, isEventExist, isVoteExist, updateVote } from '../../databas
 import { getDbUserId } from '../../middlewares';
 import { Request, Response } from 'express';
 import { format } from 'date-fns';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -29,6 +30,10 @@ export async function votePostHandle(
   req: Request<{}, ReqRes, ReqBody, ReqQuery>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.query.eventId)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const body = req.body;
   const user = getDbUserId(res);
   const event = await isEventExist(req.query.eventId);

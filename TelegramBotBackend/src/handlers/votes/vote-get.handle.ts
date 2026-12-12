@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { getVoteById, isEventExist, isTgUserExist, isVoteExist, IVoteDb } from '../../database';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -26,6 +27,10 @@ export async function voteGetHandle(
   req: Request<{}, ReqRes, {}, ReqQuery>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.query.eventId)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const tgAuth = getAuthData(res);
   const event = await isEventExist(req.query.eventId);
   if (!event) {

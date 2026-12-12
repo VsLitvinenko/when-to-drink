@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { getEventById, getUserByTgId, IEventDb, isEventExist, IUserDb } from '../../database';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
+import { isValidObjectId } from 'mongoose';
 
 /*-------------------------types-------------------------*/
 
@@ -34,6 +35,10 @@ export async function eventGetInfoHandle(
   req: Request<ReqPar, ReqRes>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.params.id)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const eventId = await isEventExist(req.params.id);
   if (!eventId) {
     res.status(404);
