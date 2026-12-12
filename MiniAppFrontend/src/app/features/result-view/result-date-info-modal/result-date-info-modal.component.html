@@ -2,30 +2,32 @@
   #modal
   [initialBreakpoint]="1"
   [breakpoints]="[0, 1]"
-  (ionModalDidDismiss)="clearData()">
+  (ionModalDidDismiss)="clearData()"
+>
   <ng-template>
-    @if (resultDate) {
+    @if (resultDate(); as resDate) {
       <div class="header">
         @if ((dateFormat$ | async); as format) {
-          <h3> {{ resultDate.date | date : format.dateFormat : undefined : format.localize }} </h3>
+          <h3> {{ resDate.date | date : format.dateFormat : undefined : format.localize }} </h3>
         }
-        @if (resultDate.noTimeOverlap) {
+        @if (resDate.noTimeOverlap) {
           <ion-chip color="danger">
             <ion-icon name="alert-circle-outline"/>
             <ion-label> {{ ResultViewLocalize.NoTimeOverlap | localize }} </ion-label>
           </ion-chip>
         } @else {
-          <ion-chip [color]="Helpers.getColorByType(resultDate.voteType)" class="ion-activated">
-            <ion-icon [name]="Helpers.getIconByType(resultDate.voteType)"></ion-icon>
+          <ion-chip [color]="Helpers.getColorByType(resDate.voteType)" class="ion-activated">
+            <ion-icon [name]="Helpers.getIconByType(resDate.voteType)"></ion-icon>
             <ion-label>
-              {{ resultDate.start ? (resultDate.start | date : 'HH:mm') : '00:00' }} -
-              {{ resultDate.end ? (resultDate.end | date : 'HH:mm') : '23:59' }}
+              {{ resDate.start ? (resDate.start | date : 'HH:mm') : '00:00' }} -
+              {{ resDate.end ? (resDate.end | date : 'HH:mm') : '23:59' }}
             </ion-label>
           </ion-chip>
         }
       </div>
+
       <app-users-list
-        [users]="resultDate.users"
+        [users]="resDate.users"
         [clickable]="true"
         (userClicked)="toggleUserMode($event.user)"
         (searchFocused)="modal.backdropDismiss = !$event">
@@ -57,6 +59,29 @@
 
         </ng-template>
       </app-users-list>
+
+      @if (canEdit()) {
+        <div class="creator-actions">
+          @if (isEventResult()) {
+            <ion-button
+              mode="ios" expand="block" color="dark"
+              (click)="selectResultDate(null)"
+            > {{ ResultViewLocalize.CancelSelection | localize }} </ion-button>
+
+          } @else {
+            <ion-button
+              mode="ios" expand="block" color="light"
+              (click)="selectResultDate(resDate.date)"
+            >
+              @let buttonLabel = eventResult()
+                ? ResultViewLocalize.ChangeSelection
+                : ResultViewLocalize.SelectDate;
+
+              {{ buttonLabel | localize }}
+            </ion-button>
+          }
+        </div>
+      }
     }
   </ng-template>
 </ion-modal>

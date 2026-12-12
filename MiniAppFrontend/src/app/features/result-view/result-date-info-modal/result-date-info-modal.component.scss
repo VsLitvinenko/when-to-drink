@@ -1,8 +1,12 @@
 ion-modal {
   --height: auto;
   app-users-list {
-    height: 52.25vh;
     padding: 0 1rem 1rem;
+    height: 52.25vh;
+
+    &:not(:last-child) {
+      height: calc(52.25vh - 4.625rem);
+    }
   }
 }
 
@@ -32,4 +36,8 @@ ion-modal {
 .user-time-info {
   font-size: 0.85rem;
   margin-bottom: -1px;
+}
+
+.creator-actions {
+  padding: 0 1.75rem 1rem;
 }

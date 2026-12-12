@@ -72,16 +72,18 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   });
 
   constructor() {
+    let prevEventId: string | undefined;
     effect(() => {
       const event = this.mainInfoComponent().info();
-
-      if (!event) {
+      if (!event || prevEventId === event.id) {
         return;
       } else if (event.resultDate) {
         this.showResultToast(new Date(event.resultDate));
       } else if (!event.isUserMember) {
         this.showJoinToast();
       }
+
+      prevEventId = event?.id;
     });
   }
 

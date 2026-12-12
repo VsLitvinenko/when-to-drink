@@ -4,6 +4,9 @@ enum LocalizeEnum {
   Member = 'Member',
   NoData = 'NoData',
   NoTimeOverlap = 'NoTimeOverlap',
+  SelectDate = 'SelectDate',
+  CancelSelection = 'CancelSelection',
+  ChangeSelection = 'ChangeSelection',
 }
 
 export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -18,5 +21,17 @@ export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
   NoTimeOverlap: {
     en: 'No time overlap',
     ru: 'Нет общего времени',
+  },
+  SelectDate: {
+    en: 'Select date',
+    ru: 'Выбрать дату',
+  },
+  CancelSelection: {
+    en: 'Cancel selection',
+    ru: 'Отменить выбор',
+  },
+  ChangeSelection: {
+    en: 'Change selection',
+    ru: 'Поменять выбор',
   },
 };

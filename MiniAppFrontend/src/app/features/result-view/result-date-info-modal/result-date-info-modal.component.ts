@@ -1,10 +1,12 @@
-import { Component, inject, viewChild } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, model, signal, viewChild } from '@angular/core';
+import { ResultDateInfoRequestService } from './result-date-info-request.service';
+import { ResultDate, ResultUser, ResultViewHelpers } from '../models';
 import { IonChip, IonModal } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
 import { UsersListComponent } from 'src/app/shared/components';
-import { ResultDate, ResultUser, ResultViewHelpers } from '../models';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ResultViewLocalize } from '../result-view.localize';
+import { isSameDay } from 'date-fns';
 
 @Component({
   selector: 'app-result-date-info-modal',
@@ -18,26 +20,39 @@ import { ResultViewLocalize } from '../result-view.localize';
   ]
 })
 export class ResultDateInfoModalComponent {
-  private readonly ionModal = viewChild(IonModal);
-  public resultDate?: ResultDate;
-  public timeModeIndexes = new Set<number>();
-  public readonly Helpers = ResultViewHelpers;
+  public readonly eventId = input.required<string>();
+  public readonly canEdit = input<boolean>(false, { transform: booleanAttribute });
+  public readonly eventResult = model<Date | null | undefined>(undefined);
 
+  private readonly ionModal = viewChild(IonModal);
+  protected readonly resultDate = signal<ResultDate | null>(null);
+
+  protected readonly isEventResult = computed(() => {
+    const res = this.resultDate();
+    const eventResult = this.eventResult();
+    return res && eventResult ? isSameDay(res.date, eventResult): false;
+  });
+
+  protected timeModeIndexes = new Set<number>();
+  protected readonly Helpers = ResultViewHelpers;
+
+  private readonly request = inject(ResultDateInfoRequestService);
   private readonly localizeService = inject(LocalizeService);
-  public readonly ResultViewLocalize = ResultViewLocalize;
-  public readonly dateFormat$ = this.localizeService.localizeLongDateFormat$;
+
+  protected readonly ResultViewLocalize = ResultViewLocalize;
+  protected readonly dateFormat$ = this.localizeService.localizeLongDateFormat$;
 
   public present(resultDate: ResultDate): void {
     const modal = this.ionModal();
     if (!modal) { return; }
-    this.resultDate = resultDate;
-    resultDate.users = resultDate.users
-      .map((user, index) => ({ ...user, index}));
+
+    resultDate.users = resultDate.users.map((user, index) => ({ ...user, index}));
+    this.resultDate.set(resultDate);
     modal.present();
   }
 
   public clearData(): void {
-    this.resultDate = undefined;
+    this.resultDate.set(null);
     this.timeModeIndexes = new Set<number>();
   }
 
@@ -48,5 +63,11 @@ export class ResultDateInfoModalComponent {
     } else {
       this.timeModeIndexes.add(index);
     }
+  }
+
+  public selectResultDate(date: Date | null): void {
+    this.request
+      .selectResultDate(this.eventId(), date)
+      .subscribe(() => this.eventResult.set(date));
   }
 }
