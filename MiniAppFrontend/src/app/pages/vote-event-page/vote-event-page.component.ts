@@ -120,6 +120,9 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   }
 
   private showResultToast(date: Date): void {
-    this.resultDateToast.show(date, () => this.tabValue.set('info'));
+    this.resultDateToast.show(date, () => {
+      this.tabValue.set('info');
+      this.resultDirective()?.showResultDate(date);
+    });
   }
 }

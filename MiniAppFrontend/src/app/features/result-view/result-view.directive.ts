@@ -1,6 +1,6 @@
 import { computed, Directive, inject, input, output } from '@angular/core';
 import { VoteType } from '../vote-calendar/models';
-import { format, startOfDay } from 'date-fns';
+import { format, isSameDay, startOfDay } from 'date-fns';
 import { ResultDate } from './models';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { finalize, shareReplay, startWith, Subject, switchMap, tap } from 'rxjs';
@@ -40,13 +40,16 @@ export class ResultViewDirective {
   );
 
   public readonly info = toSignal(this.info$);
-  private readonly dates = computed(() => this.info()?.dates ?? []);
+
+  private readonly dates = computed(() => {
+    const dates = this.info()?.dates ?? [];
+    // voteTypes based on min filter
+    return this.calculateVoteTypes(dates, this.min())
+  });
 
   public readonly filteredDates = computed(() => {
     // voteTypes based on min filter
-    const dates = this.calculateVoteTypes(this.dates(), this.min());
-
-    return dates.filter((d) =>
+    return this.dates().filter((d) =>
       d.users.length >= this.min() &&
       (!this.onlyReady() || d.voteType === VoteType.Ready) &&
       (!this.trimPast() || d.date >= today) &&
@@ -75,6 +78,13 @@ export class ResultViewDirective {
   public getVoteDate(date: Date): ResultDate | undefined {
     const formatted = this.formatVoteDate(date);
     return this.filteredDatesMap().get(formatted);
+  }
+
+  public showResultDate(date: Date): void {
+    const resDate = this.dates().find((d) => isSameDay(d.date, date));
+    if (resDate) {
+      this.showModal.emit(resDate);
+    }
   }
 
   private calculateVoteTypes(dates: ResultDate[], min: number): ResultDate[] {
