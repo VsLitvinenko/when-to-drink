@@ -3,7 +3,7 @@
   <ion-datetime
     class="wtd-datetime"
     appResultViewCalendarPicker
-    (dateSelected)="infoModal.present($event)"
+    (dateSelected)="data.showModal.emit($event)"
     [firstDayOfWeek]="1"
     [min]="minDate() ?? undefined"
     [max]="maxDate() ?? undefined"
@@ -13,5 +13,3 @@
     mode="ios"
   ></ion-datetime>
 </div>
-
-<app-result-date-info-modal #infoModal/>

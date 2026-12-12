@@ -1,4 +1,4 @@
-import { computed, Directive, inject, input } from '@angular/core';
+import { computed, Directive, inject, input, output } from '@angular/core';
 import { VoteType } from '../vote-calendar/models';
 import { format, startOfDay } from 'date-fns';
 import { ResultDate } from './models';
@@ -59,6 +59,8 @@ export class ResultViewDirective {
     const filteredDates = this.filteredDates();
     return new Map(filteredDates.map((i) => [this.formatVoteDate(i.date), i]));
   });
+
+  public readonly showModal = output<ResultDate>();
 
   constructor() { }
 

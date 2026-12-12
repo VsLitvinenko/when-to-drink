@@ -49,6 +49,8 @@
     </ion-segment-content>
     <ion-segment-content id="info">
       <div class="segment-view-content">
+        @let loading = resLoading.loading$ | async;
+
         @if (info?.resultDate) {
           <div class="event-info-warning primary">
             <ion-icon name="calendar-outline"/>
@@ -56,16 +58,17 @@
             <ion-button size="small"> {{ VotePageLocalize.Show | localize }} </ion-button>
           </div>
         }
+
         <app-result-filters
           #filters
-          [disabled]="resLoading.loading$ | async"
+          [disabled]="loading"
           [maxMembers]="users?.length ?? 0"
           [actualOverlap]="resultRef.info()?.actualOverlap"
         ></app-result-filters>
-        <app-result-view-picker-control
-          #viewPicker
-          [disabled]="resLoading.loading$ | async"
-        ></app-result-view-picker-control>
+
+        <app-result-view-picker-control #viewPicker [disabled]="loading"/>
+        <app-result-date-info-modal #resultDateModal/>
+
         <app-result-view-picker-container
           appFeatureLoad
           placeholderOpacity="0.75"
@@ -78,6 +81,7 @@
           [onlyReady]="filters.onlyReady()"
           [onlyWithMe]="filters.onlyWithMe()"
           [trimPast]="filters.trimPast()"
+          (showModal)="resultDateModal.present($event)"
         >
           @switch (viewPicker.value()) {
             @case (ViewPick.List) {

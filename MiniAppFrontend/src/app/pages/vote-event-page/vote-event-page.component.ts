@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView, ViewDidLeave, ViewWillEnter, IonButton } from '@ionic/angular';
 import { ResultViewPickerContainerComponent, ResultViewPickerControlComponent, ViewPick } from '../../features/result-view-picker';
-import { ResultViewCalendarComponent, ResultViewDirective, ResultViewListComponent } from 'src/app/features/result-view';
+import { ResultDateInfoModalComponent, ResultViewCalendarComponent, ResultViewDirective, ResultViewListComponent } from 'src/app/features/result-view';
 import { EventJoinToastService, EventResultDateToastService } from './services';
 import { EventMainInfoComponent } from 'src/app/features/event-main-info';
 import { ResultFiltersComponent } from 'src/app/features/result-filters';
@@ -31,6 +31,7 @@ import { Observable, of } from 'rxjs';
     ResultViewPickerContainerComponent,
     ResultViewListComponent,
     ResultViewCalendarComponent,
+    ResultDateInfoModalComponent,
     ResultViewDirective,
     IonSegment,
     IonSegmentButton,

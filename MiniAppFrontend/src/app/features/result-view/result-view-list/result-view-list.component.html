@@ -10,7 +10,7 @@
     @for (item of group.value; track $index) {
       <ion-item
         [lines]="$last ? 'none' : ''"
-        (click)="infoModal.present(item)"
+        (click)="data.showModal.emit(item)"
         button
       >
         <ion-icon
@@ -42,5 +42,3 @@
     </ion-item>
   </ion-list>
 }
-
-<app-result-date-info-modal #infoModal></app-result-date-info-modal>
