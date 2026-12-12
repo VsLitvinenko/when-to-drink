@@ -17,7 +17,7 @@ services:
       start_period: 30s
 
   backend:
-    image: ${REGISTRY:-ghcr.io}/when-to-drink/backend:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:-vslitvinenko}/when-to-drink/backend:${IMAGE_TAG:-latest}
     build: ./TelegramBotBackend
     restart: unless-stopped
     init: true
@@ -42,7 +42,7 @@ services:
       start_period: 30s
 
   frontend:
-    image: ${REGISTRY:-ghcr.io}/when-to-drink/frontend:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:-vslitvinenko}/when-to-drink/frontend:${IMAGE_TAG:-latest}
     build: ./MiniAppFrontend
     restart: unless-stopped
     depends_on:

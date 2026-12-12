@@ -14,7 +14,7 @@
    ```sh
    cp .env.example .env
    # отредактировать .env: MONGO_PASSWORD, TUNNEL_TOKEN, TELEGRAM_TOKEN,
-   # TELEGRAM_ADMIN_ID, WEB_APP_URL
+   # TELEGRAM_ADMIN_ID, WEB_APP_URL, IMAGE_OWNER (владелец пакетов в GHCR)
    ```
 
    Пароль Mongo должен состоять из URL-safe символов: он подставляется в `DATABASE_URL`.
@@ -73,6 +73,10 @@
    Миграции БД не нужны: схемы mongoose без миграций, обновление — только смена образа.
 
 ## Доступ к образам в GHCR
+
+Образы публикуются в `ghcr.io/<IMAGE_OWNER>/when-to-drink/backend` и
+`ghcr.io/<IMAGE_OWNER>/when-to-drink/frontend`. Значение `IMAGE_OWNER` должно
+совпадать с владельцем репозитория в нижнем регистре (`vslitvinenko`).
 
 После первой публикации пакеты `backend` и `frontend` видны в GitHub → Packages.
 Варианты:
