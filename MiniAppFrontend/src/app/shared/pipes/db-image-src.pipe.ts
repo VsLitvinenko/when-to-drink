@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { environment } from 'src/environments/environment';
+import { runtimeConfig } from 'src/app/core/runtime-config';
 
 @Pipe({
   name: 'dbImageSrc',
@@ -8,6 +8,6 @@ import { environment } from 'src/environments/environment';
 
 export class DbImageSrcPipe implements PipeTransform {
   transform(src: string | null | undefined): any {
-    return src ? environment.apiUrl.replace('/api', src) : null;
+    return src ? runtimeConfig.apiUrl.replace('/api', src) : null;
   }
 }

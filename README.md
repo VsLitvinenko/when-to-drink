@@ -14,6 +14,10 @@ Create an event that requires participants to vote on when they can participate
 - **Filter results** <br>
 Find some date with max number of participants
 
+## Deployment
+
+Docker Compose + Cloudflare Tunnel: see [DEPLOY.md](./DEPLOY.md).
+
 <h3 align="left">Connect with me:</h3>
 
 - [Email](mailto:alorsl@live.com?subject=[GitHub]%20WhenToDrinkApp)

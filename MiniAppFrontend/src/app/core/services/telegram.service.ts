@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { combineLatest, filter, finalize, map, Observable, of, shareReplay, switchMap, take, tap } from 'rxjs';
 import { AppColorScheme } from './theme.service';
-import { environment } from 'src/environments/environment';
+import { runtimeConfig } from '../runtime-config';
 import { Localization } from 'src/app/shared/localize';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -52,7 +52,7 @@ export class TelegramService {
       take(1),
       switchMap((miniApp) => of(window.location.pathname).pipe(
         // redirect if path is empty
-        filter((path) => path === environment.baseHref),
+        filter((path) => path === runtimeConfig.baseHref),
         tap(() => {
           const command = miniApp?.initDataUnsafe.start_param;
           if (command?.startsWith('event')) {
@@ -94,7 +94,7 @@ export class TelegramService {
   }
 
   private getTelegramMiniApp(): Observable<any> {
-    return !environment.isTelegramMiniApp
+    return !runtimeConfig.isTelegramMiniApp
       ? of(null)
       : of((window as any).Telegram?.WebApp).pipe(shareReplay(1));
   }

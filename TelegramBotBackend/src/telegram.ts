@@ -20,9 +20,9 @@ import {
 /*-------------------------init bot-------------------------*/
 
 const logger = createLogChild('telegram', 'bot');
-const bot = new TelegramBot(env.tgToken(), { polling: true });
+const bot = new TelegramBot(env.tgToken(), { polling: false });
 
-export const initTgBot = () => {
+export const initTgBot = async () => {
   bot.on('message', async (msg) => {
     if (!msg.from) {
       return;
@@ -52,6 +52,13 @@ export const initTgBot = () => {
       await handleBotError(msg, e);
     }
   });
+
+  await bot.startPolling();
+  logger.info('Telegram bot polling started');
+};
+
+export const stopTgBot = async () => {
+  await bot.stopPolling();
 };
 
 /*-------------------------helpers-------------------------*/

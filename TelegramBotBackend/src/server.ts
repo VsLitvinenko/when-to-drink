@@ -1,24 +1,35 @@
 import { avatarsRouter, eventAvatarsRouter, eventsRouter, resultsRouter, utilsRouter, votesRouter } from './routes';
 import { authMiddleware, dbUserMiddleware, errorHandleMiddleware } from './middlewares';
+import { logger } from './logs';
 import { env } from './env';
 import compression from 'compression';
 import bodyParser from 'body-parser';
 import express from 'express';
+import mongoose from 'mongoose';
 import http from 'http';
 import cors from 'cors';
 
 
 const app = express();
 
-export const initServer = () => {
+const healthPayload = () => ({
+  health: true,
+  version: env.appVersion(),
+  db: mongoose.connection.readyState === 1,
+});
+
+export const initServer = (): http.Server => {
   app.use(cors({ credentials: true }));
   app.use(compression());
   app.use(bodyParser.json());
 
   // health check
+  app.get('/health', (req, res) => {
+    res.json(healthPayload());
+  });
+
   app.post('/health', (req, res) => {
-    console.log('health check');
-    res.json({ health: true });
+    res.json(healthPayload());
   });
 
   // images rote
@@ -39,5 +50,9 @@ export const initServer = () => {
   app.use(errorHandleMiddleware);
 
   const server = http.createServer(app);
-  server.listen(env.port());
-}
+  server.listen(env.port(), '0.0.0.0', () => {
+    logger.info(`HTTP server listening on 0.0.0.0:${env.port()}`);
+  });
+
+  return server;
+};
