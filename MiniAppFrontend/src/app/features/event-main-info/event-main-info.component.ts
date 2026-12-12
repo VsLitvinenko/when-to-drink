@@ -1,16 +1,19 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { IonAccordion, IonAccordionGroup, IonAvatar, IonModal, IonPopover } from '@ionic/angular/standalone';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, linkedSignal, Output } from '@angular/core';
+import { filter, finalize, from, map, of, shareReplay, startWith, Subject, switchMap, take, tap, timer } from 'rxjs';
+import { IonAccordion, IonAccordionGroup, IonAvatar, IonPopover } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
-import { AvatarsListComponent, UsersListComponent } from 'src/app/shared/components';
+import { AvatarsListComponent } from 'src/app/shared/components';
 import { EventMainInfoLocalize } from './event-main-info.localize';
-import { Router } from '@angular/router';
 import { SmallToolsService, TelegramService, ToastService } from 'src/app/core/services';
-import { ConfirmService } from 'src/app/core/confirm';
-import { LocalizeService } from 'src/app/shared/localize';
-import { filter, finalize, from, shareReplay, startWith, Subject, switchMap, take, tap } from 'rxjs';
 import { EventMainInfoRequestService } from './event-main-info-request.service';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FeatureLoadDirective, ImgLoadDirective } from 'src/app/shared/directives';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { EventMembersModalComponent } from '../event-members-modal';
+import { LocalizeService } from 'src/app/shared/localize';
+import { ConfirmService } from 'src/app/core/confirm';
+import { DbImageSrcPipe } from 'src/app/shared/pipes';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-event-main-info',
@@ -22,11 +25,11 @@ import { FeatureLoadDirective, ImgLoadDirective } from 'src/app/shared/directive
     IonAccordionGroup,
     IonAccordion,
     IonAvatar,
-    IonModal,
     IonPopover,
+    EventMembersModalComponent,
     AvatarsListComponent,
-    UsersListComponent,
     ImgLoadDirective,
+    DbImageSrcPipe,
   ],
 })
 export class EventMainInfoComponent {
@@ -40,6 +43,7 @@ export class EventMainInfoComponent {
   private readonly request = inject(EventMainInfoRequestService);
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
 
+  @Output() refresh = new EventEmitter<void>();
   private refreshInfo$ = new Subject<boolean>();
   private refreshUsers$ = new Subject<boolean>();
 
@@ -66,10 +70,9 @@ export class EventMainInfoComponent {
   );
 
 
-
   public readonly info = toSignal(this.info$);
   public readonly users = toSignal(this.users$);
-  
+
   private readonly local = inject(LocalizeService);
   public readonly localizeFormat$ = this.local.localizationWithFormat$;
   public readonly EventMainInfoLocalize = EventMainInfoLocalize;
@@ -77,7 +80,21 @@ export class EventMainInfoComponent {
   private readonly tools = inject(SmallToolsService);
   public readonly daysOfWeek = this.tools.daysOfWeek;
 
-  constructor() { }
+  private readonly notifyCooldownDate = linkedSignal(() => {
+    const info = this.info();
+    return info?.notificationCooldown
+      ? new Date(info.notificationCooldown)
+      : null;
+  });
+
+  protected readonly canNotify$ = toObservable(this.notifyCooldownDate).pipe(
+    switchMap((date) => date
+      ? timer(date).pipe(map(() => true), startWith(false))
+      : of(true)
+    )
+  );
+
+  constructor() {}
 
   public refreshInfo(): void {
     this.refreshInfo$.next(true);
@@ -105,9 +122,52 @@ export class EventMainInfoComponent {
     }
   }
 
+  public notifyMembers(): void {
+    const header = this.local.localizeSync(EventMainInfoLocalize.NotifyQuestion);
+    const message = this.local.localizeSync(EventMainInfoLocalize.NotifyDetails);
+    const okText = this.local.localizeSync(EventMainInfoLocalize.NotifyAction);
+    const sentMessage = this.local.localizeSync(EventMainInfoLocalize.NotificationSent);
+    const emptyMessage = this.local.localizeSync(EventMainInfoLocalize.AllAnswered);
+
+    this.confirm.createConfirm({ header, message, okText }).pipe(
+      filter(Boolean),
+      tap(() => this.featureLoad?.incrLoading()),
+      switchMap(() => this.request.notifyMembers(this.eventId())),
+      finalize(() => this.featureLoad?.decrLoading())
+    ).subscribe((res) => {
+      if (res.notificationCooldown) {
+        this.notifyCooldownDate.set(new Date(res.notificationCooldown));
+      }
+      if (res.notified > 0) {
+        this.toast.success(sentMessage, 'notifications-outline');
+      } else {
+        this.toast.light(emptyMessage, 'checkmark-outline');
+      }
+    });
+  }
+
   public redirectToEdit(): void {
     const queryParams = { eventId: this.eventId() };
     this.router.navigate(['edit'], { queryParams });
+  }
+
+  public leaveEvent(): void {
+    const header = this.local.localizeSync(EventMainInfoLocalize.LeaveQuestion);
+    const message = this.local.localizeSync(EventMainInfoLocalize.YouCanJoinLater);
+    const okText = this.local.localizeSync(EventMainInfoLocalize.Leave);
+    const toastMessage = this.local.localizeSync(EventMainInfoLocalize.EventWasLeft);
+
+    this.confirm.createConfirm({ header, message, okText, okDanger: true }).pipe(
+      filter(Boolean),
+      tap(() => this.featureLoad?.incrLoading()),
+      switchMap(() => this.request.leaveEvent(this.eventId())),
+      tap(() => this.toast.info(toastMessage, 'log-out-outline')),
+      finalize(() => this.featureLoad?.decrLoading())
+    ).subscribe(() => {
+      this.refreshInfo();
+      this.refreshUsers();
+      this.refresh.emit(void 0);
+    });
   }
 
   public deleteEvent(): void {
@@ -115,6 +175,7 @@ export class EventMainInfoComponent {
     const message = this.local.localizeSync(EventMainInfoLocalize.CannotBeUndone);
     const okText = this.local.localizeSync(EventMainInfoLocalize.Delete);
     const toastMessage = this.local.localizeSync(EventMainInfoLocalize.EventWasDeleted);
+
     this.confirm.createConfirm({ header, message, okText, okDanger: true }).pipe(
       filter(Boolean),
       tap(() => this.featureLoad?.incrLoading()),

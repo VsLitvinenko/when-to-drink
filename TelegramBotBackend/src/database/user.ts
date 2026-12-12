@@ -18,11 +18,11 @@ export const UserSchema = new mongoose.Schema({
   firstName: String,
   lastName: String,
   photoUrl: String,
+  tgLanguageCode: String,
 });
 
-UserSchema.pre('save', function(next) {
+UserSchema.pre('save', function() {
   this.updatedAt = new Date();
-  next();
 });
 
 UserSchema.virtual('fullName').get(function() {
@@ -33,10 +33,11 @@ export const UserModel = mongoose.model('User', UserSchema);
 
 export interface IUser {
   tgId: number;
-  username: string;
-  firstName: string;
-  lastName: string;
-  photoUrl: string;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+  photoUrl?: string;
+  tgLanguageCode?: string;
 };
 
 export interface IUserDb extends IUser {
@@ -53,6 +54,6 @@ export const isTgUserExist = (tgId: number) => UserModel.exists({ tgId }).then((
 export const createUser = (val: IUser) => new UserModel(val).save().then((user) => user.toObject());
 
 export const updateUser = (id: any, val: PUser) =>
-  UserModel.findByIdAndUpdate(id, val, { new: true })
-    .then((user) => user.save())
-    .then((user) => user.toObject());
+  UserModel.findByIdAndUpdate(id, val, { returnDocument: 'after' })
+    .then((user) => user?.save())
+    .then((user) => user?.toObject());

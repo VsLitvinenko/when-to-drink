@@ -44,6 +44,12 @@ export async function votePostHandle(
   }
   const voteId = await isVoteExist(user, event);
   const vote = await (!voteId ?  createVote({ user, event, ...body}) : updateVote(voteId, body));
+
+  if (!vote) {
+    res.status(500);
+    throw new Error('Vote cannot be created');
+  }
+
   console.log(`vote ${!voteId ? 'created' : 'updated'}`, vote);
   logger.info(`vote ${!voteId ? 'created' : 'updated'}`, vote);
   // convert dates to response
@@ -55,5 +61,6 @@ export async function votePostHandle(
     start: d.start ? format(d.start, tFormat) : undefined,
     end: d.end ? format(d.end, tFormat) : undefined,
   }));
+
   res.status(200).json({ dates, alreadyVoted: Boolean(voteId) });
 }

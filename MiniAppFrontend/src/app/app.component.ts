@@ -1,5 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
 import { TelegramService, ThemeService } from './core/services';
 import { Subject, takeUntil } from 'rxjs';
 import { addIcons } from 'ionicons';
@@ -17,6 +17,7 @@ import {
   clipboardOutline,
   arrowRedoOutline,
   linkOutline,
+  logOutOutline,
   cloudDoneOutline,
   ellipsisVertical,
   shareSocialOutline,
@@ -27,6 +28,11 @@ import {
   addOutline,
   banOutline,
   arrowUp,
+  notificationsOutline,
+  notificationsOffOutline,
+  arrowBackOutline,
+  imageOutline,
+  cameraOutline,
 } from 'ionicons/icons';
 
 
@@ -56,16 +62,22 @@ export class AppComponent implements OnInit, OnDestroy {
       clipboardOutline,
       arrowRedoOutline,
       linkOutline,
+      logOutOutline,
       cloudDoneOutline,
       ellipsisVertical,
       shareSocialOutline,
       createOutline,
       arrowForward,
       alertCircleOutline,
+      notificationsOutline,
+      notificationsOffOutline,
       trashOutline,
       addOutline,
       banOutline,
       arrowUp,
+      arrowBackOutline,
+      imageOutline,
+      cameraOutline,
     });
   }
 

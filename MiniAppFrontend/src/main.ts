@@ -1,14 +1,14 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules, withComponentInputBinding } from '@angular/router';
-import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { apiUrlInterceptor, authInterceptor, errorsHandleInterceptor } from './app/core/interceptors';
+import { inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { environment } from './environments/environment';
 import { provideConfirmService } from './app/core/confirm';
-import { inject, provideAppInitializer } from '@angular/core';
 import { TelegramService } from './app/core/services';
 import { registerLocaleData } from '@angular/common';
 import localeRu from '@angular/common/locales/ru';
@@ -22,6 +22,7 @@ bootstrapApplication(AppComponent, {
       provide: RouteReuseStrategy,
       useClass: IonicRouteStrategy,
     },
+    provideZoneChangeDetection(),
     provideAnimations(),
     provideIonicAngular(),
     provideRouter(
@@ -30,6 +31,7 @@ bootstrapApplication(AppComponent, {
       withComponentInputBinding()
     ),
     provideHttpClient(
+      withXhr(),
       withInterceptors([
         apiUrlInterceptor,
         authInterceptor,

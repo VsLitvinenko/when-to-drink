@@ -1,8 +1,7 @@
 import { format } from 'date-fns';
-import { getEventById, IEventDb, isEventExist, IUserDb } from '../../database';
+import { getEventById, getUserByTgId, IEventDb, isEventExist, IUserDb } from '../../database';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
-
 
 /*-------------------------types-------------------------*/
 
@@ -13,12 +12,16 @@ type ReqPar = {
 type ReqRes = {
   id: string;
   canEdit: boolean;
+  isUserMember: boolean;
   name: string;
   starts: string;
   ends: string;
+  avatarUrl: string | null;
+  resultDate: string | null;
   description?: string;
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
+  notificationCooldown?: string;
   creator: {
     fullName: string;
     photoUrl?: string;
@@ -44,18 +47,31 @@ export async function eventGetInfoHandle(
       'lastName',
       'photoUrl',
     ]);
-    
-  const requestUserTgId = getAuthData(res)?.user?.id;
+
+  if (!event || !event.id) {
+    res.status(404);
+    throw new Error('Cannot find event');
+  }
+
+  const requestUserTgId = getAuthData(res).user.id;
+  const dbUser = await getUserByTgId(requestUserTgId);
+
   const creator = event.creator;
   res.status(200).json({
     id: String(event.id),
     canEdit: requestUserTgId === creator.tgId,
+    isUserMember: !!dbUser && event.members.includes(dbUser.id),
     name: event.name,
     starts: format(event.starts, 'yyyy-MM-dd'),
     ends: format(event.ends, 'yyyy-MM-dd'),
+    avatarUrl: event.avatarUrl ?? null,
+    resultDate: event.resultDate ?? null,
     description: event.description,
     specifyDaysOfWeek: event.specifyDaysOfWeek,
     isoDaysOfWeek: event.isoDaysOfWeek ?? undefined,
+    notificationCooldown: !!event.notificationCooldown
+      ? format(event.notificationCooldown, "yyyy-MM-dd'T'HH:mm:ss")
+      : undefined,
     creator: {
       fullName: `${creator.firstName} ${creator.lastName}`,
       photoUrl: creator.photoUrl,

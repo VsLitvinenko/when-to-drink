@@ -35,7 +35,13 @@ export async function eventPostHandle(
     res.status(502);
     throw new Error('Cannot get request creator');
   }
+
   const event = await createEvent({ ...body, creator});
+  if (!event) {
+    res.status(500);
+    throw new Error('Failed to create event');
+  }
+
   console.log('event created', event);
   logger.info('event created', event);
   const userData = getAuthData(res);
@@ -47,7 +53,7 @@ export async function eventPostHandle(
     name: event.name,
     starts: format(event.starts, 'yyyy-MM-dd'),
     ends: format(event.ends, 'yyyy-MM-dd'),
-    description: event.description,
+    description: event.description ?? undefined,
     specifyDaysOfWeek: event.specifyDaysOfWeek,
     isoDaysOfWeek: event.isoDaysOfWeek,
   });

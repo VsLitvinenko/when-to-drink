@@ -10,8 +10,10 @@
 
 <ion-list mode="ios">
   @for (user of filteredUsers(); track $index) {
+    @let ngClass = itemNgClass()?.(user);
     <ion-item
       [lines]="$last ? 'none' : ''"
+      [ngClass]="ngClass"
       [button]="clickable()"
       (click)="onUserClicked($index, user)"
     >

@@ -1,7 +1,7 @@
 import { getAuthData } from '../../middlewares';
 import { getEventById, IEvent, isEventExist, IUserDb, UVoteModel } from '../../database';
 import { Request, Response } from 'express';
-import { format } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
 
 
 /*-------------------------types-------------------------*/
@@ -11,14 +11,16 @@ type ReqQuery = {
 }
 type ReqRes = {
   eventId: string;
-  maxOverlap: number;
+  actualOverlap: number;
   dates: Array<{
     date: string;
-    voteType: string;
     isWithMe: boolean;
     start?: string;
     end?: string;
     noTimeOverlap?: boolean;
+    countReady: number;
+    countMaybe: number;
+    countTime: number;
     users: Array<{
       fullName: string;
       photoUrl?: string;
@@ -41,15 +43,14 @@ export async function resultGetHandle(
     res.status(404);
     throw new Error('Cannot find event with this id');
   }
-  const tgAuthData = getAuthData(res);
-  const tgUserId = tgAuthData.user?.id;
+
   // get event start & end dates
-  const eInfo = await getEventById(eventId).select<EInfo>([
+  const eInfo = await getEventById(eventId).select([
     'specifyDaysOfWeek',
     'isoDaysOfWeek',
     'starts',
     'ends',
-  ]);
+  ]) as EInfo;
   // handle days of week params to secure previously created events
   const specifyDaysOfWeek = !!(eInfo.specifyDaysOfWeek && eInfo.isoDaysOfWeek?.length);
   const daysOfWeek = eInfo.isoDaysOfWeek ?? [];
@@ -59,7 +60,7 @@ export async function resultGetHandle(
     .match({ event: eventId })
     .unwind('$dates')
     .match({
-      'dates.date': { 
+      'dates.date': {
         $gte: eInfo.starts,
         $lte: eInfo.ends,
       },
@@ -87,7 +88,10 @@ export async function resultGetHandle(
         }
       }}
     )
-    .sort('_id'); 
+    .sort('_id');
+
+  // get auth data
+  const tgUserId = getAuthData(res).user?.id;
   // convert result fields
   const convertedDates = dbData
     .map((val) => {
@@ -98,24 +102,20 @@ export async function resultGetHandle(
       const end = val.end ? format(val.end, tFormat) : undefined;
       const isWithMe = val.items.some((i) => i.user.tgId === tgUserId);
       const noTimeOverlap = (start && end) ? start > end : undefined;
-      const voteType = aggregateVoteType(val.items);
-      const users = val.items.map((item) => ({
-        fullName: `${item.user.firstName} ${item.user.lastName}`,
-        photoUrl: item.user.photoUrl,
-        username: item.user.username,
-        voteType: item.voteType,
-        start: item.start ? format(item.start, tFormat) : undefined,
-        end: item.end ? format(item.end, tFormat) : undefined,
-      }));
-      return { date, start, end, isWithMe, noTimeOverlap, voteType, users };
+      const users = val.items.map((item) => mapUser(item, tFormat));
+      return { date, start, end, isWithMe, noTimeOverlap, users, ...countVoteTypes(val) };
     });
+
+  const today = startOfDay(new Date());
+  const actualOverlaps = dbData
+    .filter((d) => new Date(d._id) >= today)
+    .map((d) => d.items.length);
+    
   // return result
   res.status(200).json({
     eventId: String(eventId),
     dates: convertedDates,
-    maxOverlap: convertedDates.length > 0
-      ? Math.max(...convertedDates.map((i) => i.users.length))
-      : 0,
+    actualOverlap: !!actualOverlaps.length ? Math.max(...actualOverlaps) : 0,
   });
 }
 
@@ -137,14 +137,33 @@ type DateUserGroup = {
   items: DateUser[];
 };
 
-const aggregateVoteType = (dates: DateUser[]): string => {
-  const voteTypes = dates.map((val) => val.voteType);
-  const voteTypesSet = new Set(voteTypes);
-  if (voteTypesSet.has('maybe')) {
-    return 'maybe';
-  } else if (voteTypesSet.has('time')) {
-    return 'time';
-  } else {
-    return 'ready'
-  }
+const mapUser = (item: DateUser, tFormat: string) => ({
+  fullName: `${item.user.firstName} ${item.user.lastName}`,
+  photoUrl: item.user.photoUrl,
+  username: item.user.username,
+  voteType: item.voteType,
+  start: item.start ? format(item.start, tFormat) : undefined,
+  end: item.end ? format(item.end, tFormat) : undefined,
+});
+
+const countVoteTypes = (group: DateUserGroup) => {
+  let countReady = 0;
+  let countMaybe = 0;
+  let countTime = 0;
+
+  group.items.forEach((i) => {
+    switch (i.voteType) {
+      case 'ready':
+        countReady++;
+        break;
+      case 'maybe':
+        countMaybe++;
+        break;
+      case 'time':
+        countTime++;
+        break;
+    }
+  });
+
+  return { countReady, countMaybe, countTime };
 };

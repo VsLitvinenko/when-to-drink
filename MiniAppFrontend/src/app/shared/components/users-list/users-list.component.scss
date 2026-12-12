@@ -8,13 +8,13 @@ ion-searchbar {
   top: 0;
 }
 
-ion-list {  
+ion-list {
   background: transparent;
   max-height: calc(100% - 3.75rem);
   overflow-y: auto;
 }
 
-ion-item {  
+ion-item {
   --background: transparent;
 }
 
@@ -22,4 +22,6 @@ ion-label {
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+
+  margin-block: 1rem;
 }

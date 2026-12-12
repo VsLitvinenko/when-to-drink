@@ -1,29 +1,44 @@
-<ion-list mode="ios">
-  @for (item of filteredDates(); track $index) {
-    <ion-item
-      [lines]="$last ? 'none' : ''"
-      (click)="infoModal.present(item)"
-      button
-    >
-      <ion-icon
-        slot="start"
-        [color]="item.noTimeOverlap ? 'danger' : Helpers.getColorByType(item.voteType)"
-        [name]="Helpers.getIconByType(item.voteType)"
-      ></ion-icon>
-      <ion-label>
-        {{ item.date | date : 'dd.MM.yyyy' }}
-      </ion-label>
-      <ion-note slot="end">
-        {{ item.users.length }}
-        {{ ResultViewLocalize.Member | localizeMany : item.users.length }}
+@let dateLocalize = (localizeFormat$ | async) ?? undefined;
+@for (group of (groupedDates() | keyvalue | sortBy : 'key' : 'desc'); track group.key) {
+  <ion-list mode="ios">
+    <ion-item class="month-group-item">
+      <ion-note>
+        {{ group.key |  date : 'LLLL  y': '' : dateLocalize| titlecase }}
       </ion-note>
     </ion-item>
-  } @empty {
+
+    @for (item of group.value; track $index) {
+      <ion-item
+        [lines]="$last ? 'none' : ''"
+        (click)="data.showModal.emit(item)"
+        button
+      >
+        <ion-icon
+          slot="start"
+          [color]="item.noTimeOverlap ? 'danger' : Helpers.getColorByType(item.voteType)"
+          [name]="Helpers.getIconByType(item.voteType)"
+        ></ion-icon>
+        <ion-label>
+          {{ item.date | date : 'd MMM' : '' : dateLocalize }}
+
+          <ion-note>
+            ({{ item.date | date : 'EEE' : '' : dateLocalize }})
+          </ion-note>
+        </ion-label>
+
+
+        <ion-note slot="end">
+          {{ item.users.length }}
+          {{ ResultViewLocalize.Member | localizeMany : item.users.length }}
+        </ion-note>
+      </ion-item>
+    }
+  </ion-list>
+} @empty {
+  <ion-list mode="ios">
     <ion-item lines="none">
       <ion-icon slot="start" name="calendar-clear-outline" color="medium"></ion-icon>
       <ion-note class="no-data"> {{ ResultViewLocalize.NoData | localize }} </ion-note>
     </ion-item>
-  }
-</ion-list>
-
-<app-result-date-info-modal #infoModal></app-result-date-info-modal>
+  </ion-list>
+}

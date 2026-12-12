@@ -43,7 +43,7 @@ export async function voteGetHandle(
   // convert dates
   const dFormat = 'yyyy-MM-dd';
   const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
-  const dates = vote.dates.map((d) => ({
+  const dates = vote!.dates.map((d) => ({
     date: format(d.date, dFormat),
     voteType: d.voteType,
     start: d.start ? format(d.start, tFormat) : undefined,

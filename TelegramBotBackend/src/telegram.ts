@@ -1,16 +1,18 @@
 import TelegramBot from 'node-telegram-bot-api';
 import { createLogChild } from './logs';
 import { InitData } from '@telegram-apps/init-data-node';
-import { IEventDb, IReportDb } from './database';
+import { IEventDb, IReportDb, IUser } from './database';
+import { format } from 'date-fns';
 import { env } from './env';
 import {
   createdCommandHandle,
   getTgLocalize,
+  getTgLocalizeByCode,
+  joinedCommandHandle,
   reportBugCommandHandle,
   startCommandHandle,
   TelegramLocalize,
   updateReportCommandHandle,
-  votedCommandHandle
 } from './handlers/telegram';
 
 
@@ -22,6 +24,10 @@ const bot = new TelegramBot(env.tgToken(), { polling: true });
 
 export const initTgBot = () => {
   bot.on('message', async (msg) => {
+    if (!msg.from) {
+      return;
+    }
+    
     try {
       const chatId = msg.chat.id;
       const text = msg.text;
@@ -32,8 +38,8 @@ export const initTgBot = () => {
         case '/created':
           await createdCommandHandle(bot, chatId, msg.from);
           break;
-        case '/voted':
-          await votedCommandHandle(bot, chatId, msg.from);
+        case '/joined':
+          await joinedCommandHandle(bot, chatId, msg.from);
           break;
         case '/reportbug':
           await reportBugCommandHandle(bot, chatId, msg.from);
@@ -63,6 +69,10 @@ export const getBotUrl = async () => {
 };
 
 export const sendMessageOnCreateEvent = async (data: InitData, event: IEventDb) => {
+  if (!data.user) {
+    return;
+  }
+
   try {
     const botUrl = await getBotUrl();
     const loc = getTgLocalize(data.user as any);
@@ -77,6 +87,64 @@ export const sendMessageOnCreateEvent = async (data: InitData, event: IEventDb) 
     console.log(`Cannot send message to event ${event._id} creator`);
     return;
   }
+};
+
+export const notifyEventMembersToVote = async (event: IEventDb, users: IUser[]): Promise<number> => {
+  if (users.length === 0) {
+    return 0;
+  }
+
+  const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`)
+  const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
+  const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
+
+  const results = await Promise.allSettled(uniqueUsers.map((user) => {
+    const loc = getTgLocalizeByCode(user.tgLanguageCode);
+    const remindText = TelegramLocalize.RemindToVote[loc].replace('{eventName}', event.name);
+    const message = `${remindText}\n${eventLink}`;
+    return bot.sendMessage(user.tgId, message, options);
+  }));
+
+  results.forEach((result, i) => {
+    if (result.status === 'rejected') {
+      const warnStr =  `Cannot send reminder to user ${uniqueUsers[i].tgId} for event ${event._id}`;
+      console.warn(warnStr, result.reason);
+      logger.warn(warnStr, result.reason);
+    }
+  });
+
+  return results.filter((r) => r.status !== 'rejected').length;
+};
+
+export const notifyEventMembersAboutResultDate = async (event: IEventDb, users: IUser[], resultDate: Date): Promise<number> => {
+  if (users.length === 0) {
+    return 0;
+  }
+
+  const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`);
+  const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
+  const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
+  const dateString = format(resultDate, 'dd.MM.yyyy');
+
+  const results = await Promise.allSettled(uniqueUsers.map((user) => {
+    const loc = getTgLocalizeByCode(user.tgLanguageCode);
+    const text = TelegramLocalize.ResultDateSelected[loc]
+      .replace('{eventName}', event.name)
+      .replace('{date}', dateString);
+
+    const message = `${text}\n${eventLink}`;
+    return bot.sendMessage(user.tgId, message, options);
+  }));
+
+  results.forEach((result, i) => {
+    if (result.status === 'rejected') {
+      const warnStr = `Cannot send result date notification to user ${uniqueUsers[i].tgId} for event ${event._id}`;
+      console.warn(warnStr, result.reason);
+      logger.warn(warnStr, result.reason);
+    }
+  });
+
+  return results.filter((r) => r.status !== 'rejected').length;
 };
 
 export const notifyAdminAboutReport = async (report: IReportDb) => {

@@ -1,0 +1,79 @@
+<ion-modal
+  #usersModal
+  [initialBreakpoint]="1"
+  [breakpoints]="[0, 1]"
+  (ionModalDidDismiss)="reset()"
+>
+  <ng-template>
+    @if (selectedUser(); as user) {
+      <div class="selected-user-container">
+        <ion-button
+          fill="clear" mode="ios"
+          class="back-button"
+          (click)="selectedUser.set(null)">
+          <ion-icon slot="start" name="arrow-back-outline"/>
+          <span> {{ EventMembersModalLocalize.Back | localize }} </span>
+        </ion-button>
+
+        <ion-item mode="ios" lines="none" class="user-item">
+          <ion-avatar slot="start">
+            <img appImgLoad [src]="user.photoUrl"/>
+          </ion-avatar>
+          <ion-label class="text-overflow"> {{ user.fullName }} </ion-label>
+          @if (user.username) {
+            <ion-note> @{{ user.username }} </ion-note>
+          }
+        </ion-item>
+
+        <ion-list mode="ios">
+          @if (userVote.hasValue()) {
+            <ng-container *ngTemplateOutlet="datesListTemplate"/>
+          } @else if (userVote.isLoading()) {
+            <div class="skeleton-container">
+              @for (i of [1, 2, 3, 4, 5]; track $index) {
+                <ion-skeleton-text mode="ios" [animated]="true"/>
+              }
+            </div>
+          }
+        </ion-list>
+      </div>
+    } @else {
+      <app-users-list
+        class="event-members-modal"
+        [users]="users()"
+        [clickable]="true"
+        [itemNgClass]="userNgClass"
+        (searchFocused)="usersModal.backdropDismiss = !$event"
+        (userClicked)="selectedUser.set($event.user)" />
+    }
+  </ng-template>
+</ion-modal>
+
+
+<ng-template #datesListTemplate>
+  @let dateLocalize = (localizeFormat$ | async) ?? undefined;
+  @for (group of (groupedDates() | keyvalue | sortBy : 'key' : 'desc'); track group.key) {
+    <ion-item class="month-group-item">
+      <ion-note>
+        {{ group.key |  date : 'LLLL  y': '' : dateLocalize| titlecase }}
+      </ion-note>
+    </ion-item>
+
+    @for (item of group.value; track $index) {
+      <ion-item [lines]="$last ? 'none' : ''">
+        <ion-label>
+          {{ item.date | date : 'd MMMM' : '' : dateLocalize }}
+          <ion-note>
+            ({{ item.date | date : 'EEE' : '' : dateLocalize }})
+          </ion-note>
+        </ion-label>
+
+        <ion-icon
+          slot="end"
+          [color]="Helpers.getColorByType(item.voteType)"
+          [name]="Helpers.getIconByType(item.voteType)"
+        ></ion-icon>
+      </ion-item>
+    }
+  }
+</ng-template>

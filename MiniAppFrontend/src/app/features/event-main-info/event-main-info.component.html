@@ -7,8 +7,10 @@
     <!-- header -->
     <ion-item slot="header" class="header-item">
       <ion-avatar slot="start">
-        <img appImgLoad [src]="eventInfo?.creator?.photoUrl"/>
+        @let imgSrc = !eventInfo ? null : ((eventInfo.avatarUrl | dbImageSrc) ?? eventInfo.creator.photoUrl);
+        <img appImgLoad [src]="imgSrc"/>
       </ion-avatar>
+
       <ion-label> {{ eventInfo?.name ?? 'Event name' }} </ion-label>
       <ion-button
         id="menu-popover-trigger"
@@ -17,46 +19,66 @@
         (click)="$event.stopPropagation()">
         <ion-icon name="ellipsis-vertical" slot="icon-only"/>
       </ion-button>
-      <ion-popover
-        mode="ios"
-        trigger="menu-popover-trigger"
-        triggerAction="click"
-        [dismissOnSelect]="true"
-        [arrow]="false">
-        <ng-template>
-          <ion-list class="popover-menu-list" lines="none">
-            <ion-item button [detail]="false" (click)="refreshInfo(); refreshUsers()">
-              <ion-icon name="refresh-outline" slot="start" color="medium"/>
-              <ion-label> {{ EventMainInfoLocalize.Refresh | localize }} </ion-label>
-            </ion-item>
-            <ion-item button [detail]="false" (click)="share()">
-              <ion-icon name="share-social-outline" slot="start" color="medium"/>
-              <ion-label> {{ EventMainInfoLocalize.Share | localize }} </ion-label>
-            </ion-item>
-            <ion-item button [detail]="false" (click)="copyToClipboard()">
-              <ion-icon name="link-outline" slot="start" color="medium"/>
-              <ion-label> {{ EventMainInfoLocalize.Link | localize }} </ion-label>
-            </ion-item>
-            <!-- creator only actions -->
-            @if (eventInfo?.canEdit) {
-              <ion-item button [detail]="false" (click)="redirectToEdit()">
-                <ion-icon name="create-outline" slot="start" color="medium"/>
-                <ion-label> {{ EventMainInfoLocalize.Edit | localize }} </ion-label>
-              </ion-item>
-              <ion-item button [detail]="false" (click)="deleteEvent()">
-                <ion-icon name="trash-outline" slot="start" color="danger"/>
-                <ion-label color="danger"> {{ EventMainInfoLocalize.Delete | localize }} </ion-label>
-              </ion-item>
-            }
-          </ion-list>
-        </ng-template>
-      </ion-popover>
     </ion-item>
+
+    <!-- actions popover -->
+    <ion-popover
+      mode="ios"
+      trigger="menu-popover-trigger"
+      triggerAction="click"
+      [dismissOnSelect]="true"
+      [arrow]="false">
+      <ng-template>
+        <ion-list class="popover-menu-list" lines="none">
+          <ion-item button [detail]="false" (click)="refresh.emit(void 0); refreshInfo(); refreshUsers()">
+            <ion-icon name="refresh-outline" slot="start" color="medium"/>
+            <ion-label> {{ EventMainInfoLocalize.Refresh | localize }} </ion-label>
+          </ion-item>
+          <ion-item button [detail]="false" (click)="share()">
+            <ion-icon name="share-social-outline" slot="start" color="medium"/>
+            <ion-label> {{ EventMainInfoLocalize.Share | localize }} </ion-label>
+          </ion-item>
+          <ion-item button [detail]="false" (click)="copyToClipboard()">
+            <ion-icon name="link-outline" slot="start" color="medium"/>
+            <ion-label> {{ EventMainInfoLocalize.Link | localize }} </ion-label>
+          </ion-item>
+          <!-- non-creator actions -->
+          @if (!eventInfo?.canEdit) {
+            <ion-item button [detail]="false" (click)="leaveEvent()">
+              <ion-icon name="log-out-outline" slot="start" color="danger"/>
+              <ion-label color="danger"> {{ EventMainInfoLocalize.Leave | localize }} </ion-label>
+            </ion-item>
+          }
+          <!-- creator only actions -->
+          @if (eventInfo?.canEdit) {
+            @let canNotify = canNotify$ | async;
+            <ion-item
+              button [detail]="false"
+              [class.disabled-list-item]="!canNotify"
+              (click)="notifyMembers()">
+              <ion-icon
+                slot="start" color="medium"
+                [name]="canNotify ? 'notifications-outline' : 'notifications-off-outline'"/>
+              <ion-label> {{ EventMainInfoLocalize.Notify | localize }} </ion-label>
+            </ion-item>
+            <ion-item button [detail]="false" (click)="redirectToEdit()">
+              <ion-icon name="create-outline" slot="start" color="medium"/>
+              <ion-label> {{ EventMainInfoLocalize.Edit | localize }} </ion-label>
+            </ion-item>
+            <ion-item button [detail]="false" (click)="deleteEvent()">
+              <ion-icon name="trash-outline" slot="start" color="danger"/>
+              <ion-label color="danger"> {{ EventMainInfoLocalize.Delete | localize }} </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      </ng-template>
+    </ion-popover>
+
     <!-- content -->
     <ion-list class="info-list" slot="content" mode="ios">
       @let membersCount = eventUsers?.length ?? 0;
       @if (membersCount > 0) {
-        <ion-item button [detail]="false" (click)="usersModal.present()">
+        <ion-item button [detail]="true" (click)="membersModal.show(eventUsers ?? [])">
           <ion-label>
             {{ membersCount }}
             {{ EventMainInfoLocalize.Member | localizeMany : membersCount }}
@@ -64,6 +86,12 @@
           <app-avatars-list [users]="eventUsers ?? []"/>
         </ion-item>
       }
+
+      <ion-item>
+        <ion-label> {{ EventMainInfoLocalize.EventName | localize }} </ion-label>
+        <ion-note color="dark"> {{ eventInfo?.name }} </ion-note>
+      </ion-item>
+
       <ion-item>
         <ion-label> {{ EventMainInfoLocalize.Initiator | localize }} </ion-label>
         <ion-note> {{ eventInfo?.creator?.fullName }} </ion-note>
@@ -104,21 +132,5 @@
   </ion-accordion>
 </ion-accordion-group>
 
-<ion-modal
-  #usersModal
-  [initialBreakpoint]="1"
-  [breakpoints]="[0, 1]">
-  <ng-template>
-    <app-users-list
-      [users]="eventUsers ?? []"
-      (searchFocused)="usersModal.backdropDismiss = !$event"
-    >
-      <ng-template #end let-user>
-        <ion-note *ngIf="user.username" class="username">
-          {{ '@' + user.username }}
-        </ion-note>
-      </ng-template>
-    </app-users-list>
-  </ng-template>
-</ion-modal>
+<app-event-members-modal #membersModal [eventId]="eventInfo?.id!"/>
 

@@ -1,4 +1,4 @@
-import { getVotesByEvent, isEventExist, IUserDb, IVoteDb } from '../../database';
+import { getEventById, getVotesByEvent, isEventExist, IEventDb, IUserDb, IVoteDb } from '../../database';
 import { Request, Response } from 'express';
 
 
@@ -9,9 +9,11 @@ type ReqPar = {
 };
 
 type ReqRes = Array<{
+	id: string;
   fullName: string;
   photoUrl?: string;
   username?: string;
+  alreadyVoted: boolean;
 }>
 
 /*-------------------------request-------------------------*/
@@ -25,28 +27,38 @@ export async function eventGetUsersHandle(
     res.status(404);
     throw new Error('Cannot find event');
   }
-  const votes = await getVotesByEvent(eventId)
-    .select<VUser>('user')
-    .populate<{ user: VUserInfo }>('user', [
+  const event = await getEventById(eventId)
+    .select<EMembers>('members')
+    .populate<{ members: VUserInfo[] }>('members', [
+			'_id',
       'username',
       'firstName',
       'lastName',
       'photoUrl',
     ]);
 
-  if (!votes || votes.length === 0) {
+  if (!event || !event.members || event.members.length === 0) {
     res.status(200).json([]);
     return
   }
-  const mappedUsers = votes.map((vote) => ({
-    fullName: `${vote.user.firstName} ${vote.user.lastName}`,
-    photoUrl: vote.user.photoUrl,
-    username: vote.user.username,
-  }));
+  const votes = await getVotesByEvent(eventId).select<VUser>('user');
+  const votedIds = new Set(votes.map((vote) => String(vote.user)));
+
+  const mappedUsers = event.members
+    .filter((member) => !!member)
+    .map((member) => ({
+			id: String(member._id),
+      fullName: `${member.firstName} ${member.lastName}`,
+      photoUrl: member.photoUrl,
+      username: member.username,
+      alreadyVoted: votedIds.has(String(member._id)),
+    }));
+
   res.status(200).json(mappedUsers);
 }
 
 /*-------------------------helpers-------------------------*/
 
+type EMembers = Pick<IEventDb, 'members'>;
 type VUser = Pick<IVoteDb, 'user'>;
-type VUserInfo = Pick<IUserDb, 'username' | 'firstName' | 'lastName' | 'photoUrl'>;
+type VUserInfo = Pick<IUserDb, '_id' | 'username' | 'firstName' | 'lastName' | 'photoUrl'>;

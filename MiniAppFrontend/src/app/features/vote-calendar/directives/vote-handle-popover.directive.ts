@@ -1,7 +1,7 @@
 import { AfterViewInit, Directive, inject, Input, Output } from '@angular/core';
 import { VoteDataDirective } from './vote-data.directive';
 import { fromEvent, map, merge, Subject, switchMap, take, tap, throttleTime } from 'rxjs';
-import { IonPopover } from '@ionic/angular/standalone';
+import { IonPopover } from '@ionic/angular';
 import { touchHoldEvent } from 'src/app/shared/helpers';
 import { VoteDate, VoteType } from '../models';
 

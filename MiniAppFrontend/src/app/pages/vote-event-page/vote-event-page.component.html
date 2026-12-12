@@ -1,18 +1,19 @@
 
-<ion-content class="ion-padding">
-  <app-scroll-top-button/>
+<ion-content class="ion-padding" (ionScroll)="scrollTopButton.manualEvents$.next($event)">
+  <app-scroll-top-button #scrollTopButton/>
   <app-event-main-info
     #eventMainInfo
     appFeatureLoad
     placeholderOpacity="0.85"
     [eventId]="eventId()"
+    (refresh)="voteCalendarRef?.refresh(); resultRef?.refresh()"
   ></app-event-main-info>
 
   @let info = eventMainInfo.info();
   @let users = eventMainInfo.users();
   @let daysOfWeek = info?.specifyDaysOfWeek ? info?.isoDaysOfWeek : [];
 
-  <ion-segment mode="ios">
+  <ion-segment mode="ios" [value]="tabValue()">
     <ion-segment-button value="vote" contentId="vote">
       <ion-label> {{ VotePageLocalize.Vote | localize }} </ion-label>
     </ion-segment-button>
@@ -21,8 +22,8 @@
     </ion-segment-button>
   </ion-segment>
 
-  @if (isEventEnded(info?.ends)) {
-    <div class="event-ended-warning">
+  @if (hasEventEnded()) {
+    <div class="event-info-warning danger margin">
       <ion-icon name="alert-circle-outline"/>
       <span class="label"> {{ VotePageLocalize.EventEnded | localize }} </span>
     </div>
@@ -32,6 +33,7 @@
     <ion-segment-content id="vote">
       <div class="segment-view-content">
         <app-vote-calendar
+          #voteCalendarRef
           appFeatureLoad
           placeholderOpacity="0.75"
           [eventId]="eventId()"
@@ -41,36 +43,47 @@
           (noUnsavedChanges)="onNoUnsavedChanges($event)"
           (voteUpdated)="
             $event.alreadyVoted ? true: eventMainInfo.refreshUsers();
-            result.refresh()
+            resultRef.refresh()
           "/>
       </div>
     </ion-segment-content>
     <ion-segment-content id="info">
       <div class="segment-view-content">
+        @let loading = resLoading.loading$ | async;
+
+        @if (info?.resultDate; as date) {
+          <div class="event-info-warning primary">
+            <ion-icon name="calendar-outline"/>
+            <span class="label"> {{ VotePageLocalize.ResultDate | localize }} </span>
+            <ion-button size="small" (click)="resultRef.showResultDate(date)">
+              {{ VotePageLocalize.Show | localize }}
+            </ion-button>
+          </div>
+        }
+
         <app-result-filters
           #filters
-          [disabled]="resLoading.loading$ | async"
+          [disabled]="loading"
           [maxMembers]="users?.length ?? 0"
-          [maxOverlap]="result.info()?.maxOverlap"
+          [actualOverlap]="resultRef.info()?.actualOverlap"
         ></app-result-filters>
-        <app-result-view-picker-control
-          #viewPicker
-          [disabled]="resLoading.loading$ | async"
-          (refresh)="result.refresh()"
-        ></app-result-view-picker-control>
+
+        <app-result-view-picker-control #viewPicker [disabled]="loading"/>
+        <app-result-date-info-modal #resultDateModal style="display: none;"/>
+
         <app-result-view-picker-container
           appFeatureLoad
           placeholderOpacity="0.75"
           #resLoading="appFeatureLoad"
           [viewPick]="viewPicker.value()"
           appResultView
-          #result="appResultView"
+          #resultRef="appResultView"
           [eventId]="eventId()"
           [min]="filters.membersCount()"
-          [noMaybe]="filters.noMaybe()"
-          [noTime]="filters.noTime()"
+          [onlyReady]="filters.onlyReady()"
           [onlyWithMe]="filters.onlyWithMe()"
           [trimPast]="filters.trimPast()"
+          (showModal)="resultDateModal.present($event)"
         >
           @switch (viewPicker.value()) {
             @case (ViewPick.List) {

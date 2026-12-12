@@ -10,13 +10,27 @@ export interface EventInfo {
   starts: Date;
   ends: Date;
   description?: string;
+  avatarUrl?: string | null;
+  resultDate?: Date | null;
   specifyDaysOfWeek?: boolean;
   isoDaysOfWeek?: number[];
   creator: UserItem;
   canEdit: boolean;
+  isUserMember: boolean;
+  notificationCooldown?: Date;
 }
 
-export type EventUser = UserItem & { username?: string }
+export type EventUser = UserItem & {
+  id?: string;
+  username?: string;
+  alreadyVoted: boolean
+};
+
+export type EventNotifyResult = {
+  id: string;
+  notified: number;
+  notificationCooldown?: Date | null;
+};
 
 @Injectable({
   providedIn: 'root'
@@ -32,7 +46,19 @@ export class EventMainInfoRequestService {
   }
 
   public getEventUsers(eventId: string): Observable<EventUser[]> {
-    return this.http.get<UserItem[]>(`${this.baseUrl}/users/${eventId}`);
+    return this.http.get<EventUser[]>(`${this.baseUrl}/users/${eventId}`);
+  }
+
+  public joinEvent(eventId: string): Observable<unknown> {
+    return this.http.post<unknown>(`${this.baseUrl}/join/${eventId}`, {});
+  }
+
+  public leaveEvent(eventId: string): Observable<unknown> {
+    return this.http.post<unknown>(`${this.baseUrl}/leave/${eventId}`, {});
+  }
+
+  public notifyMembers(eventId: string): Observable<EventNotifyResult> {
+    return this.http.post<EventNotifyResult>(`${this.baseUrl}/notify/${eventId}`, {});
   }
 
   public deleteEvent(eventId: string): Observable<unknown> {

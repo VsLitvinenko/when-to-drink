@@ -6,7 +6,7 @@ import { eachDayOfInterval, endOfWeek, startOfWeek } from 'date-fns';
 })
 export class SmallToolsService {
 
-  public readonly isTouchDevice: Boolean =
+  public readonly isTouchDevice: boolean =
     matchMedia('(pointer: coarse)').matches ||
     ('ontouchstart' in window) ||
     (navigator.maxTouchPoints > 0);

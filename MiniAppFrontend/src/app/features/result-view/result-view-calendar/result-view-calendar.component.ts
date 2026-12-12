@@ -1,15 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
-import { IonDatetime } from '@ionic/angular/standalone';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, viewChild } from '@angular/core';
+import { ResultViewCalendarPickerDirective } from './result-view-calendar-picker.directive';
 import { SharedFeatureModule } from 'src/app/shared';
 import { ResultViewDirective } from '../result-view.directive';
-import { groupBy } from 'lodash';
 import { VoteType } from '../../vote-calendar/models';
-import { ResultDateInfoModalComponent } from '../components';
-import { ResultViewCalendarPickerDirective } from './result-view-calendar-picker.directive';
-import { ResultDate, ResultViewHelpers } from '../models';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ResultViewLocalize } from '../result-view.localize';
+import { IonDatetime } from '@ionic/angular';
 import { getISODay } from 'date-fns';
+import { groupBy } from 'lodash';
 
 @Component({
   selector: 'app-result-view-calendar',
@@ -17,10 +15,9 @@ import { getISODay } from 'date-fns';
   styleUrls: ['./result-view-calendar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ResultViewCalendarPickerDirective,
     SharedFeatureModule,
     IonDatetime,
-    ResultDateInfoModalComponent,
-    ResultViewCalendarPickerDirective,
   ],
 })
 export class ResultViewCalendarComponent {
@@ -40,13 +37,9 @@ export class ResultViewCalendarComponent {
   });
 
   private readonly ionDateComponent = viewChild(IonDatetime);
-  private readonly data = inject(ResultViewDirective);
+  protected readonly data = inject(ResultViewDirective);
 
-  public readonly Helpers = ResultViewHelpers;
   public readonly ResultViewLocalize = ResultViewLocalize;
-
-  public readonly selectedDate = signal<ResultDate | undefined>(undefined);
-
   private readonly localizeService = inject(LocalizeService);
   public readonly localizeFormat$ = this.localizeService.localizationWithFormat$;
 

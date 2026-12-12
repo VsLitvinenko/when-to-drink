@@ -1,0 +1,49 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+:host(.disabled) {
+  pointer-events: none;
+  ion-avatar,
+  ion-item {
+    opacity: 0.5;
+  }
+}
+
+ion-avatar {
+  background-color: var(--ion-color-light, #f4f5f8);
+  position: relative;
+  width: 4.25rem;
+  height: 4.25rem;
+
+  ion-icon {
+    z-index: 1;
+    position: absolute;
+    font-size: 2rem;
+    top: 1.125rem;
+    left: 1.125rem;
+  }
+
+  img {
+    opacity: 0.95;
+  }
+}
+
+ion-list {
+  flex-grow: 1;
+  margin: 0 !important;
+  padding-block: 2px;
+  background-color: var(--ion-color-light, #f4f5f8);
+
+  ion-item {
+    --background: transparent;
+  }
+
+  ion-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

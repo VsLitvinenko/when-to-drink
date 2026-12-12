@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { deleteVotesByEvent } from './uvote';
+import { deleteEventAvatarByEvent } from './eavatar';
 
 export const UEventSchema = new mongoose.Schema({
   creator: {
@@ -25,10 +26,20 @@ export const UEventSchema = new mongoose.Schema({
   },
   isoDaysOfWeek: [Number],
   description: String,
+  avatarUrl: String,
+  notificationCooldown: Date,
+  resultDate: Date,
   votes: {
     type: [{
       type: mongoose.SchemaTypes.ObjectId,
       ref: 'UVote',
+    }],
+    default: () => ([] as any[]),
+  },
+  members: {
+    type: [{
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: 'User',
     }],
     default: () => ([] as any[]),
   },
@@ -43,13 +54,14 @@ export const UEventSchema = new mongoose.Schema({
   },
 });
 
-UEventSchema.pre('save', function(next) {
+UEventSchema.pre('save', function() {
   this.updatedAt = new Date();
-  next();
 });
 
-UEventSchema.post('findOneAndDelete', function(doc, next) {
-  deleteVotesByEvent(doc._id).then(() => next());
+UEventSchema.post('findOneAndDelete', async function(doc) {
+  if (!doc) {  return; }
+  await deleteVotesByEvent(doc._id);
+  await deleteEventAvatarByEvent(doc._id);
 });
 
 export const UEventModel = mongoose.model('UEvent', UEventSchema);
@@ -62,6 +74,9 @@ export interface IEvent {
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
   description?: string;
+  avatarUrl?: string | null;
+  notificationCooldown?: string,
+  resultDate?: string | null;
 }
 
 export interface IEventDb extends IEvent {
@@ -69,25 +84,68 @@ export interface IEventDb extends IEvent {
   createdAt: Date;
   updatedAt: Date;
   votes: any[];
+  members: any[];
 }
 
 export type PEvent = Partial<IEvent>;
 
 export const getEventById = (id: any) => UEventModel.findById(id);
 export const getEventsByCreator = (creator: any) => UEventModel.find({ creator });
+
+export const getActiveEventsByMember = (member: any) => UEventModel
+	.find({ members: member, ends: { $gt: new Date() } })
+	.sort({ ends: 1 });
+
 export const isEventExist = (id: any) => UEventModel.exists({ _id: id }).then((exist) => exist?._id);
-export const createEvent = (val: IEvent) => new UEventModel(val).save().then((uEvent) => uEvent.toObject());
 export const deleteEventById = (id: any) => UEventModel.findByIdAndDelete(id);
 
+export const createEvent = (val: IEvent) =>
+  new UEventModel({ ...val, members: [val.creator] })
+    .save()
+    .then((uEvent) => uEvent.toObject());
+
 export const updateEvent = (id: any, val: PEvent) =>
-  UEventModel.findByIdAndUpdate(id, val, { new: true })
-    .then((event) => event.save())
-    .then((event) => event.toObject());
+  UEventModel.findByIdAndUpdate(id, val, { returnDocument: 'after' })
+    .then((event) => event?.save())
+    .then((event) => event?.toObject());
+
+export const setEventNotificationCooldown = (id: any, date?: Date)  => {
+  const notificationCooldownMs = 1000 * 60 * 60;
+  const cooldownDate = date ?? new Date(Date.now() + notificationCooldownMs);
+  return UEventModel.updateOne(
+    { _id: id },
+    { notificationCooldown: cooldownDate }
+  ).then(() => cooldownDate);
+}
+
+export const setEventResultDate = (id: any, date: Date | null) =>
+  UEventModel.updateOne(
+    { _id: id },
+    date ? { $set: { resultDate: date } } : { $unset: { resultDate: 1 } }
+  );
 
 export const addVoteToEvent = (eventId: any, voteId: any) =>
   UEventModel.updateOne(
     { _id: eventId },
     { $addToSet: { votes: voteId } }
+  );
+
+export const addMemberToEvent = (eventId: any, userId: any) =>
+  UEventModel.updateOne(
+    { _id: eventId },
+    { $addToSet: { members: userId } }
+  );
+
+export const removeMemberFromEvent = (eventId: any, userId: any) =>
+  UEventModel.updateOne(
+    { _id: eventId },
+    { $pull: { members: userId } }
+  );
+
+export const removeVoteFromEvent = (eventId: any, voteId: any) =>
+  UEventModel.updateOne(
+    { _id: eventId },
+    { $pull: { votes: voteId } }
   );
 
 

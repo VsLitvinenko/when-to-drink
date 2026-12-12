@@ -1,109 +1,119 @@
-@let disabled = eventFormGroup.disabled;
-@let canEdit = (eventInfo$ | async)?.canEdit !== false;
-@let noUnsaved = noUnsavedChanges | async;
+@let invalidDates = eventForm().errors().some((e) => e.kind === InvalidDatesError);
 @let localizeFormat = (localizeFormat$ | async) ?? undefined;
+@let canEdit = !eventInfo() || eventInfo()!.canEdit;
+@let disabled = eventForm().disabled();
 
-<ng-container [formGroup]="eventFormGroup">
-  <ion-list mode="ios" [inset]="true" [class.form-disabled]="disabled">
-    <ion-item>
-      <ion-label> {{ EditEventFormLocalize.Name | localize }} </ion-label>
-      <ion-input
-        color="dark" slot="end"
-        formControlName="name"
-        [placeholder]="EditEventFormLocalize.NamePlaceholder | localize"
-      ></ion-input>
-    </ion-item>
-    <ion-item (click)="startDateModal.present()">
-      <ion-label> {{ EditEventFormLocalize.Starts | localize }} </ion-label>
-      <ion-datetime-button datetime="datetimeStart"></ion-datetime-button>
-      <ion-modal
-        #startDateModal
-        class="event-datetime-modal"
-        [keepContentsMounted]="true"
-        [initialBreakpoint]="1"
-        [breakpoints]="[0, 1]">
-        <ng-template>
-          <ion-datetime
-            id="datetimeStart"
-            formControlName="starts"
-            [firstDayOfWeek]="1"
-            [locale]="localizeFormat"
-            presentation="date"
-            mode="ios"
-          ></ion-datetime>
-        </ng-template>
-      </ion-modal>
-    </ion-item>
-    <ion-item (click)="endDateModal.present()">
-      <ion-label> {{ EditEventFormLocalize.Ends | localize }} </ion-label>
-      <ion-datetime-button datetime="datetimeEnd"></ion-datetime-button>
-      <ion-modal
-        #endDateModal
-        class="event-datetime-modal"
-        [keepContentsMounted]="true"
-        [initialBreakpoint]="1"
-        [breakpoints]="[0, 1]">
-        <ng-template>
-          <ion-datetime
-            id="datetimeEnd"
-            formControlName="ends"
-            [firstDayOfWeek]="1"
-            [locale]="localizeFormat"
-            presentation="date"
-            mode="ios"
-          ></ion-datetime>
-        </ng-template>
-      </ion-modal>
-    </ion-item>
-    <ion-item lines="none" class="notes-item">
-      <ion-label> {{ EditEventFormLocalize.Description | localize }} </ion-label>
-      <ion-textarea
-        color="dark" slot="end"
-        formControlName="description"
-        [autoGrow]="true"
-        [placeholder]="EditEventFormLocalize.DescriptionPlaceholder | localize"
-      ></ion-textarea>
-    </ion-item>
-  </ion-list>
+<div class="image-loader-container">
+  <app-image-loader
+    (loadedImageChange)="onAvatarUpdate($event ?? null)"
+    [defaultPreview]="eventInfo()?.avatarUrl | dbImageSrc"
+    [disabled]="disabled"/>
+</div>
 
-  <ion-list mode="ios" [inset]="true" [class.form-disabled]="disabled">
+<ion-list mode="ios" [inset]="true" [class.form-disabled]="disabled">
+  <ion-item>
+    <ion-label [color]="eventForm.name().invalid() ? 'danger' : undefined">
+      {{ EditEventFormLocalize.Name | localize }}
+    </ion-label>
+
+    <ion-input
+      color="dark" slot="end"
+      [formField]="eventForm.name"
+      [placeholder]="EditEventFormLocalize.NamePlaceholder | localize"
+    ></ion-input>
+  </ion-item>
+
+  <ion-item (click)="startDateModal.present()">
+    <ion-label [color]="invalidDates ? 'danger' : undefined">
+      {{ EditEventFormLocalize.Starts | localize }}
+    </ion-label>
+    <ion-datetime-button datetime="datetimeStart"/>
+    <ion-modal
+      #startDateModal
+      class="event-datetime-modal"
+      [keepContentsMounted]="true"
+      [initialBreakpoint]="1"
+      [breakpoints]="[0, 1]">
+      <ng-template>
+        <ion-datetime
+          id="datetimeStart"
+          [formField]="eventForm.starts"
+          [firstDayOfWeek]="1"
+          [locale]="localizeFormat"
+          presentation="date"
+          mode="ios"
+        ></ion-datetime>
+      </ng-template>
+    </ion-modal>
+  </ion-item>
+
+  <ion-item (click)="endDateModal.present()">
+    <ion-label [color]="invalidDates ? 'danger' : undefined">
+      {{ EditEventFormLocalize.Ends | localize }}
+    </ion-label>
+    <ion-datetime-button datetime="datetimeEnd"/>
+    <ion-modal
+      #endDateModal
+      class="event-datetime-modal"
+      [keepContentsMounted]="true"
+      [initialBreakpoint]="1"
+      [breakpoints]="[0, 1]">
+      <ng-template>
+        <ion-datetime
+          id="datetimeEnd"
+          [formField]="eventForm.ends"
+          [firstDayOfWeek]="1"
+          [locale]="localizeFormat"
+          presentation="date"
+          mode="ios"
+        ></ion-datetime>
+      </ng-template>
+    </ion-modal>
+  </ion-item>
+
+  <ion-item lines="none" class="notes-item">
+    <ion-label> {{ EditEventFormLocalize.Description | localize }} </ion-label>
+    <ion-textarea
+      color="dark" slot="end"
+      [autoGrow]="true"
+      [formField]="eventForm.description"
+      [placeholder]="EditEventFormLocalize.DescriptionPlaceholder | localize"
+    ></ion-textarea>
+  </ion-item>
+</ion-list>
+
+<ion-list mode="ios" [inset]="true" [class.form-disabled]="disabled">
+  <ion-item>
+    <ion-checkbox [formField]="eventForm.specifyDaysOfWeek">
+      {{ EditEventFormLocalize.SpecificDaysOfWeek | localize }}
+    </ion-checkbox>
+  </ion-item>
+  @if (eventInfoModel().specifyDaysOfWeek) {
     <ion-item>
-      <ion-checkbox formControlName="specifyDaysOfWeek">
-        {{ EditEventFormLocalize.SpecificDaysOfWeek | localize }}
-      </ion-checkbox>
+      <ion-select
+        class="week-select"
+        [formField]="eventForm.isoDaysOfWeek"
+        [label]="EditEventFormLocalize.DaysOfWeekPlaceholder | localize"
+        [placeholder]="EditEventFormLocalize.DaysOfWeekPlaceholder | localize"
+        [cancelText]="EditEventFormLocalize.Cancel | localize"
+        [multiple]="true"
+      >
+        @for (item of daysOfWeek; track $index) {
+          @let label = item.date | date : 'EEEE' : undefined : localizeFormat;
+          <ion-select-option [value]="item.value">{{ label | titlecase}}</ion-select-option>
+        }
+      </ion-select>
     </ion-item>
-    @if (eventFormGroup.controls.specifyDaysOfWeek.value) {
-      <ion-item>
-        <ion-select
-          class="week-select"
-          formControlName="isoDaysOfWeek"
-          [label]="EditEventFormLocalize.DaysOfWeekPlaceholder | localize"
-          [placeholder]="EditEventFormLocalize.DaysOfWeekPlaceholder | localize"
-          [cancelText]="EditEventFormLocalize.Cancel | localize"
-          [multiple]="true"
-        >
-          @for (item of daysOfWeek; track $index) {
-            @let label = item.date | date : 'EEEE' : undefined : localizeFormat;
-            <ion-select-option [value]="item.value">{{ label | titlecase}}</ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
-    }
-  </ion-list>
-</ng-container>
+  }
+</ion-list>
 
 <ion-button
   mode="ios"
   expand="block"
   class="save-changes-button"
   (click)="saveChanges()"
-  [disabled]="
-    !canEdit ||
-    disabled ||
-    noUnsaved ||
-    eventFormGroup.invalid ||
-    isDatesInvalid()
-  ">
+  [disabled]="disabled || !canEdit || noUnsaved() || eventForm().invalid()"
+>
   @if (disabled) {
     <ion-spinner mode="ios" slot="start"></ion-spinner>
   } @else {

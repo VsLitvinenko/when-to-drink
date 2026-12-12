@@ -1,3 +1,9 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 ion-list {
   // background: transparent;
   background: var(--ion-color-light, #f4f5f8);

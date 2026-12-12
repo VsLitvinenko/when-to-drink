@@ -1,6 +1,7 @@
 import { LocalizationPreset } from '../../shared/localize';
 
 enum LocalizeEnum {
+  EventName = 'EventName',
   Member = 'Member',
   Initiator = 'Initiator',
   Starts = 'Starts',
@@ -10,15 +11,29 @@ enum LocalizeEnum {
   Refresh = 'Refresh',
   Share = 'Share',
   Link = 'Link',
+  Notify = 'Notify',
+  NotifyQuestion = 'NotifyQuestion',
+  NotifyDetails = 'NotifyDetails',
+  NotifyAction = 'NotifyAction',
   Edit = 'Edit',
   Delete = 'Delete',
   ClipboardLink = 'ClipboardLink',
   EventWasDeleted = 'EventWasDeleted',
   DeleteQuestion = 'DeleteQuestion',
   CannotBeUndone = 'CannotBeUndone',
+  Leave = 'Leave',
+  LeaveQuestion = 'LeaveQuestion',
+  YouCanJoinLater = 'YouCanJoinLater',
+  EventWasLeft = 'EventWasLeft',
+  NotificationSent = 'NotificationSent',
+  AllAnswered = 'AllAnswered',
 }
 
 export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
+  EventName: {
+    en: 'Event name',
+    ru: 'Название события',
+  },
   Member: {
     en: 'member',
     ru: 'участник',
@@ -55,6 +70,22 @@ export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
     en: 'Link',
     ru: 'Ссылка',
   },
+  Notify: {
+    en: 'Notify',
+    ru: 'Напомнить',
+  },
+  NotifyQuestion: {
+    en: 'Send reminders?',
+    ru: 'Отправить напоминание?',
+  },
+  NotifyDetails: {
+    en: 'The bot will notify members who have not voted yet. Once per hour at most.',
+    ru: 'Бот отправит уведомление тем, кто ещё не проголосовал. Не чаще раза в час.',
+  },
+  NotifyAction: {
+    en: 'Send',
+    ru: 'Отправить',
+  },
   Edit: {
     en: 'Edit',
     ru: 'Изменить',
@@ -78,5 +109,29 @@ export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
   CannotBeUndone: {
     en: 'This cannot be undone',
     ru: 'Это нельзя отменить',
+  },
+  Leave: {
+    en: 'Leave',
+    ru: 'Покинуть',
+  },
+  LeaveQuestion: {
+    en: 'Leave event?',
+    ru: 'Покинуть событие?',
+  },
+  YouCanJoinLater: {
+    en: 'You can join again later, but your vote will be lost',
+    ru: 'Вы сможете присоединиться снова позже, но ваш голос будет утерян',
+  },
+  EventWasLeft: {
+    en: 'You have left the event',
+    ru: 'Вы покинули событие',
+  },
+  NotificationSent: {
+    en: 'Reminder was sent to the members',
+    ru: 'Напоминание отправлено участникам',
+  },
+  AllAnswered: {
+    en: 'Everyone has already answered',
+    ru: 'Все уже ответили',
   },
 };

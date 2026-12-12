@@ -1,5 +1,5 @@
 import { getDbUserId } from './../../middlewares';
-import { getEventById, IEventDb, updateEvent } from '../../database';
+import { getEventById, IEventDb, PEvent, updateEvent } from '../../database';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
 import { format } from 'date-fns';
@@ -22,6 +22,14 @@ type ReqBody = {
 
 type ReqRes = ReqBody & { id: string };
 const logger = createLogChild('handler', 'event');
+const editableFields: ReadonlyArray<keyof ReqBody> = [
+  'name',
+  'starts',
+  'ends',
+  'description',
+  'specifyDaysOfWeek',
+  'isoDaysOfWeek',
+];
 
 /*-------------------------request-------------------------*/
 
@@ -29,7 +37,6 @@ export async function eventPatchHandle(
   req: Request<ReqPar, ReqRes, ReqBody>,
   res: Response<ReqRes>
 ) {
-  const body = req.body;
   const creator = getDbUserId(res);
   const event = await getEventById(req.params.id).select<ECreator>('creator');
   if (!event) {
@@ -39,7 +46,20 @@ export async function eventPatchHandle(
     res.status(403);
     throw new Error('You have no rights to modify this event');
   }
-  const newEvent = await updateEvent(event._id, body);
+
+  const body = req.body ?? {};
+  const updates: PEvent = Object.fromEntries(
+    editableFields
+      .filter((field) => Object.prototype.hasOwnProperty.call(body, field))
+      .map((field) => [field, body[field]])
+  );
+
+  const newEvent = await updateEvent(event._id, updates);
+  if (!newEvent) {
+    res.status(500);
+    throw new Error('Failed to update event');
+  }
+
   console.log('event updated', newEvent);
   logger.info('event updated', newEvent);
   res.status(200).json({
@@ -47,7 +67,7 @@ export async function eventPatchHandle(
     name: newEvent.name,
     starts: format(newEvent.starts, 'yyyy-MM-dd'),
     ends: format(newEvent.ends, 'yyyy-MM-dd'),
-    description: newEvent.description,
+    description: newEvent.description ?? undefined,
     specifyDaysOfWeek: newEvent.specifyDaysOfWeek,
     isoDaysOfWeek: newEvent.isoDaysOfWeek,
   }); 

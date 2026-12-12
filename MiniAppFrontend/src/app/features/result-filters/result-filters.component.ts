@@ -1,8 +1,8 @@
-import { Component, Input, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { IonAccordion, IonAccordionGroup, IonCheckbox, IonRange } from '@ionic/angular/standalone';
-import { SharedFeatureModule } from 'src/app/shared';
+import { IonAccordion, IonAccordionGroup, IonCheckbox, IonRange } from '@ionic/angular';
 import { ResultFiltersLocalize } from './result-filters.localize';
+import { Component, Input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { SharedFeatureModule } from 'src/app/shared';
 import { isNil } from 'lodash';
 
 @Component({
@@ -18,17 +18,16 @@ import { isNil } from 'lodash';
     FormsModule,
   ],
 })
-export class ResultFiltersComponent  implements OnInit {
+export class ResultFiltersComponent {
   @Input() disabled: boolean | null = false;
   @Input({ required: true }) maxMembers!: number;
-  @Input() set maxOverlap(n: number | null | undefined) {
+  @Input() set actualOverlap(n: number | null | undefined) {
     if (!isNil(n)) {
       this.membersCount.set(n);
     }
-  } 
+  }
 
-  public readonly noMaybe = signal<boolean>(false);
-  public readonly noTime = signal<boolean>(false);
+  public readonly onlyReady = signal<boolean>(false);
   public readonly onlyWithMe = signal<boolean>(false);
   public readonly trimPast = signal<boolean>(true);
   public readonly membersCount = signal<number>(1);
@@ -36,7 +35,5 @@ export class ResultFiltersComponent  implements OnInit {
   public readonly ResultFiltersLocalize = ResultFiltersLocalize;
 
   constructor() { }
-
-  ngOnInit() {}
 
 }
