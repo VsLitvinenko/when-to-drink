@@ -28,6 +28,7 @@ export const UEventSchema = new mongoose.Schema({
   description: String,
   avatarUrl: String,
   notificationCooldown: Date,
+  resultDate: Date,
   votes: {
     type: [{
       type: mongoose.SchemaTypes.ObjectId,
@@ -75,6 +76,7 @@ export interface IEvent {
   description?: string;
   avatarUrl?: string | null;
   notificationCooldown?: string,
+  resultDate?: string | null;
 }
 
 export interface IEventDb extends IEvent {
@@ -115,6 +117,12 @@ export const setEventNotificationCooldown = (id: any, date?: Date)  => {
     { notificationCooldown: cooldownDate }
   ).then(() => cooldownDate);
 }
+
+export const setEventResultDate = (id: any, date: Date | null) =>
+  UEventModel.updateOne(
+    { _id: id },
+    date ? { $set: { resultDate: date } } : { $unset: { resultDate: 1 } }
+  );
 
 export const addVoteToEvent = (eventId: any, voteId: any) =>
   UEventModel.updateOne(

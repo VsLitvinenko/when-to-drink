@@ -1,6 +1,7 @@
+import { resultGetHandle, resultSelectDateHandle } from '../handlers/results';
 import { Router } from 'express';
-import { resultGetHandle } from '../handlers/results';
 
 export const resultsRouter = Router();
 
 resultsRouter.get('/', resultGetHandle);
+resultsRouter.post('/select-date/:id', resultSelectDateHandle);

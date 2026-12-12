@@ -21,6 +21,7 @@ enum LocalizeEnum {
   EventCreated = 'EventCreated',
   ShareWithFriends = 'ShareWithFriends',
   RemindToVote = 'RemindToVote',
+  ResultDateSelected = 'ResultDateSelected',
   ReportBugInit = 'ReportBugInit',
   ReportBugCancel = 'ReportBugCancel',
   ReportBugSuccess = 'ReportBugSuccess',
@@ -61,6 +62,10 @@ export const TelegramLocalize: LocalizationPreset<LocalizeEnum> = {
   RemindToVote: {
     en: 'Reminder: choose the days that work for you in the event "{eventName}".',
     ru: 'Напоминание: отметь подходящие дни в событии «{eventName}».',
+  },
+  ResultDateSelected: {
+    en: 'The final date for the event "{eventName}" has been selected: {date}.',
+    ru: 'Для события "{eventName}" выбрана итоговая дата: {date}.',
   },
   ReportBugInit: {
     en: 'Please describe the issue you encountered. Optionally attach a screenshot as a photo (not a file).',

@@ -82,9 +82,14 @@ export type PVote = Omit<IVote, 'user' | 'event'>;
 export const getVoteById = (id: any) => UVoteModel.findById(id);
 export const getVotesByUser = (user: any) => UVoteModel.find({ user });
 export const getVotesByEvent = (event: any) => UVoteModel.find({ event });
-export const isVoteExist = (user: any, event: any) => UVoteModel.exists({ user, event }) .then((exist) => exist?._id);
-export const createVote = (val: IVote) => new UVoteModel(val).save().then((vote) => vote.toObject());
 export const deleteVotesByEvent = (event: any) => UVoteModel.deleteMany({ event });
+export const createVote = (val: IVote) => new UVoteModel(val).save().then((vote) => vote.toObject());
+
+export const isVoteExist = (user: any, event: any) =>
+  UVoteModel.exists({ user, event }).then((exist) => exist?._id);
+
+export const isEventDateVoted = (event: any, date: Date) =>
+  UVoteModel.exists({ event, 'dates.date': date }).then((exist) => exist?._id);
 
 export const deleteVoteByUser = async (eventId: any, userId: any) => {
   const vote = await UVoteModel.findOneAndDelete({ event: eventId, user: userId });
