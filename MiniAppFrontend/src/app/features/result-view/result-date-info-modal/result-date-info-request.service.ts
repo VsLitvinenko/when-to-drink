@@ -12,7 +12,7 @@ export interface SelectResultDateResponse {
 export interface NotifyResultDateResponse {
   id: string;
   resultDate: string;
-  notified: number;
+  notificationCooldown: string | null;
 }
 
 @Injectable({

@@ -76,7 +76,9 @@
           [eventId]="info?.id ?? ''"
           [canEdit]="info?.canEdit"
           [eventResult]="info?.resultDate"
-          (eventResultChange)="eventMainInfo.refreshInfo()"/>
+          (eventResultChange)="eventMainInfo.refreshInfo()"
+          [canNotify]="eventMainInfo.canNotify$ | async"
+          (notified)="eventMainInfo.updateNotifyCooldown($event)"/>
 
         <app-result-view-picker-container
           appFeatureLoad

@@ -64,13 +64,24 @@
         <div class="creator-actions">
           @if (isEventResult()) {
             <ion-button
-              mode="ios" expand="block" color="dark"
+              class="main-button"
+              mode="ios" color="dark"
               (click)="selectResultDate(null)"
             > {{ ResultViewLocalize.CancelSelection | localize }} </ion-button>
 
+            <ion-button
+              class="secondary-button"
+              mode="ios" color="warning"
+              [disabled]="!canNotify()"
+              (click)="notifyResultDate()"
+            >
+              @let icon = canNotify() ? 'notifications-outline' : 'notifications-off-outline';
+              <ion-icon slot="icon-only" [name]="icon"/>
+            </ion-button>
           } @else {
             <ion-button
-              mode="ios" expand="block" color="light"
+              class="main-button"
+              mode="ios" color="light"
               (click)="selectResultDate(resDate.date)"
             >
               @let buttonLabel = eventResult()

@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, computed, inject, input, model, signal, viewChild } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { ResultDateInfoRequestService } from './result-date-info-request.service';
 import { ResultDate, ResultUser, ResultViewHelpers } from '../models';
 import { IonChip, IonModal } from '@ionic/angular';
@@ -7,6 +7,7 @@ import { UsersListComponent } from 'src/app/shared/components';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ResultViewLocalize } from '../result-view.localize';
 import { isSameDay } from 'date-fns';
+import { ToastService } from 'src/app/core/services';
 
 @Component({
   selector: 'app-result-date-info-modal',
@@ -21,8 +22,11 @@ import { isSameDay } from 'date-fns';
 })
 export class ResultDateInfoModalComponent {
   public readonly eventId = input.required<string>();
-  public readonly canEdit = input<boolean>(false, { transform: booleanAttribute });
   public readonly eventResult = model<Date | null | undefined>(undefined);
+
+  public readonly canEdit = input<boolean>(false, { transform: booleanAttribute });
+  public readonly canNotify = input<boolean>(false, { transform: booleanAttribute });
+  public readonly notified = output<Date>();
 
   private readonly ionModal = viewChild(IonModal);
   protected readonly resultDate = signal<ResultDate | null>(null);
@@ -37,10 +41,11 @@ export class ResultDateInfoModalComponent {
   protected readonly Helpers = ResultViewHelpers;
 
   private readonly request = inject(ResultDateInfoRequestService);
-  private readonly localizeService = inject(LocalizeService);
+  private readonly local = inject(LocalizeService);
+  private readonly toast = inject(ToastService);
 
   protected readonly ResultViewLocalize = ResultViewLocalize;
-  protected readonly dateFormat$ = this.localizeService.localizeLongDateFormat$;
+  protected readonly dateFormat$ = this.local.localizeLongDateFormat$;
 
   public present(resultDate: ResultDate): void {
     const modal = this.ionModal();
@@ -69,5 +74,15 @@ export class ResultDateInfoModalComponent {
     this.request
       .selectResultDate(this.eventId(), date)
       .subscribe(() => this.eventResult.set(date));
+  }
+
+  public notifyResultDate(): void {
+    this.request.notifyResultDate(this.eventId()).subscribe((res) => {
+      if (res.notificationCooldown) {
+        this.notified.emit(new Date(res.notificationCooldown));
+        const message = this.local.localizeSync(ResultViewLocalize.ResultNotified);
+        this.toast.success(message, 'notifications-outline');
+      }
+    });
   }
 }

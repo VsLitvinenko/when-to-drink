@@ -87,11 +87,12 @@ export class EventMainInfoComponent {
       : null;
   });
 
-  protected readonly canNotify$ = toObservable(this.notifyCooldownDate).pipe(
+  public readonly canNotify$ = toObservable(this.notifyCooldownDate).pipe(
     switchMap((date) => date
       ? timer(date).pipe(map(() => true), startWith(false))
       : of(true)
-    )
+    ),
+    shareReplay(1)
   );
 
   constructor() {}
@@ -120,6 +121,10 @@ export class EventMainInfoComponent {
     if (this.eventId()) {
       this.tg.shareEvent(this.eventId(), this.info()?.name);
     }
+  }
+
+  public updateNotifyCooldown(date: Date): void {
+    this.notifyCooldownDate.set(date);
   }
 
   public notifyMembers(): void {

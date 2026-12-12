@@ -7,6 +7,7 @@ enum LocalizeEnum {
   SelectDate = 'SelectDate',
   CancelSelection = 'CancelSelection',
   ChangeSelection = 'ChangeSelection',
+  ResultNotified = 'ResultNotified',
 }
 
 export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -33,5 +34,9 @@ export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
   ChangeSelection: {
     en: 'Change selection',
     ru: 'Поменять выбор',
+  },
+  ResultNotified: {
+    en: 'Members have been notified about the selected date',
+    ru: 'Участники уведомлены о выбранной дате',
   },
 };
