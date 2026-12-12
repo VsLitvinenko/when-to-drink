@@ -33,6 +33,7 @@ import {
   arrowBackOutline,
   imageOutline,
   cameraOutline,
+  sadOutline,
 } from 'ionicons/icons';
 
 
@@ -78,6 +79,7 @@ export class AppComponent implements OnInit, OnDestroy {
       arrowBackOutline,
       imageOutline,
       cameraOutline,
+      sadOutline,
     });
   }
 

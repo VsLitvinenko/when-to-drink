@@ -8,6 +8,10 @@ enum LocalizeEnum {
   CancelSelection = 'CancelSelection',
   ChangeSelection = 'ChangeSelection',
   ResultNotified = 'ResultNotified',
+  NotifyQuestion = 'NotifyQuestion',
+  NotifyDetails = 'NotifyDetails',
+  NotifyAction = 'NotifyAction',
+  NobodyToNotify = 'NobodyToNotify',
 }
 
 export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -38,5 +42,21 @@ export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
   ResultNotified: {
     en: 'Members have been notified about the selected date',
     ru: 'Участники уведомлены о выбранной дате',
+  },
+  NotifyQuestion: {
+    en: 'Notify members?',
+    ru: 'Уведомить участников?',
+  },
+  NotifyDetails: {
+    en: 'The bot will notify all event participants about the selected date. Once per hour at most.',
+    ru: 'Бот отправит всем участникам события уведомление о выбранной дате. Не чаще раза в час.',
+  },
+  NotifyAction: {
+    en: 'Send',
+    ru: 'Отправить',
+  },
+  NobodyToNotify: {
+    en: 'Nobody to notify',
+    ru: 'Некого уведомлять',
   },
 };

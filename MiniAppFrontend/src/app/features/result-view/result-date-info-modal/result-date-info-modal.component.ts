@@ -8,6 +8,8 @@ import { LocalizeService } from 'src/app/shared/localize';
 import { ResultViewLocalize } from '../result-view.localize';
 import { isSameDay } from 'date-fns';
 import { ToastService } from 'src/app/core/services';
+import { ConfirmService } from 'src/app/core/confirm';
+import { filter, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-result-date-info-modal',
@@ -43,6 +45,7 @@ export class ResultDateInfoModalComponent {
   private readonly request = inject(ResultDateInfoRequestService);
   private readonly local = inject(LocalizeService);
   private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
 
   protected readonly ResultViewLocalize = ResultViewLocalize;
   protected readonly dateFormat$ = this.local.localizeLongDateFormat$;
@@ -77,11 +80,21 @@ export class ResultDateInfoModalComponent {
   }
 
   public notifyResultDate(): void {
-    this.request.notifyResultDate(this.eventId()).subscribe((res) => {
+    const header = this.local.localizeSync(ResultViewLocalize.NotifyQuestion);
+    const message = this.local.localizeSync(ResultViewLocalize.NotifyDetails);
+    const okText = this.local.localizeSync(ResultViewLocalize.NotifyAction);
+    const emptyMessage = this.local.localizeSync(ResultViewLocalize.NobodyToNotify);
+
+    this.confirm.createConfirm({ header, message, okText }).pipe(
+      filter(Boolean),
+      switchMap(() => this.request.notifyResultDate(this.eventId()))
+    ).subscribe((res) => {
       if (res.notificationCooldown) {
         this.notified.emit(new Date(res.notificationCooldown));
-        const message = this.local.localizeSync(ResultViewLocalize.ResultNotified);
-        this.toast.success(message, 'notifications-outline');
+        const sentMessage = this.local.localizeSync(ResultViewLocalize.ResultNotified);
+        this.toast.success(sentMessage, 'notifications-outline');
+      } else {
+        this.toast.light(emptyMessage, 'sad-outline');
       }
     });
   }
