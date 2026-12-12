@@ -17,6 +17,7 @@ type ReqRes = {
   starts: string;
   ends: string;
   avatarUrl: string | null;
+  resultDate: string | null;
   description?: string;
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
@@ -64,6 +65,7 @@ export async function eventGetInfoHandle(
     starts: format(event.starts, 'yyyy-MM-dd'),
     ends: format(event.ends, 'yyyy-MM-dd'),
     avatarUrl: event.avatarUrl ?? null,
+    resultDate: event.resultDate ?? null,
     description: event.description,
     specifyDaysOfWeek: event.specifyDaysOfWeek,
     isoDaysOfWeek: event.isoDaysOfWeek ?? undefined,

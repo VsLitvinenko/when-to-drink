@@ -9,6 +9,9 @@ enum LocalizeEnum {
   YouCanVoteLater = 'YouCanVoteLater',
   JoinInvitation = 'JoinInvitation',
   JoinAction = 'JoinAction',
+  ResultDateSelected = 'ResultDateSelected',
+  ResultDateMessage = 'ResultDateMessage',
+  ShowResults = 'ShowResults',
 }
 
 export const VotePageLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -43,5 +46,17 @@ export const VotePageLocalize: LocalizationPreset<LocalizeEnum> = {
   JoinAction: {
     en: 'I am in',
     ru: 'Я в деле',
+  },
+  ResultDateSelected: {
+    en: 'Final date selected',
+    ru: 'Итоговая дата выбрана',
+  },
+  ResultDateMessage: {
+    en: 'The event will take place on {date}',
+    ru: 'Событие состоится {date}',
+  },
+  ShowResults: {
+    en: 'Results',
+    ru: 'Результаты',
   },
 };

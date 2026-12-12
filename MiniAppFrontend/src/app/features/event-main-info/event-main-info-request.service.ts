@@ -11,6 +11,7 @@ export interface EventInfo {
   ends: Date;
   description?: string;
   avatarUrl?: string | null;
+  resultDate?: Date | null;
   specifyDaysOfWeek?: boolean;
   isoDaysOfWeek?: number[];
   creator: UserItem;

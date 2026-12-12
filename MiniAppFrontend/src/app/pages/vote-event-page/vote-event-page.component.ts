@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal, viewChild } from '@angular/core';
 import { IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView, ViewDidLeave, ViewWillEnter } from '@ionic/angular';
 import { ResultViewPickerContainerComponent, ResultViewPickerControlComponent, ViewPick } from '../../features/result-view-picker';
 import { ResultViewCalendarComponent, ResultViewDirective, ResultViewListComponent } from 'src/app/features/result-view';
+import { EventJoinToastService, EventResultDateToastService } from './services';
 import { EventMainInfoComponent } from 'src/app/features/event-main-info';
 import { ResultFiltersComponent } from 'src/app/features/result-filters';
 import { VoteCalendarComponent } from 'src/app/features/vote-calendar';
@@ -11,7 +12,6 @@ import { FeatureLoadDirective } from 'src/app/shared/directives';
 import { TelegramService } from 'src/app/core/services';
 import { ConfirmService } from 'src/app/core/confirm';
 import { LocalizeService } from 'src/app/shared/localize';
-import { EventJoinToastService } from './services';
 import { PageCommonModule } from 'src/app/shared';
 import { startOfDay } from 'date-fns';
 import { Observable, of } from 'rxjs';
@@ -50,6 +50,7 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   private readonly voteCalendarComponent = viewChild(VoteCalendarComponent);
   private readonly resultDirective = viewChild(ResultViewDirective);
 
+  protected readonly tabValue = signal('vote');
   private alreadyInit = false;
   private preventLeave = false;
 
@@ -57,6 +58,7 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   private readonly confirm = inject(ConfirmService);
   private readonly local = inject(LocalizeService);
   private readonly joinToast = inject(EventJoinToastService);
+  private readonly resultDateToast = inject(EventResultDateToastService);
 
   public readonly ViewPick = ViewPick;
   public readonly VotePageLocalize = VotePageLocalize;
@@ -68,6 +70,8 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
 
       if (!event) {
         return;
+      } else if (event.resultDate) {
+        this.showResultToast(new Date(event.resultDate));
       } else if (!event.isUserMember) {
         this.showJoinToast();
       }
@@ -110,5 +114,9 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
       this.mainInfoComponent().refreshInfo();
       this.mainInfoComponent().refreshUsers();
     });
+  }
+
+  private showResultToast(date: Date): void {
+    this.resultDateToast.show(date, () => this.tabValue.set('info'));
   }
 }

@@ -1,5 +1,6 @@
 ::ng-deep {
-  .join-event-toast {
+  .join-event-toast,
+  .result-date-toast {
     &::part(header) {
       font-weight: bold;
       margin-bottom: 4px;

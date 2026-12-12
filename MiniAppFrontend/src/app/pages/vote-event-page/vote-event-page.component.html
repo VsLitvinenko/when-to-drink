@@ -13,7 +13,7 @@
   @let users = eventMainInfo.users();
   @let daysOfWeek = info?.specifyDaysOfWeek ? info?.isoDaysOfWeek : [];
 
-  <ion-segment mode="ios" value="vote">
+  <ion-segment mode="ios" [value]="tabValue()">
     <ion-segment-button value="vote" contentId="vote">
       <ion-label> {{ VotePageLocalize.Vote | localize }} </ion-label>
     </ion-segment-button>
