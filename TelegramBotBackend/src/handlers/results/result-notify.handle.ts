@@ -1,4 +1,4 @@
-import { getEventById, IEventDb, IUserDb } from '../../database';
+import { getEventById, IEventDb, IUserDb, setEventNotificationCooldown } from '../../database';
 import { notifyEventMembersAboutResultDate } from '../../telegram';
 import { getDbUserId } from '../../middlewares';
 import { Request, Response } from 'express';
@@ -16,6 +16,7 @@ type ReqRes = {
   id: string;
   resultDate: string;
   notified: number;
+  notificationCooldown: string | null;
 };
 
 const logger = createLogChild('handler', 'result');
@@ -60,10 +61,19 @@ export async function resultNotifyHandle(
   const date = new Date(event.resultDate);
   const notified = await notifyEventMembersAboutResultDate(event as any, users, date);
 
+  let nextNotificationAt: Date | null = null;
+  if (notified > 0) {
+    // update only if somebody was successfully notified
+    nextNotificationAt = await setEventNotificationCooldown(event._id);
+  }
+
   const requestRes = {
     id: String(event._id),
-    resultDate: format(event.resultDate, 'yyyy-MM-dd'),
     notified,
+    resultDate: format(event.resultDate, 'yyyy-MM-dd'),
+    notificationCooldown: nextNotificationAt
+      ? format(nextNotificationAt, "yyyy-MM-dd'T'HH:mm:ss")
+      : null,
   };
 
   console.log('event members notified about result date', requestRes);
