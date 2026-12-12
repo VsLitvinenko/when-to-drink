@@ -13,7 +13,7 @@
   @let users = eventMainInfo.users();
   @let daysOfWeek = info?.specifyDaysOfWeek ? info?.isoDaysOfWeek : [];
 
-  <ion-segment mode="ios" [value]="tabValue()">
+  <ion-segment mode="ios" [value]="tabValue()" (ionChange)="dismissResultToast()">
     <ion-segment-button value="vote" contentId="vote">
       <ion-label> {{ VotePageLocalize.Vote | localize }} </ion-label>
     </ion-segment-button>
@@ -69,7 +69,14 @@
         ></app-result-filters>
 
         <app-result-view-picker-control #viewPicker [disabled]="loading"/>
-        <app-result-date-info-modal #resultDateModal style="display: none;"/>
+
+        <app-result-date-info-modal
+          style="display: none;"
+          #resultDateModal
+          [eventId]="info?.id ?? ''"
+          [canEdit]="info?.canEdit"
+          [eventResult]="info?.resultDate"
+          (eventResultChange)="eventMainInfo.refreshInfo()"/>
 
         <app-result-view-picker-container
           appFeatureLoad

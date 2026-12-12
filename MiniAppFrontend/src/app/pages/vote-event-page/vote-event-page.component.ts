@@ -112,17 +112,21 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
     this.tg.toggleClosingConfirm(!noUnsaved);
   }
 
-  private showJoinToast(): void {
-    this.joinToast.show(this.eventId(), () => {
-      this.mainInfoComponent().refreshInfo();
-      this.mainInfoComponent().refreshUsers();
-    });
+  protected dismissResultToast(): void {
+    this.resultDateToast.dismiss();
   }
 
   private showResultToast(date: Date): void {
     this.resultDateToast.show(date, () => {
       this.tabValue.set('info');
       this.resultDirective()?.showResultDate(date);
+    });
+  }
+
+  private showJoinToast(): void {
+    this.joinToast.show(this.eventId(), () => {
+      this.mainInfoComponent().refreshInfo();
+      this.mainInfoComponent().refreshUsers();
     });
   }
 }

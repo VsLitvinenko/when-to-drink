@@ -9,8 +9,9 @@ import { format } from 'date-fns';
 export class EventResultDateToastService {
   private readonly toastController = inject(ToastController);
   private readonly local = inject(LocalizeService);
+  private toastRef?: any;
 
-  public show(resultDate: Date, onShowResults?: () => void): void {
+  public async show(resultDate: Date, onShowResults?: () => void): Promise<void> {
     const header = this.local.localizeSync(VotePageLocalize.ResultDateSelected);
     const buttonText = this.local.localizeSync(VotePageLocalize.Results);
 
@@ -33,6 +34,14 @@ export class EventResultDateToastService {
       }],
     };
 
-    this.toastController.create(options).then((t) => t.present());
+    this.toastRef = await this.toastController.create(options);
+    this.toastRef.present();
+  }
+
+  public dismiss(): void {
+    if (this.toastRef) {
+      this.toastRef.dismiss();
+      this.toastRef = undefined;
+    }
   }
 }
