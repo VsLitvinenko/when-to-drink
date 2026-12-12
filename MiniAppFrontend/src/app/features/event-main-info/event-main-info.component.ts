@@ -8,12 +8,12 @@ import { SmallToolsService, TelegramService, ToastService } from 'src/app/core/s
 import { EventMainInfoRequestService } from './event-main-info-request.service';
 import { FeatureLoadDirective, ImgLoadDirective } from 'src/app/shared/directives';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { EventJoinToastService } from './event-join-toast.service';
 import { EventMembersModalComponent } from '../event-members-modal';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ConfirmService } from 'src/app/core/confirm';
 import { DbImageSrcPipe } from 'src/app/shared/pipes';
 import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-event-main-info',
@@ -55,14 +55,6 @@ export class EventMainInfoComponent {
       this.request.getEventInfo(eventId)
         .pipe(finalize(() => this.featureLoad?.decrLoading()))
     ),
-    tap((event) => {
-      if (!event.isUserMember) {
-        this.joinToastService.show(event.id, () => {
-          this.refreshInfo();
-          this.refreshUsers();
-        });
-      }
-    }),
     shareReplay(1)
   );
 
@@ -86,7 +78,6 @@ export class EventMainInfoComponent {
   public readonly EventMainInfoLocalize = EventMainInfoLocalize;
 
   private readonly tools = inject(SmallToolsService);
-  private readonly joinToastService = inject(EventJoinToastService);
   public readonly daysOfWeek = this.tools.daysOfWeek;
 
   private readonly notifyCooldownDate = linkedSignal(() => {

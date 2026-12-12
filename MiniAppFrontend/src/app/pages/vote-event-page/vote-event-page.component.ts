@@ -1,19 +1,21 @@
-import { ChangeDetectionStrategy, Component, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, viewChild } from '@angular/core';
 import { IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView, ViewDidLeave, ViewWillEnter } from '@ionic/angular';
+import { ResultViewPickerContainerComponent, ResultViewPickerControlComponent, ViewPick } from '../../features/result-view-picker';
+import { ResultViewCalendarComponent, ResultViewDirective, ResultViewListComponent } from 'src/app/features/result-view';
 import { EventMainInfoComponent } from 'src/app/features/event-main-info';
 import { ResultFiltersComponent } from 'src/app/features/result-filters';
 import { VoteCalendarComponent } from 'src/app/features/vote-calendar';
 import { ScrollTopButtonComponent } from 'src/app/shared/components';
-import { PageCommonModule } from 'src/app/shared';
-import { ResultViewPickerContainerComponent, ResultViewPickerControlComponent, ViewPick } from '../../features/result-view-picker';
-import { ResultViewCalendarComponent, ResultViewDirective, ResultViewListComponent } from 'src/app/features/result-view';
 import { VotePageLocalize } from './vote-event-page.localize';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
-import { Observable, of } from 'rxjs';
 import { TelegramService } from 'src/app/core/services';
 import { ConfirmService } from 'src/app/core/confirm';
 import { LocalizeService } from 'src/app/shared/localize';
+import { EventJoinToastService } from './services';
+import { PageCommonModule } from 'src/app/shared';
 import { startOfDay } from 'date-fns';
+import { Observable, of } from 'rxjs';
+
 
 @Component({
   selector: 'app-vote-event-page',
@@ -44,7 +46,7 @@ import { startOfDay } from 'date-fns';
 export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   public readonly eventId = input.required<string>();
 
-  private readonly mainInfoComponent = viewChild(EventMainInfoComponent);
+  private readonly mainInfoComponent = viewChild.required(EventMainInfoComponent);
   private readonly voteCalendarComponent = viewChild(VoteCalendarComponent);
   private readonly resultDirective = viewChild(ResultViewDirective);
 
@@ -54,17 +56,28 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   private readonly tg = inject(TelegramService);
   private readonly confirm = inject(ConfirmService);
   private readonly local = inject(LocalizeService);
+  private readonly joinToast = inject(EventJoinToastService);
 
   public readonly ViewPick = ViewPick;
   public readonly VotePageLocalize = VotePageLocalize;
   private readonly today = startOfDay(new Date());
 
-  constructor() { }
+  constructor() {
+    effect(() => {
+      const event = this.mainInfoComponent().info();
+
+      if (!event) {
+        return;
+      } else if (!event.isUserMember) {
+        this.showJoinToast();
+      }
+    });
+  }
 
   ionViewWillEnter(): void {
     if (this.alreadyInit) {
+      this.mainInfoComponent().refreshInfo();
       this.resultDirective()?.refresh();
-      this.mainInfoComponent()?.refreshInfo();
       this.voteCalendarComponent()?.resetDates$.next(true);
     } else {
       this.alreadyInit = true;
@@ -90,5 +103,12 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   public onNoUnsavedChanges(noUnsaved: boolean): void {
     this.preventLeave = !noUnsaved;
     this.tg.toggleClosingConfirm(!noUnsaved);
+  }
+
+  private showJoinToast(): void {
+    this.joinToast.show(this.eventId(), () => {
+      this.mainInfoComponent().refreshInfo();
+      this.mainInfoComponent().refreshUsers();
+    });
   }
 }

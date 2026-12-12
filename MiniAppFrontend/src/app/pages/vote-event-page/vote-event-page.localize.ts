@@ -6,6 +6,9 @@ enum LocalizeEnum {
   EventEnded = 'EventEnded',
   LeaveQuestion = 'LeaveQuestion',
   LoseUnsaved = 'LoseUnsaved',
+  YouCanVoteLater = 'YouCanVoteLater',
+  JoinInvitation = 'JoinInvitation',
+  JoinAction = 'JoinAction',
 }
 
 export const VotePageLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -28,5 +31,17 @@ export const VotePageLocalize: LocalizationPreset<LocalizeEnum> = {
   LoseUnsaved: {
     en: 'You have unsaved changes',
     ru: 'Есть несохраненные изменения',
+  },
+  YouCanVoteLater: {
+    en: 'And pick the dates whenever works for you',
+    ru: 'А даты выбери, когда будет удобно',
+  },
+  JoinInvitation: {
+    en: 'Join this event!',
+    ru: 'Присоединись к событию!',
+  },
+  JoinAction: {
+    en: 'I am in',
+    ru: 'Я в деле',
   },
 };

@@ -25,9 +25,6 @@ enum LocalizeEnum {
   LeaveQuestion = 'LeaveQuestion',
   YouCanJoinLater = 'YouCanJoinLater',
   EventWasLeft = 'EventWasLeft',
-  YouCanVoteLater = 'YouCanVoteLater',
-  JoinInvitation = 'JoinInvitation',
-  JoinAction = 'JoinAction',
   NotificationSent = 'NotificationSent',
   AllAnswered = 'AllAnswered',
 }
@@ -128,18 +125,6 @@ export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
   EventWasLeft: {
     en: 'You have left the event',
     ru: 'Вы покинули событие',
-  },
-  YouCanVoteLater: {
-    en: 'And pick the dates whenever works for you',
-    ru: 'А даты выбери, когда будет удобно',
-  },
-  JoinInvitation: {
-    en: 'Join this event!',
-    ru: 'Присоединись к событию!',
-  },
-  JoinAction: {
-    en: 'I am in',
-    ru: 'Я в деле',
   },
   NotificationSent: {
     en: 'Reminder was sent to the members',
