@@ -6,7 +6,7 @@ import { TimeModalDataAction, VoteDate, VoteType } from './models';
 import { SmallToolsService, ToastService } from 'src/app/core/services';
 import { LocalizeService } from 'src/app/shared/localize';
 import { VoteCalendarLocalize } from './vote-calendar.localize';
-import { EventVote, VoteCalendarRequestService } from './vote-calendar-request.service';
+import { VoteCalendarRequestService } from './vote-calendar-request.service';
 import { form, FormField, validateTree } from '@angular/forms/signals';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -14,7 +14,11 @@ import { SharedFeatureModule } from 'src/app/shared';
 import { format, getISODay } from 'date-fns';
 import { isEqual } from 'lodash';
 
+
 const timeFormat = "yyyy-MM-dd'T'HH:mm:ss";
+interface VoteUpdatedEvent {
+  refreshUsers: boolean;
+}
 
 @Component({
   selector: 'app-vote-calendar',
@@ -43,7 +47,7 @@ export class VoteCalendarComponent {
   public readonly maxDate = input();
   public readonly disabled = input<boolean>(false);
   public readonly daysOfWeek = input<number[]>();
-  public readonly voteUpdated = output<EventVote>();
+  public readonly voteUpdated = output<VoteUpdatedEvent>();
 
   public readonly isDateEnabled = computed(() => {
     const daysOfWeekSet = new Set(this.daysOfWeek());
@@ -88,7 +92,10 @@ export class VoteCalendarComponent {
       this.request.updateEventVote(this.eventId(), dates)
         .pipe(finalize(() => this.featureLoad?.decrLoading()))
     ),
-    tap((eventVote) => this.voteUpdated.emit(eventVote)),
+    tap((res) => {
+      const refreshUsers = !res.alreadyVoted || res.dates.length === 0;
+      this.voteUpdated.emit({ refreshUsers });
+    }),
     tap(() => {
       const message = this.loc.localizeSync(VoteCalendarLocalize.HasBeenSaved);
       this.toast.info(message, 'cloud-done-outline');

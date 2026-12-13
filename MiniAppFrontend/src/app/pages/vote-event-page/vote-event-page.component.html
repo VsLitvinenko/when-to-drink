@@ -42,7 +42,7 @@
           [daysOfWeek]="daysOfWeek"
           (noUnsavedChanges)="onNoUnsavedChanges($event)"
           (voteUpdated)="
-            $event.alreadyVoted ? true: eventMainInfo.refreshUsers();
+            $event.refreshUsers ? eventMainInfo.refreshUsers() : void 0;
             resultRef.refresh()
           "/>
       </div>

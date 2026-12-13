@@ -1,9 +1,9 @@
-import { createLogChild } from '../../logs';
-import { createVote, isEventExist, isVoteExist, updateVote } from '../../database';
+import { createVote, getVoteById, isEventExist, isVoteExist, updateVote } from '../../database';
 import { getDbUserId } from '../../middlewares';
 import { Request, Response } from 'express';
-import { format } from 'date-fns';
+import { createLogChild } from '../../logs';
 import { isValidObjectId } from 'mongoose';
+import { format } from 'date-fns';
 
 
 /*-------------------------types-------------------------*/
@@ -37,6 +37,7 @@ export async function votePostHandle(
   const body = req.body;
   const user = getDbUserId(res);
   const event = await isEventExist(req.query.eventId);
+
   if (!event) {
     res.status(404);
     throw new Error('Cannot find event with this id');
@@ -47,8 +48,20 @@ export async function votePostHandle(
     res.status(417);
     throw new Error('Cannot get sender user id');
   }
+  
   const voteId = await isVoteExist(user, event);
-  const vote = await (!voteId ?  createVote({ user, event, ...body}) : updateVote(voteId, body));
+  let alreadyVoted: boolean;
+  
+  if (voteId) {
+    const vDates = await getVoteById(voteId).select<{ dates: any[] }>('dates');
+    alreadyVoted = !!vDates?.dates.length;
+  } else {
+    alreadyVoted = false;
+  }
+
+  const vote = await (!voteId
+    ? createVote({ user, event, ...body })
+    : updateVote(voteId, body));
 
   if (!vote) {
     res.status(500);
@@ -67,5 +80,5 @@ export async function votePostHandle(
     end: d.end ? format(d.end, tFormat) : undefined,
   }));
 
-  res.status(200).json({ dates, alreadyVoted: Boolean(voteId) });
+  res.status(200).json({ dates, alreadyVoted });
 }

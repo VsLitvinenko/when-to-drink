@@ -46,8 +46,12 @@ export async function eventGetUsersHandle(
     res.status(200).json([]);
     return
   }
-  const votes = await getVotesByEvent(eventId).select<VUser>('user');
-  const votedIds = new Set(votes.map((vote) => String(vote.user)));
+  const votes = await getVotesByEvent(eventId).select<VUser>(['user', 'dates']);
+
+  const votedIds = new Set(votes
+    .filter((vote) => vote.dates.length > 0)
+    .map((vote) => String(vote.user))
+  );
 
   const mappedUsers = event.members
     .filter((member) => !!member)
@@ -65,5 +69,5 @@ export async function eventGetUsersHandle(
 /*-------------------------helpers-------------------------*/
 
 type EMembers = Pick<IEventDb, 'members'>;
-type VUser = Pick<IVoteDb, 'user'>;
+type VUser = Pick<IVoteDb, 'user' | 'dates'>;
 type VUserInfo = Pick<IUserDb, '_id' | 'username' | 'firstName' | 'lastName' | 'photoUrl'>;
