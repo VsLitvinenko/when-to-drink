@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+
+.panel-header {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--ion-color-primary, #3880ff);
+    outline-offset: 2px;
+  }
+}
+
+.panel-content {
+  overflow: hidden;
+}
+
+.panel-content-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-enter {
+  animation: panel-slide-enter 0.25s ease-in-out;
+}
+
+.panel-leave {
+  animation: panel-slide-leave 0.25s ease-in-out;
+}
+
+@keyframes panel-slide-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panel-slide-leave {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-enter,
+  .panel-leave {
+    animation: none;
+  }
+}

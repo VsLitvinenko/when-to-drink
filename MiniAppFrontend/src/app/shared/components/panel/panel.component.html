@@ -1,0 +1,26 @@
+<div
+  class="panel-header"
+  role="button"
+  tabindex="0"
+  [attr.aria-expanded]="expanded()"
+  [attr.aria-controls]="expanded() ? contentId : null"
+  (click)="toggle()"
+  (keydown)="onHeaderKeydown($event)"
+>
+  <ng-content select="[panel-header]" />
+</div>
+
+@if (expanded()) {
+  <div
+    class="panel-content"
+    animate.enter="panel-enter"
+    animate.leave="panel-leave"
+  >
+    <div
+      class="panel-content-inner"
+      [id]="contentId"
+    >
+      <ng-content select="[panel-content]" />
+    </div>
+  </div>
+}
