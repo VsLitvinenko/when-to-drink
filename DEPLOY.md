@@ -1,11 +1,13 @@
-# Deployment (Docker Compose + Cloudflare Tunnel)
+# Deployment (Docker Compose + CloudPub)
 
 ## Требования к серверу
 
 - Linux, Docker Engine 24+ с плагином `docker compose` (v2).
-- 1 GB RAM достаточно (mongo + backend + nginx + cloudflared).
+- 1 GB RAM достаточно (mongo + backend + nginx + cloudpub).
 - Исходящий доступ в интернет (для pull образов, Telegram polling и туннеля).
-- Входящие порты **не нужны**: единственная точка входа — Cloudflare Tunnel.
+- Входящие порты **не нужны**: единственная точка входа — CloudPub (агент
+  открывает исходящее соединение). Cloudflared остался как опциональный
+  fallback-профиль.
 
 ## Первый запуск
 
@@ -13,7 +15,7 @@
 
    ```sh
    cp .env.example .env
-   # отредактировать .env: MONGO_PASSWORD, TUNNEL_TOKEN, TELEGRAM_TOKEN,
+   # отредактировать .env: MONGO_PASSWORD, CLOUDPUB_TOKEN, TELEGRAM_TOKEN,
    # TELEGRAM_ADMIN_ID, WEB_APP_URL, IMAGE_OWNER (владелец пакетов в GHCR)
    ```
 
@@ -31,13 +33,28 @@
    10 попыток подключения по 3 секунды (30 секунд), затем падает с кодом 1 —
    это видно в `docker compose ps` и `docker compose logs`.
 
-3. Настроить Cloudflare (разово, в дашборде):
+3. Настроить CloudPub (разово):
 
-   - Zero Trust → Networks → Tunnels → Create tunnel;
-   - скопировать токен в `TUNNEL_TOKEN` в `.env`;
-   - Public Hostname: ваш домен → `http://frontend:80`.
+   - зарегистрироваться на [cloudpub.ru](https://cloudpub.ru), открыть личный
+     кабинет и забрать API-токен с главной страницы → `CLOUDPUB_TOKEN` в `.env`;
+   - первый запуск создаст агента и опубликует `http://frontend:80`;
+     публичный адрес вида `https://<name>.cloudpub.ru` виден в кабинете
+     и в логах:
+     ```sh
+     docker compose logs cloudpub | grep -i cloudpub
+     ```
+   - вписать этот адрес в `WEB_APP_URL` в `.env` и перезапустить backend:
+     ```sh
+     docker compose up -d backend
+     ```
 
-4. Указать в BotFather Web App URL: `https://<ваш-домен>` (то же значение — в `WEB_APP_URL` в `.env`).
+   Адрес остаётся неизменным, пока не меняются том `cloudpub_data` и
+   `hostname: cloudpub` в `docker-compose.yml`. Если агент пересоздать с нуля,
+   CloudPub выдаст новый URL — тогда нужно снова обновить `WEB_APP_URL`,
+   BotFather и проверочный тег.
+
+4. Указать в BotFather Web App URL: тот же адрес, что в `WEB_APP_URL`
+   (`https://<name>.cloudpub.ru` или ваш домен).
 
 5. Проверить версию:
 
@@ -45,6 +62,47 @@
    docker compose exec frontend wget -qO- http://localhost/health
    # {"health":true,"version":"latest","db":true}
    ```
+
+## Свой домен в CloudPub
+
+По умолчанию используется бесплатный поддомен `*.cloudpub.ru`. Чтобы
+подключить собственный домен:
+
+1. В кабинете CloudPub → «Домены» → «Добавить»: указать домен и выбрать
+   публикацию frontend.
+2. Создать DNS-записи по инструкции кабинета: `CNAME` для поддомена или `A`
+   для apex-домена плюс `TXT` для подтверждения владения.
+3. Сертификат выпускается автоматически после верификации (обычно до 15 минут).
+4. Заменить `WEB_APP_URL` на новый домен, выполнить `docker compose up -d backend`
+   и обновить Web App URL в BotFather.
+
+## Возврат на Cloudflare Tunnel (опционально)
+
+Сервис `cloudflared` вынесен в профиль `cloudflare` и по умолчанию не
+запускается. Публичный адрес CloudPub при этом можно выключить:
+
+```sh
+# в .env: TUNNEL_TOKEN=...
+docker compose --profile cloudflare up -d
+docker compose stop cloudpub
+```
+
+Обратно:
+
+```sh
+docker compose stop cloudflared
+docker compose up -d cloudpub
+```
+
+## Переход с уже работающего Cloudflare Tunnel
+
+1. Добавить `CLOUDPUB_TOKEN` в `.env` (токен CloudFlare можно оставить —
+   он больше не обязателен).
+2. Поднять агент: `docker compose up -d cloudpub`.
+3. Узнать публичный URL (кабинет CloudPub или `docker compose logs cloudpub`),
+   вписать в `WEB_APP_URL`, выполнить `docker compose up -d backend`.
+4. Обновить Web App URL в BotFather.
+5. После проверки выключить старый туннель: `docker compose stop cloudflared`.
 
 ## Обновление
 
@@ -113,6 +171,7 @@ docker compose exec -T mongo mongorestore --archive --gzip --drop \
 docker compose ps
 docker compose logs -f backend
 docker compose logs -f frontend
+docker compose logs -f cloudpub
 docker compose logs -f mongo
 docker compose exec backend node -e "fetch('http://127.0.0.1:8080/health').then(r=>r.text()).then(console.log)"
 ```
@@ -123,8 +182,9 @@ docker compose exec backend node -e "fetch('http://127.0.0.1:8080/health').then(
 docker compose build
 ```
 
-Локальный запуск требует заполненного `.env` (в том числе `TUNNEL_TOKEN`).
-Для проверки без туннеля можно поднять только внутренние сервисы:
+Локальный запуск требует заполненного `.env` (compose подставляет обязательные
+переменные для всех сервисов, даже если поднимать не весь стек). Для проверки
+без туннеля поднимите только внутренние сервисы:
 
 ```sh
 docker compose up -d mongo backend frontend

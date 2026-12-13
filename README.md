@@ -16,7 +16,7 @@ Find some date with max number of participants
 
 ## Deployment
 
-Docker Compose + Cloudflare Tunnel: see [DEPLOY.md](./DEPLOY.md).
+Docker Compose + CloudPub tunnel: see [DEPLOY.md](./DEPLOY.md).
 
 <h3 align="left">Connect with me:</h3>
 

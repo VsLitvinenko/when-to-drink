@@ -58,15 +58,35 @@ services:
       retries: 5
       start_period: 10s
 
+  # Public entry point. CloudPub (RU-friendly) publishes the frontend over HTTPS.
+  # Keep the `hostname` and the cloudpub_data volume unchanged: the agent identity
+  # (and therefore the public *.cloudpub.ru URL) is derived from them.
+  cloudpub:
+    image: cloudpub/cloudpub:latest
+    restart: unless-stopped
+    hostname: cloudpub
+    command: run
+    environment:
+      TOKEN: ${CLOUDPUB_TOKEN:?CLOUDPUB_TOKEN is required}
+      HTTP: frontend:80
+    volumes:
+      - cloudpub_data:/home/cloudpub
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+  # Optional fallback: docker compose --profile cloudflare up -d
   cloudflared:
+    profiles: ["cloudflare"]
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     depends_on:
       frontend:
         condition: service_healthy
 
 volumes:
   mongo_data:
+  cloudpub_data:
