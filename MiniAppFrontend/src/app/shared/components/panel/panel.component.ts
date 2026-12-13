@@ -11,6 +11,11 @@ let nextPanelId = 0;
 })
 export class PanelComponent implements AfterViewInit, OnDestroy {
   public readonly expanded = model(false);
+
+
+  // additional static offset to animation height
+  public readonly offsetY = input<string>();
+  // any neighbor panel animation should move to
   public readonly externalAnimateEl = input<HTMLElement | string>();
 
   protected readonly contentId = `app-panel-content-${nextPanelId++}`;
@@ -70,7 +75,11 @@ export class PanelComponent implements AfterViewInit, OnDestroy {
     this.animateEl.style.position = 'relative';
     this.animateEl.style.transition = 'transform 0.25s ease-in-out';
 
-    this.animateEl.style.transform = `translateY(${cHeight}px)`;
+    const translateCss = this.offsetY()
+      ? `calc(${cHeight}px + ${this.offsetY()})`
+      : `${cHeight}px`;
+
+    this.animateEl.style.transform = `translateY(${translateCss})`;
     this.animateEl.style.top = `-${cHeight}px`;
   }
 

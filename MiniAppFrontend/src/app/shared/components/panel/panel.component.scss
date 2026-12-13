@@ -17,6 +17,7 @@
 
 .panel-content {
   overflow: hidden;
+  transform: translateY(var(--panel-offset-y, 0));
 }
 
 .panel-content-inner {
@@ -40,14 +41,14 @@
 
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(var(--panel-offset-y, 0));
   }
 }
 
 @keyframes panel-slide-leave {
   from {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(var(--panel-offset-y, 0));
   }
 
   to {

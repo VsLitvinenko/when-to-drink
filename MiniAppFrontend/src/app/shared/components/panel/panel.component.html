@@ -4,8 +4,8 @@
   tabindex="0"
   [attr.aria-expanded]="expanded()"
   [attr.aria-controls]="expanded() ? contentId : null"
-  (click)="toggle()"
   (keydown)="onHeaderKeydown($event)"
+  (click)="toggle()"
 >
   <ng-content select="[panel-header]" />
 </div>
@@ -15,6 +15,7 @@
     class="panel-content"
     animate.enter="panel-enter"
     animate.leave="panel-leave"
+    [style.--panel-offset-y]="offsetY()"
   >
     <div
       class="panel-content-inner"
