@@ -17,7 +17,7 @@
 
         <ion-item mode="ios" lines="none" class="user-item">
           <ion-avatar slot="start">
-            <img appImgLoad [src]="user.photoUrl"/>
+            <img appImgLoad [src]="user.photoUrl | dbImageSrc"/>
           </ion-avatar>
           <ion-label class="text-overflow"> {{ user.fullName }} </ion-label>
           @if (user.username) {

@@ -1,8 +1,8 @@
-import { format } from 'date-fns';
-import { getEventById, getUserByTgId, IEventDb, isEventExist, IUserDb } from '../../database';
+import { getEventById, getUserAvatarUrl, getUserByTgId, IEventDb, isEventExist, IUserDb } from '../../database';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
+import { format } from 'date-fns';
 
 /*-------------------------types-------------------------*/
 
@@ -47,6 +47,7 @@ export async function eventGetInfoHandle(
   const event = await getEventById(eventId)
     .select<EInfo>(['-votes', '-createdAt', '-updatedAt'])
     .populate<{ creator: ECreatorInfo }>('creator', [
+      '_id',
       'tgId',
       'firstName',
       'lastName',
@@ -79,7 +80,7 @@ export async function eventGetInfoHandle(
       : undefined,
     creator: {
       fullName: `${creator.firstName} ${creator.lastName}`,
-      photoUrl: creator.photoUrl,
+      photoUrl: getUserAvatarUrl(creator),
     },
   });
 }
@@ -87,4 +88,4 @@ export async function eventGetInfoHandle(
 /*-------------------------helpers-------------------------*/
 
 type EInfo = Omit<IEventDb, 'votes' | 'createdAt' | 'updatedAt'>;
-type ECreatorInfo = Pick<IUserDb, 'tgId' | 'firstName' | 'lastName' | 'photoUrl'>;
+type ECreatorInfo = Pick<IUserDb, '_id' | 'tgId' | 'firstName' | 'lastName' | 'photoUrl'>;

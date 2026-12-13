@@ -3,6 +3,7 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
 import { IonAvatar } from '@ionic/angular';
 import { UserItem } from '../users-list/users-list.component';
 import { ImgLoadDirective } from '../../directives';
+import { DbImageSrcPipe } from '../../pipes';
 
 @Component({
   selector: 'app-avatars-list',
@@ -11,7 +12,8 @@ import { ImgLoadDirective } from '../../directives';
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonAvatar,
-    ImgLoadDirective
+    ImgLoadDirective,
+    DbImageSrcPipe,
   ],
 })
 export class AvatarsListComponent {

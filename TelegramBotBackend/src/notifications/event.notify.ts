@@ -1,0 +1,90 @@
+import TelegramBot from 'node-telegram-bot-api';
+import { InitData } from '@telegram-apps/init-data-node';
+import { format } from 'date-fns';
+import { bot, getBotUrl } from '../telegram';
+import { getTgLocalize, getTgLocalizeByCode, TelegramLocalize } from '../handlers/telegram';
+import { IEventDb, IUser } from '../database';
+import { createLogChild } from '../logs';
+
+const logger = createLogChild('telegram', 'eventNotify');
+
+/*-------------------------event notifications-------------------------*/
+
+export const sendMessageOnCreateEvent = async (data: InitData, event: IEventDb) => {
+  if (!data.user) {
+    return;
+  }
+
+  try {
+    const botUrl = await getBotUrl();
+    const loc = getTgLocalize(data.user as any);
+    const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
+    const eventLink = `${event.name} - ${botUrl}?startapp=event${event._id}`;
+    const baseMessage = TelegramLocalize.EventCreated[loc];
+    const shareMessage = TelegramLocalize.ShareWithFriends[loc];
+    const message = `${baseMessage}:\n\n${eventLink}\n\n${shareMessage}`;
+    await bot.sendMessage(data.user.id, message, options);
+  } catch (e) {
+    logger.warn(`Cannot send message to event ${event._id} creator`, data, event);
+    console.log(`Cannot send message to event ${event._id} creator`);
+    return;
+  }
+};
+
+export const notifyEventMembersToVote = async (event: IEventDb, users: IUser[]): Promise<number> => {
+  if (users.length === 0) {
+    return 0;
+  }
+
+  const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`)
+  const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
+  const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
+
+  const results = await Promise.allSettled(uniqueUsers.map((user) => {
+    const loc = getTgLocalizeByCode(user.tgLanguageCode);
+    const remindText = TelegramLocalize.RemindToVote[loc].replace('{eventName}', event.name);
+    const message = `${remindText}\n${eventLink}`;
+    return bot.sendMessage(user.tgId, message, options);
+  }));
+
+  results.forEach((result, i) => {
+    if (result.status === 'rejected') {
+      const warnStr =  `Cannot send reminder to user ${uniqueUsers[i].tgId} for event ${event._id}`;
+      console.warn(warnStr, result.reason);
+      logger.warn(warnStr, result.reason);
+    }
+  });
+
+  return results.filter((r) => r.status !== 'rejected').length;
+};
+
+export const notifyEventMembersAboutResultDate = async (event: IEventDb, users: IUser[], resultDate: Date): Promise<number> => {
+  if (users.length === 0) {
+    return 0;
+  }
+
+  const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`);
+  const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
+  const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
+  const dateString = format(resultDate, 'dd.MM.yyyy');
+
+  const results = await Promise.allSettled(uniqueUsers.map((user) => {
+    const loc = getTgLocalizeByCode(user.tgLanguageCode);
+    const text = TelegramLocalize.ResultDateSelected[loc]
+      .replace('{eventName}', event.name)
+      .replace('{date}', dateString);
+
+    const message = `${text}\n${eventLink}`;
+    return bot.sendMessage(user.tgId, message, options);
+  }));
+
+  results.forEach((result, i) => {
+    if (result.status === 'rejected') {
+      const warnStr = `Cannot send result date notification to user ${uniqueUsers[i].tgId} for event ${event._id}`;
+      console.warn(warnStr, result.reason);
+      logger.warn(warnStr, result.reason);
+    }
+  });
+
+  return results.filter((r) => r.status !== 'rejected').length;
+};

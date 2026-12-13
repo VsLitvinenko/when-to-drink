@@ -53,6 +53,9 @@ export const getUserByTgId = (tgId: number) => UserModel.findOne({ tgId });
 export const isTgUserExist = (tgId: number) => UserModel.exists({ tgId }).then((exist) => exist?._id);
 export const createUser = (val: IUser) => new UserModel(val).save().then((user) => user.toObject());
 
+// Avatar is served through the backend (Bot API source) so clients never touch t.me.
+export const getUserAvatarUrl = (u: Pick<IUserDb, '_id'>) => `/api/avatars/tg/${u._id}`;
+
 export const updateUser = (id: any, val: PUser) =>
   UserModel.findByIdAndUpdate(id, val, { returnDocument: 'after' })
     .then((user) => user?.save())

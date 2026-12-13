@@ -1,5 +1,5 @@
+import { getEventById, getUserAvatarUrl, IEvent, isEventExist, IUserDb, UVoteModel } from '../../database';
 import { getAuthData } from '../../middlewares';
-import { getEventById, IEvent, isEventExist, IUserDb, UVoteModel } from '../../database';
 import { Request, Response } from 'express';
 import { format, startOfDay } from 'date-fns';
 import { isValidObjectId } from 'mongoose';
@@ -144,7 +144,7 @@ type DateUserGroup = {
 
 const mapUser = (item: DateUser, tFormat: string) => ({
   fullName: `${item.user.firstName} ${item.user.lastName}`,
-  photoUrl: item.user.photoUrl,
+  photoUrl: getUserAvatarUrl(item.user),
   username: item.user.username,
   voteType: item.voteType,
   start: item.start ? format(item.start, tFormat) : undefined,
