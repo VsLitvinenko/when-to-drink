@@ -1,13 +1,9 @@
 import TelegramBot from 'node-telegram-bot-api';
 import { createLogChild } from './logs';
-import { InitData } from '@telegram-apps/init-data-node';
-import { IEventDb, IReportDb, IUser } from './database';
-import { format } from 'date-fns';
 import { env } from './env';
 import {
   createdCommandHandle,
   getTgLocalize,
-  getTgLocalizeByCode,
   joinedCommandHandle,
   reportBugCommandHandle,
   startCommandHandle,
@@ -20,9 +16,9 @@ import {
 /*-------------------------init bot-------------------------*/
 
 const logger = createLogChild('telegram', 'bot');
-const bot = new TelegramBot(env.tgToken(), { polling: true });
+export const bot = new TelegramBot(env.tgToken(), { polling: false });
 
-export const initTgBot = () => {
+export const initTgBot = async () => {
   bot.on('message', async (msg) => {
     if (!msg.from) {
       return;
@@ -52,6 +48,13 @@ export const initTgBot = () => {
       await handleBotError(msg, e);
     }
   });
+
+  await bot.startPolling();
+  logger.info('Telegram bot polling started');
+};
+
+export const stopTgBot = async () => {
+  await bot.stopPolling();
 };
 
 /*-------------------------helpers-------------------------*/
@@ -68,112 +71,49 @@ export const getBotUrl = async () => {
   return `https://t.me/${botInfo.username}`;
 };
 
-export const sendMessageOnCreateEvent = async (data: InitData, event: IEventDb) => {
-  if (!data.user) {
-    return;
-  }
+/*-------------------------avatars-------------------------*/
 
-  try {
-    const botUrl = await getBotUrl();
-    const loc = getTgLocalize(data.user as any);
-    const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
-    const eventLink = `${event.name} - ${botUrl}?startapp=event${event._id}`;
-    const baseMessage = TelegramLocalize.EventCreated[loc];
-    const shareMessage = TelegramLocalize.ShareWithFriends[loc];
-    const message = `${baseMessage}:\n\n${eventLink}\n\n${shareMessage}`;
-    await bot.sendMessage(data.user.id, message, options);
-  } catch (e) {
-    logger.warn(`Cannot send message to event ${event._id} creator`, data, event);
-    console.log(`Cannot send message to event ${event._id} creator`);
-    return;
-  }
+const avatarLogger = createLogChild('telegram', 'avatar');
+
+// Max width of the profile photo we serve. Telegram gives us a set of sizes,
+// picking the largest one not wider than this keeps payloads small.
+const AVATAR_MAX_WIDTH = 320;
+
+export type TUserAvatarRef = {
+  fileId: string;
+  // file_unique_id changes whenever the user changes their profile photo,
+  // so it is a stable version marker for cache invalidation.
+  version: string;
 };
 
-export const notifyEventMembersToVote = async (event: IEventDb, users: IUser[]): Promise<number> => {
-  if (users.length === 0) {
-    return 0;
+export const getUserAvatarRef = async (tgId: number): Promise<TUserAvatarRef | null> => {
+  const photos = await bot.getUserProfilePhotos(tgId, { limit: 1 });
+  const sizes = photos?.photos?.[0];
+  if (!sizes || sizes.length === 0) {
+    return null;
   }
-
-  const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`)
-  const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
-  const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
-
-  const results = await Promise.allSettled(uniqueUsers.map((user) => {
-    const loc = getTgLocalizeByCode(user.tgLanguageCode);
-    const remindText = TelegramLocalize.RemindToVote[loc].replace('{eventName}', event.name);
-    const message = `${remindText}\n${eventLink}`;
-    return bot.sendMessage(user.tgId, message, options);
-  }));
-
-  results.forEach((result, i) => {
-    if (result.status === 'rejected') {
-      const warnStr =  `Cannot send reminder to user ${uniqueUsers[i].tgId} for event ${event._id}`;
-      console.warn(warnStr, result.reason);
-      logger.warn(warnStr, result.reason);
-    }
-  });
-
-  return results.filter((r) => r.status !== 'rejected').length;
+  const best = sizes
+    .filter((size) => size.width <= AVATAR_MAX_WIDTH)
+    .sort((a, b) => b.width - a.width)[0] ?? sizes[0];
+  return { fileId: best.file_id, version: best.file_unique_id };
 };
 
-export const notifyEventMembersAboutResultDate = async (event: IEventDb, users: IUser[], resultDate: Date): Promise<number> => {
-  if (users.length === 0) {
-    return 0;
-  }
-
-  const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`);
-  const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
-  const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
-  const dateString = format(resultDate, 'dd.MM.yyyy');
-
-  const results = await Promise.allSettled(uniqueUsers.map((user) => {
-    const loc = getTgLocalizeByCode(user.tgLanguageCode);
-    const text = TelegramLocalize.ResultDateSelected[loc]
-      .replace('{eventName}', event.name)
-      .replace('{date}', dateString);
-
-    const message = `${text}\n${eventLink}`;
-    return bot.sendMessage(user.tgId, message, options);
-  }));
-
-  results.forEach((result, i) => {
-    if (result.status === 'rejected') {
-      const warnStr = `Cannot send result date notification to user ${uniqueUsers[i].tgId} for event ${event._id}`;
-      console.warn(warnStr, result.reason);
-      logger.warn(warnStr, result.reason);
-    }
-  });
-
-  return results.filter((r) => r.status !== 'rejected').length;
+export type TUserAvatarBytes = {
+  data: Buffer;
+  contentType: string;
 };
 
-export const notifyAdminAboutReport = async (report: IReportDb) => {
-  const adminId = env.tgAdminId();
-  const message = `New bug report:\n\n` +
-    `Report ID: ${report._id}\n` +
-    `User ID: ${report.userTgId}\n` +
-    `Chat ID: ${report.chatId}\n` +
-    `Description: ${report.description}\n` +
-    `Created At: ${report.createdAt.toISOString()}\n` +
-    `Status: ${report.status}`;
-  if (report.screenshot) {
-    await bot.sendPhoto(adminId, report.screenshot, { caption: message });
-  } else {
-    await bot.sendMessage(adminId, message);
+export const downloadTgFile = async (fileId: string): Promise<TUserAvatarBytes | null> => {
+  // getFileLink returns a URL containing the bot token; it never leaves the server,
+  // only the downloaded bytes are handed to clients.
+  const link = await bot.getFileLink(fileId);
+  const response = await fetch(link);
+  if (!response.ok) {
+    avatarLogger.warn('cannot download telegram file', { fileId, status: response.status });
+    return null;
   }
-};
-
-export const notifyUserAboutReportStatus = async (report: IReportDb) => {
-  const message = `Your bug report has been updated:\n\n` +
-    `Report ID: ${report._id}\n` +
-    `Status: ${report.status}\n` +
-    `Developer notes: ${report.developerNotes ?? 'No developer notes provided'}\n`;
-  try {
-    await bot.sendMessage(report.userTgId, message);
-    console.log('User notified about report status', report._id);
-    logger.info('User notified about report status', report._id);
-  } catch (e) {
-    console.error('Failed to notify user about report status', report._id, e);
-    logger.error('Failed to notify user about report status', report._id, e);
-  }
+  return {
+    data: Buffer.from(await response.arrayBuffer()),
+    contentType: response.headers.get('content-type') ?? 'image/jpeg',
+  };
 };

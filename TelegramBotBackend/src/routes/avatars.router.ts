@@ -1,4 +1,4 @@
-import { eventAvatarDeleteHandle, eventAvatarGetHandle, eventAvatarPostHandle } from '../handlers/avatars';
+import { eventAvatarDeleteHandle, eventAvatarGetHandle, eventAvatarPostHandle, userAvatarGetHandle } from '../handlers/avatars';
 import { Router } from 'express';
 import multer from 'multer';
 
@@ -17,10 +17,11 @@ const uploadAvatar = multer({
 }).single('avatar');
 
 
-// public route, must be mounted before auth middleware
+// public routes, must be mounted before auth middleware
 // because <img> cannot send Authorization header
 export const avatarsRouter = Router();
 avatarsRouter.get('/:publicId', eventAvatarGetHandle);
+avatarsRouter.get('/tg/:userId', userAvatarGetHandle);
 
 
 export const eventAvatarsRouter = Router();

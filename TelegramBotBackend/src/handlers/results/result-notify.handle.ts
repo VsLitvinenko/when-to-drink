@@ -1,5 +1,5 @@
 import { getEventById, IEventDb, IUserDb, setEventNotificationCooldown } from '../../database';
-import { notifyEventMembersAboutResultDate } from '../../telegram';
+import { notifyEventMembersAboutResultDate } from '../../notifications';
 import { getDbUserId } from '../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';

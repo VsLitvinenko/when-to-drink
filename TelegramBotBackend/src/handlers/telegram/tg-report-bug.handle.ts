@@ -1,4 +1,5 @@
-import { handleBotError, notifyAdminAboutReport } from '../../telegram';
+import { handleBotError } from '../../telegram';
+import { notifyAdminAboutReport } from '../../notifications';
 import { createReport } from '../../database';
 import { createLogChild } from '../../logs';
 import { getTgLocalize, TelegramLocalize } from './telegram.localize';

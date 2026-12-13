@@ -157,7 +157,7 @@ export class EditEventFormComponent {
       // remove avatar
       return this.request.deleteEventAvatar(eventId).pipe(map(() => null));
     } else {
-      return of(null);
+      return of(this.eventInfo()?.avatarUrl ?? null);
     }
   }
 

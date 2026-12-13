@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { LocalizePipe } from '../../localize';
 import { UsersListLocalize } from './users-list.localize';
 import { ImgLoadDirective } from '../../directives';
+import { DbImageSrcPipe } from '../../pipes';
 
 export interface UserItem {
   photoUrl: string;
@@ -28,6 +29,7 @@ export interface UserClickedEvent<TUser extends UserItem> {
     IonLabel,
     IonSearchbar,
     ImgLoadDirective,
+    DbImageSrcPipe,
   ],
 })
 export class UsersListComponent<TUser extends UserItem> {

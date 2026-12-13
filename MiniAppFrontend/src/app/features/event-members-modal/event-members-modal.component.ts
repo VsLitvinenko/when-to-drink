@@ -8,7 +8,7 @@ import { EventMembersModalLocalize } from './event-members-modal.localize';
 import { IonAvatar, IonModal, IonSkeletonText } from '@ionic/angular';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ImgLoadDirective } from 'src/app/shared/directives';
-import { SortByPipe } from 'src/app/shared/pipes';
+import { DbImageSrcPipe, SortByPipe } from 'src/app/shared/pipes';
 import { ResultViewHelpers } from '../result-view';
 import { startOfMonth } from 'date-fns';
 import { groupBy } from 'lodash';
@@ -26,6 +26,7 @@ import { of } from 'rxjs';
     IonAvatar,
     SortByPipe,
     ImgLoadDirective,
+    DbImageSrcPipe,
     UsersListComponent,
     IonSkeletonText,
   ],

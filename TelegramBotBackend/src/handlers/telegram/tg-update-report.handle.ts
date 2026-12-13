@@ -1,6 +1,7 @@
 import { env } from '../../env';
 import { updateReportById } from '../../database';
-import { handleBotError, notifyUserAboutReportStatus } from '../../telegram';
+import { handleBotError } from '../../telegram';
+import { notifyUserAboutReportStatus } from '../../notifications';
 import TelegramBot from 'node-telegram-bot-api';
 import { isValidObjectId } from 'mongoose';
 

@@ -1,4 +1,4 @@
-import { getEventById, getVotesByEvent, isEventExist, IEventDb, IUserDb, IVoteDb } from '../../database';
+import { getEventById, getVotesByEvent, getUserAvatarUrl, isEventExist, IEventDb, IUserDb, IVoteDb } from '../../database';
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 
@@ -54,7 +54,7 @@ export async function eventGetUsersHandle(
     .map((member) => ({
 			id: String(member._id),
       fullName: `${member.firstName} ${member.lastName}`,
-      photoUrl: member.photoUrl,
+      photoUrl: getUserAvatarUrl(member),
       username: member.username,
       alreadyVoted: votedIds.has(String(member._id)),
     }));

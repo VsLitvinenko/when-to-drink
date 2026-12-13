@@ -97,6 +97,10 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
     }
   }
 
+  ionViewWillLeave(): void {
+    this.dismissResultToast();
+  }
+
   ionViewDidLeave(): void {
     this.tg.toggleClosingConfirm(false);
   }

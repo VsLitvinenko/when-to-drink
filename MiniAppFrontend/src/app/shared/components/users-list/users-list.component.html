@@ -18,7 +18,7 @@
       (click)="onUserClicked($index, user)"
     >
       <ion-avatar slot="start">
-        <img appImgLoad [src]="user.photoUrl"/>
+        <img appImgLoad [src]="user.photoUrl | dbImageSrc"/>
       </ion-avatar>
       @if (altLabelTemplateRef) {
         <ng-container

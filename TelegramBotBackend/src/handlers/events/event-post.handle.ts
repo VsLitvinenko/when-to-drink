@@ -1,4 +1,4 @@
-import { sendMessageOnCreateEvent } from './../../telegram';
+import { sendMessageOnCreateEvent } from '../../notifications';
 import { getAuthData, getDbUserId } from '../../middlewares';
 import { createEvent } from '../../database';
 import { Request, Response } from 'express';

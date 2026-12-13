@@ -1,5 +1,5 @@
 import { getEventById, getVotesByEvent, IEventDb, IVoteDb, IUserDb, setEventNotificationCooldown } from '../../database';
-import { notifyEventMembersToVote } from '../../telegram';
+import { notifyEventMembersToVote } from '../../notifications';
 import { getDbUserId } from './../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';

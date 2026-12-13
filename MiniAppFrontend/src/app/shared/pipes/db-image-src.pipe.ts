@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { environment } from 'src/environments/environment';
+import { runtimeConfig } from 'src/app/core/runtime-config';
 
 @Pipe({
   name: 'dbImageSrc',
@@ -8,6 +8,10 @@ import { environment } from 'src/environments/environment';
 
 export class DbImageSrcPipe implements PipeTransform {
   transform(src: string | null | undefined): any {
-    return src ? environment.apiUrl.replace('/api', src) : null;
+    // already absolute (e.g. mock data or a remote url) — leave untouched
+    if (!src || /^https?:\/\//i.test(src)) {
+      return src;
+    }
+    return runtimeConfig.apiUrl.replace('/api', src);
   }
 }

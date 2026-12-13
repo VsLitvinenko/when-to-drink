@@ -33,6 +33,16 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
+              },
+              {
+                "glob": "config.js",
+                "input": "src",
+                "output": ""
+              },
+              {
+                "glob": "telegram-web-app.js",
+                "input": "src",
+                "output": ""
               }
             ],
             "styles": ["src/global.scss", "src/theme/variables.scss"],
@@ -61,6 +71,28 @@
               ],
               "outputHashing": "all"
             },
+            "docker": {
+              "baseHref": "/",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "2kb",
+                  "maximumError": "4kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.docker.ts"
+                }
+              ],
+              "outputHashing": "all"
+            },
             "git-pages": {
               "baseHref": "/when-to-drink/",
               "outputPath": {
@@ -77,6 +109,11 @@
                   "glob": "**/*",
                   "input": "src/assets",
                   "output": "assets"
+                },
+                {
+                  "glob": "telegram-web-app.js",
+                  "input": "src",
+                  "output": ""
                 }
               ],
               "budgets": [

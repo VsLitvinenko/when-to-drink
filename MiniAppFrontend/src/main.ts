@@ -7,7 +7,7 @@ import { apiUrlInterceptor, authInterceptor, errorsHandleInterceptor } from './a
 import { inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
-import { environment } from './environments/environment';
+import { runtimeConfig } from './app/core/runtime-config';
 import { provideConfirmService } from './app/core/confirm';
 import { TelegramService } from './app/core/services';
 import { registerLocaleData } from '@angular/common';
@@ -38,7 +38,7 @@ bootstrapApplication(AppComponent, {
         errorsHandleInterceptor,
       ])
     ),
-    provideConfirmService(environment.isTelegramMiniApp),
+    provideConfirmService(runtimeConfig.isTelegramMiniApp),
     provideAppInitializer(() => {
       const tg = inject(TelegramService);
       return tg.initApp();
