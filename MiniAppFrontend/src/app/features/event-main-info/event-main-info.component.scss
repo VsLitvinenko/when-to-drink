@@ -36,6 +36,10 @@ ion-item.header-item {
   }
 
   ion-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 1.5rem;
     margin-block: 1.25rem;
   }
 
