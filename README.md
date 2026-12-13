@@ -71,6 +71,14 @@ Backend — Express 5 + Telegram-бот
 - **Два маршрута.** `/edit` — создание и редактирование события, `/vote/:eventId` — голосование и результаты. Параметр `startapp` из deep link приводит сразу на нужное событие.
 - **Удаление с каскадом.** При удалении события удаляются связанные голоса и обложка.
 
+### Аватарки пользователей
+
+Telegram отдаёт фото профиля с `t.me`, который заблокирован в РФ, поэтому приложение не грузит аватарки напрямую. Backend проксирует их через Bot API (`getUserProfilePhotos` + `getFileLink`) и раздаёт со своего домена:
+
+- `GET /api/avatars/tg/:userId` — проверяет id, находит пользователя и возвращает байты картинки.
+- Кеш в памяти процесса хранит контент по ключу `userId:file_unique_id` (версия меняется при смене фото), плюс негативный кеш для «нет фото» — так Bot API вызывается реже.
+- Браузер кеширует ответ (`Cache-Control: max-age=3600`) с `ETag` и `304`; фронт получает относительный URL и никогда не обращается к `t.me`.
+
 ### Технологии
 
 | Слой | Стек |
@@ -162,6 +170,14 @@ Backend — Express 5 + Telegram bot
 - Passwordless auth: the Mini App sends Telegram `initData`, the backend validates its signature with the bot token and its lifetime. Mutating requests upsert the Telegram user in MongoDB.
 - Routes: `/edit` for create/edit, `/vote/:eventId` for voting and results; the `startapp` parameter opens the target event.
 - Deleting an event cascades to its votes and cover.
+
+### User avatars
+
+Telegram serves profile photos from `t.me`, which is blocked in Russia, so the app never loads them directly. The backend proxies them through the Bot API (`getUserProfilePhotos` + `getFileLink`) and serves them from its own domain:
+
+- `GET /api/avatars/tg/:userId` — validates the id, resolves the user, and returns the image bytes.
+- An in-memory cache stores content keyed by `userId:file_unique_id` (the version changes when the photo changes), plus a negative cache for "no photo", so the Bot API is hit rarely.
+- The browser caches the response (`Cache-Control: max-age=3600`) with `ETag`/`304`; the frontend receives a relative URL and never touches `t.me`.
 
 ### Technologies
 
