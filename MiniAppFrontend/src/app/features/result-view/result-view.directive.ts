@@ -6,6 +6,9 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { finalize, shareReplay, startWith, Subject, switchMap, tap } from 'rxjs';
 import { ResultViewRequestService } from './result-view-request.service';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
+import { ToastService } from 'src/app/core/services';
+import { LocalizeService } from 'src/app/shared/localize';
+import { ResultViewLocalize } from './result-view.localize';
 
 
 const today = startOfDay(new Date());
@@ -21,6 +24,9 @@ export class ResultViewDirective {
   public readonly onlyReady = input.required<boolean>();
   public readonly onlyWithMe = input.required<boolean>();
   public readonly trimPast = input.required<boolean>();
+
+  private readonly toast = inject(ToastService);
+  private readonly localize = inject(LocalizeService);
 
   private readonly request = inject(ResultViewRequestService);
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
@@ -84,6 +90,9 @@ export class ResultViewDirective {
     const resDate = this.dates().find((d) => isSameDay(d.date, date));
     if (resDate) {
       this.showModal.emit(resDate);
+    } else {
+      const message = this.localize.localizeSync(ResultViewLocalize.ResultDateBecameEmpty);
+      this.toast.warning(message, 'sad-outline');
     }
   }
 

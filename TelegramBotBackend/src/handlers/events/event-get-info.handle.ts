@@ -1,4 +1,4 @@
-import { getEventById, getUserAvatarUrl, getUserByTgId, IEventDb, isEventExist, IUserDb } from '../../database';
+import { getEventById, getUserAvatarUrl, getUserByTgId, IEventDb, isEventDateVoted, isEventExist, IUserDb } from '../../database';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
@@ -61,14 +61,23 @@ export async function eventGetInfoHandle(
 
   const requestUserTgId = getAuthData(res).user.id;
   const dbUser = await getUserByTgId(requestUserTgId);
-
   const creator = event.creator;
+
+  let resultDate = event.resultDate;
+  if (resultDate) {
+    // if result date became empty
+    const rd = new Date(resultDate);
+    resultDate = (await isEventDateVoted(eventId, rd))
+      ? format(rd, 'yyyy-MM-dd')
+      : null;
+  }
+
   res.status(200).json({
     id: String(event.id),
     canEdit: requestUserTgId === creator.tgId,
     isUserMember: !!dbUser && event.members.includes(dbUser.id),
     name: event.name,
-    resultDate: event.resultDate ? format(event.resultDate, 'yyyy-MM-dd') : null,
+    resultDate: resultDate ?? null,
     starts: format(event.starts, 'yyyy-MM-dd'),
     ends: format(event.ends, 'yyyy-MM-dd'),
     avatarUrl: event.avatarUrl ?? null,

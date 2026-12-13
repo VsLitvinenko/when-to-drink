@@ -12,6 +12,7 @@ enum LocalizeEnum {
   NotifyDetails = 'NotifyDetails',
   NotifyAction = 'NotifyAction',
   NobodyToNotify = 'NobodyToNotify',
+  ResultDateBecameEmpty = 'ResultDateBecameEmpty',
 }
 
 export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -59,4 +60,8 @@ export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
     en: 'Nobody to notify',
     ru: 'Некого уведомлять',
   },
+  ResultDateBecameEmpty: {
+    en: 'Seems like no one is choosing this date anymore',
+    ru: 'Похоже, эту дату больше никто не выбирает',
+  }
 };
