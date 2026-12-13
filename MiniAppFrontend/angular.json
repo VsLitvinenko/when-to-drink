@@ -38,6 +38,11 @@
                 "glob": "config.js",
                 "input": "src",
                 "output": ""
+              },
+              {
+                "glob": "telegram-web-app.js",
+                "input": "src",
+                "output": ""
               }
             ],
             "styles": ["src/global.scss", "src/theme/variables.scss"],
@@ -104,6 +109,11 @@
                   "glob": "**/*",
                   "input": "src/assets",
                   "output": "assets"
+                },
+                {
+                  "glob": "telegram-web-app.js",
+                  "input": "src",
+                  "output": ""
                 }
               ],
               "budgets": [
