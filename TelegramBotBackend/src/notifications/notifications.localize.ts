@@ -5,6 +5,7 @@ enum LocalizeEnum {
   ShareWithFriends = 'ShareWithFriends',
   RemindToVote = 'RemindToVote',
   ResultDateSelected = 'ResultDateSelected',
+  UnknownCreator = 'UnknownCreator',
 };
 
 export const NotificationsLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -17,11 +18,15 @@ export const NotificationsLocalize: LocalizationPreset<LocalizeEnum> = {
     ru: 'Не забудьте поделиться им с друзьями!'
   },
   RemindToVote: {
-    en: 'Reminder: choose the days that work for you in the event "{eventName}".',
-    ru: 'Напоминание: отметь подходящие дни в событии «{eventName}».',
+    en: '{creatorName} reminds you to choose the days that work for you in the event "{eventName}".',
+    ru: '{creatorName} напоминает вам: отметь подходящие дни в событии «{eventName}».',
   },
   ResultDateSelected: {
-    en: 'The final date for the event "{eventName}" has been selected: {date}.',
-    ru: 'Для события "{eventName}" выбрана итоговая дата: {date}.',
+    en: '{creatorName} has chosen the final date for the event "{eventName}": {date}.',
+    ru: '{creatorName} выбрал(а) итоговую дату события «{eventName}»: {date}.',
+  },
+  UnknownCreator: {
+    en: 'Event creator',
+    ru: 'Создатель события',
   },
 };

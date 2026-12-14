@@ -1,3 +1,4 @@
+import { buildUserMention, escapeHtml, fillTemplate, getEventCreator } from './notify.helpers';
 import { isUnreachableTgError, markUserUnreachable } from './tg-error.helper';
 import { getTgLocalize, getTgLocalizeByCode } from '../localize';
 import { NotificationsLocalize } from './notifications.localize';
@@ -42,13 +43,17 @@ export const notifyEventMembersToVote = async (event: IEventDb, users: IUser[]):
   }
 
   const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`)
-  const options: SendMessageOptions = { disable_web_page_preview: true };
+  const options: SendMessageOptions = { disable_web_page_preview: true, parse_mode: 'HTML' };
   const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
+  const creator = await getEventCreator(event);
 
   const results = await Promise.allSettled(uniqueUsers.map((user) => {
     const loc = getTgLocalizeByCode(user.tgLanguageCode);
-    const remindText = NotificationsLocalize.RemindToVote[loc].replace('{eventName}', event.name);
-    const message = `${remindText}\n${eventLink}`;
+    const remindText = fillTemplate(NotificationsLocalize.RemindToVote[loc], {
+      creatorName: buildUserMention(creator, NotificationsLocalize.UnknownCreator[loc]),
+      eventName: escapeHtml(event.name),
+    });
+    const message = `${remindText}\n${escapeHtml(eventLink)}`;
     return bot.sendMessage(user.tgId, message, options);
   }));
 
@@ -72,17 +77,20 @@ export const notifyEventMembersAboutResultDate = async (event: IEventDb, users: 
   }
 
   const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`);
-  const options: SendMessageOptions = { disable_web_page_preview: true };
+  const options: SendMessageOptions = { disable_web_page_preview: true, parse_mode: 'HTML' };
   const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
   const dateString = format(resultDate, 'dd.MM.yyyy');
+  const creator = await getEventCreator(event);
 
   const results = await Promise.allSettled(uniqueUsers.map((user) => {
     const loc = getTgLocalizeByCode(user.tgLanguageCode);
-    const text = NotificationsLocalize.ResultDateSelected[loc]
-      .replace('{eventName}', event.name)
-      .replace('{date}', dateString);
+    const text = fillTemplate(NotificationsLocalize.ResultDateSelected[loc], {
+      creatorName: buildUserMention(creator, NotificationsLocalize.UnknownCreator[loc]),
+      eventName: escapeHtml(event.name),
+      date: dateString,
+    });
 
-    const message = `${text}\n${eventLink}`;
+    const message = `${text}\n${escapeHtml(eventLink)}`;
     return bot.sendMessage(user.tgId, message, options);
   }));
 
