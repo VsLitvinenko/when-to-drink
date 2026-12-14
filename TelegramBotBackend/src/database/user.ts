@@ -19,6 +19,11 @@ export const UserSchema = new mongoose.Schema({
   lastName: String,
   photoUrl: String,
   tgLanguageCode: String,
+  botStartedAt: Date,
+  allowsWriteToPm: {
+    type: Boolean,
+    required: false,
+  },
 });
 
 UserSchema.pre('save', function() {
@@ -38,6 +43,8 @@ export interface IUser {
   lastName?: string;
   photoUrl?: string;
   tgLanguageCode?: string;
+  allowsWriteToPm?: boolean;
+  botStartedAt?: Date;
 };
 
 export interface IUserDb extends IUser {
@@ -60,3 +67,25 @@ export const updateUser = (id: any, val: PUser) =>
   UserModel.findByIdAndUpdate(id, val, { returnDocument: 'after' })
     .then((user) => user?.save())
     .then((user) => user?.toObject());
+
+// Creates or updates a user coming from telegram updates (e.g. /start),
+// when the record may not exist yet. Returns the plain user object.
+export const upsertUser = (tgUser: IUser, patch: PUser = {}) => {
+  const values = Object.fromEntries(
+    Object.entries({ ...tgUser, ...patch })
+      .filter(([, value]) => value !== undefined)
+  );
+  return UserModel.findOneAndUpdate(
+    { tgId: tgUser.tgId },
+    { $set: { ...values, updatedAt: new Date() } },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+  ).then((user) => user?.toObject());
+};
+
+// Stores whether the bot is able to message the user.
+export const setUserWriteAccess = (tgId: number, allowed: boolean) =>
+  UserModel.findOneAndUpdate(
+    { tgId },
+    { $set: { allowsWriteToPm: allowed, updatedAt: new Date() } },
+    { returnDocument: 'after' }
+  ).then((user) => user?.toObject());

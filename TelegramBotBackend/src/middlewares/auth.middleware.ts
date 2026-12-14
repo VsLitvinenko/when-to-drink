@@ -34,7 +34,14 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
   }
 }
 
-type InitDataWithUser = InitData & { user: User }
+type InitDataWithUser = InitData & {
+  user: User & {
+    // present since Bot API 6.9;
+    // tells whether the bot may message the user
+    allows_write_to_pm?: boolean;
+  };
+}
+
 export const getAuthData = (res: Response): InitDataWithUser => {
   return res.locals[authDataKey];
 }

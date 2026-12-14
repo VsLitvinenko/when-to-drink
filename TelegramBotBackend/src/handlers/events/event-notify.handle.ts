@@ -34,7 +34,7 @@ export async function eventNotifyHandle(
   const creator = getDbUserId(res);
   const event = await getEventById(req.params.id)
     .select<EMembers>(['_id', 'creator', 'name', 'members', 'notificationCooldown'])
-    .populate<{ members: VUserInfo[] }>('members', ['tgId', 'tgLanguageCode']);
+    .populate<{ members: VUserInfo[] }>('members', ['tgId', 'tgLanguageCode', 'allowsWriteToPm']);
 
   if (!event) {
     res.status(404);
@@ -61,6 +61,7 @@ export async function eventNotifyHandle(
 
   const usersToNotify = (event.members ?? [])
     .filter((m) => String(m._id) !== String(event.creator))
+    .filter((m) => m.allowsWriteToPm !== false)
     .filter((m) => !answeredUserIds.has(String(m._id)))
     .map((m) => ({ tgId: m.tgId, tgLanguageCode: m.tgLanguageCode }));
 
@@ -89,5 +90,5 @@ export async function eventNotifyHandle(
 /*-------------------------helpers-------------------------*/
 
 type EMembers = Pick<IEventDb, '_id' | 'creator' | 'name' | 'members' | 'notificationCooldown'>;
-type VUserInfo = Pick<IUserDb, '_id' | 'tgId' | 'tgLanguageCode'>;
+type VUserInfo = Pick<IUserDb, '_id' | 'tgId' | 'tgLanguageCode' | 'allowsWriteToPm'>;
 type VVote = Pick<IVoteDb, 'user' | 'dates'>;

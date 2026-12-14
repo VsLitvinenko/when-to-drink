@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView, ViewDidLeave, ViewWillEnter, IonButton } from '@ionic/angular';
 import { ResultViewPickerContainerComponent, ResultViewPickerControlComponent, ViewPick } from '../../features/result-view-picker';
 import { ResultDateInfoModalComponent, ResultViewCalendarComponent, ResultViewDirective, ResultViewListComponent } from 'src/app/features/result-view';
+import { ScrollTopButtonComponent, NotificationsPromptComponent } from 'src/app/shared/components';
 import { EventJoinToastService, EventResultDateToastService } from './services';
 import { EventMainInfoComponent } from 'src/app/features/event-main-info';
 import { ResultFiltersComponent } from 'src/app/features/result-filters';
 import { VoteCalendarComponent } from 'src/app/features/vote-calendar';
-import { ScrollTopButtonComponent } from 'src/app/shared/components';
 import { VotePageLocalize } from './vote-event-page.localize';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
 import { TelegramService } from 'src/app/core/services';
@@ -32,13 +32,14 @@ import { Observable, of } from 'rxjs';
     ResultViewListComponent,
     ResultViewCalendarComponent,
     ResultDateInfoModalComponent,
+    NotificationsPromptComponent,
+    ScrollTopButtonComponent,
     ResultViewDirective,
     IonSegment,
     IonSegmentButton,
     IonSegmentContent,
     IonSegmentView,
     FeatureLoadDirective,
-    ScrollTopButtonComponent,
     IonButton,
 ],
   host: {

@@ -18,6 +18,8 @@ export const dbUserMiddleware: RequestHandler = async (req, res, next) => {
     }
 
     const dbId = await isTgUserExist(authData.user.id);
+    const allowsWriteToPm = authData.user.allows_write_to_pm;
+
     const iUser: IUser = {
       tgId: authData.user.id,
       username: authData.user.username,
@@ -25,6 +27,11 @@ export const dbUserMiddleware: RequestHandler = async (req, res, next) => {
       lastName: authData.user.last_name,
       photoUrl: authData.user.photo_url,
       tgLanguageCode: authData.user.language_code,
+      // initData is a snapshot taken when the mini app was opened,
+      // so it can only confirm that write access exists.
+      // Never downgrade the flag here:
+      // the user might have granted access later in the same session.
+      ...(allowsWriteToPm === true ? { allowsWriteToPm: true } : {}),
     };
     const user = await (!dbId ? createUser(iUser) : updateUser(dbId, iUser));
     if (!user) {

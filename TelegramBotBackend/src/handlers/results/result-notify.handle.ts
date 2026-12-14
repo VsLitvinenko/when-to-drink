@@ -35,7 +35,7 @@ export async function resultNotifyHandle(
   const creator = getDbUserId(res);
   const event = await getEventById(req.params.id)
     .select<EMembers>(['_id', 'creator', 'name', 'members', 'resultDate', 'notificationCooldown'])
-    .populate<{ members: VUserInfo[] }>('members', ['_id', 'tgId', 'tgLanguageCode']);
+    .populate<{ members: VUserInfo[] }>('members', ['_id', 'tgId', 'tgLanguageCode', 'allowsWriteToPm']);
 
   if (!event) {
     res.status(404);
@@ -61,6 +61,7 @@ export async function resultNotifyHandle(
   const users = (event.members ?? [])
     .filter((member) => !!member)
     .filter((member) => String(member._id) !== String(event.creator))
+    .filter((member) => member.allowsWriteToPm !== false)
     .map((member) => ({ tgId: member.tgId, tgLanguageCode: member.tgLanguageCode }));
 
   const date = new Date(event.resultDate);
@@ -89,4 +90,4 @@ export async function resultNotifyHandle(
 /*-------------------------helpers-------------------------*/
 
 type EMembers = Pick<IEventDb, '_id' | 'creator' | 'name' | 'members' | 'resultDate' | 'notificationCooldown'>;
-type VUserInfo = Pick<IUserDb, '_id' | 'tgId' | 'tgLanguageCode'>;
+type VUserInfo = Pick<IUserDb, '_id' | 'tgId' | 'tgLanguageCode' | 'allowsWriteToPm'>;

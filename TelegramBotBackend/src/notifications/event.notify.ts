@@ -1,4 +1,5 @@
-import TelegramBot from 'node-telegram-bot-api';
+import { isUnreachableTgError, markUserUnreachable } from './tg-error.helper';
+import { SendMessageOptions } from 'node-telegram-bot-api';
 import { InitData } from '@telegram-apps/init-data-node';
 import { format } from 'date-fns';
 import { bot, getBotUrl } from '../telegram';
@@ -18,7 +19,7 @@ export const sendMessageOnCreateEvent = async (data: InitData, event: IEventDb) 
   try {
     const botUrl = await getBotUrl();
     const loc = getTgLocalize(data.user as any);
-    const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
+    const options: SendMessageOptions = { disable_web_page_preview: true };
     const eventLink = `${event.name} - ${botUrl}?startapp=event${event._id}`;
     const baseMessage = TelegramLocalize.EventCreated[loc];
     const shareMessage = TelegramLocalize.ShareWithFriends[loc];
@@ -27,6 +28,9 @@ export const sendMessageOnCreateEvent = async (data: InitData, event: IEventDb) 
   } catch (e) {
     logger.warn(`Cannot send message to event ${event._id} creator`, data, event);
     console.log(`Cannot send message to event ${event._id} creator`);
+    if (isUnreachableTgError(e) && data.user?.id) {
+      await markUserUnreachable(data.user.id);
+    }
     return;
   }
 };
@@ -37,7 +41,7 @@ export const notifyEventMembersToVote = async (event: IEventDb, users: IUser[]):
   }
 
   const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`)
-  const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
+  const options: SendMessageOptions = { disable_web_page_preview: true };
   const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
 
   const results = await Promise.allSettled(uniqueUsers.map((user) => {
@@ -52,6 +56,9 @@ export const notifyEventMembersToVote = async (event: IEventDb, users: IUser[]):
       const warnStr =  `Cannot send reminder to user ${uniqueUsers[i].tgId} for event ${event._id}`;
       console.warn(warnStr, result.reason);
       logger.warn(warnStr, result.reason);
+      if (isUnreachableTgError(result.reason)) {
+        void markUserUnreachable(uniqueUsers[i].tgId);
+      }
     }
   });
 
@@ -64,7 +71,7 @@ export const notifyEventMembersAboutResultDate = async (event: IEventDb, users: 
   }
 
   const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`);
-  const options: TelegramBot.SendMessageOptions = { disable_web_page_preview: true };
+  const options: SendMessageOptions = { disable_web_page_preview: true };
   const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
   const dateString = format(resultDate, 'dd.MM.yyyy');
 
@@ -83,6 +90,9 @@ export const notifyEventMembersAboutResultDate = async (event: IEventDb, users: 
       const warnStr = `Cannot send result date notification to user ${uniqueUsers[i].tgId} for event ${event._id}`;
       console.warn(warnStr, result.reason);
       logger.warn(warnStr, result.reason);
+      if (isUnreachableTgError(result.reason)) {
+        void markUserUnreachable(uniqueUsers[i].tgId);
+      }
     }
   });
 

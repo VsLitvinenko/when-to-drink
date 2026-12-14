@@ -1,5 +1,6 @@
 import TelegramBot from 'node-telegram-bot-api';
 import { createLogChild } from './logs';
+import { upsertUser } from './database';
 import { env } from './env';
 import {
   createdCommandHandle,
@@ -29,6 +30,7 @@ export const initTgBot = async () => {
       const text = msg.text;
       switch (text) {
         case '/start':
+          await saveBotStart(msg.from);
           await startCommandHandle(bot, chatId, msg.from);
           break;
         case '/created':
@@ -58,6 +60,27 @@ export const stopTgBot = async () => {
 };
 
 /*-------------------------helpers-------------------------*/
+
+// /start always means the user has a private chat with the bot,
+// so the bot is allowed to send messages.
+const saveBotStart = async (user: TelegramBot.User) => {
+  try {
+    await upsertUser(
+      {
+        tgId: user.id,
+        username: user.username,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        tgLanguageCode: user.language_code,
+      },
+      { allowsWriteToPm: true, botStartedAt: new Date() }
+    );
+  } catch (e) {
+    // DB problems must not break the command itself
+    console.error('cannot save bot start', user, e);
+    logger.error('cannot save bot start', user, e);
+  }
+};
 
 export const handleBotError = async (msg: TelegramBot.Message, e: any) => {
   const loc = getTgLocalize(msg.from);

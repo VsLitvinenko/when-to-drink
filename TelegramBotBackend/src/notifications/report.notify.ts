@@ -1,7 +1,8 @@
-import { bot } from '../telegram';
+
+import { isUnreachableTgError, markUserUnreachable } from './tg-error.helper';import { bot } from '../telegram';
 import { IReportDb } from '../database';
-import { env } from '../env';
 import { createLogChild } from '../logs';
+import { env } from '../env';
 
 const logger = createLogChild('telegram', 'reportNotify');
 
@@ -35,5 +36,8 @@ export const notifyUserAboutReportStatus = async (report: IReportDb) => {
   } catch (e) {
     console.error('Failed to notify user about report status', report._id, e);
     logger.error('Failed to notify user about report status', report._id, e);
+    if (isUnreachableTgError(e)) {
+      await markUserUnreachable(report.userTgId);
+    }
   }
 };

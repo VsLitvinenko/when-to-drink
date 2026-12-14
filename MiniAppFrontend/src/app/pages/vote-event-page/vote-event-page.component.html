@@ -14,6 +14,8 @@
   @let daysOfWeek = info?.specifyDaysOfWeek ? info?.isoDaysOfWeek : [];
 
   <div id="votePageMainContent">
+    <app-notifications-prompt/>
+
     <ion-segment mode="ios" [value]="tabValue()" (ionChange)="dismissResultToast()">
       <ion-segment-button value="vote" contentId="vote">
         <ion-label> {{ VotePageLocalize.Vote | localize }} </ion-label>

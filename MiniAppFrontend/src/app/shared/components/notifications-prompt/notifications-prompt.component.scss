@@ -1,0 +1,68 @@
+:host {
+  display: block;
+}
+
+:host:empty {
+  display: none;
+}
+
+.notifications-prompt {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 0.25rem;
+
+  padding: 0.75rem 1rem 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--ion-color-light, #f4f5f8);
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.prompt-icon {
+  display: flex;
+  align-items: center;
+  font-size: 1.5rem;
+  padding-right: 0.75rem;
+}
+
+.prompt-title {
+  font-weight: 600;
+}
+
+.prompt-message {
+  font-size: 0.85rem;
+  color: var(--ion-text-color-step-400, #666);
+}
+
+.close-button {
+  ion-button {
+    margin: 0;
+  }
+}
+
+.actions {
+  margin-top: 6px;
+  grid-column: 2/4;
+  padding-right: 6px;
+
+  display: flex;
+  gap: 1rem;
+
+  ion-button {
+    margin-block: 0;
+  }
+
+  .clear-button {
+    margin-left: -0.75rem;
+  }
+
+  .accept-button {
+    margin-left: auto;
+    max-width: 250px;
+    flex-grow: 1;
+  }
+}

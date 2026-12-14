@@ -1,0 +1,45 @@
+@if (visible()) {
+  <div
+    [attr.aria-label]="NotificationsPromptLocalize.Title | localize"
+    class="notifications-prompt"
+    role="region"
+  >
+    <div class="prompt-icon">
+      <ion-icon name="notifications-outline" color="warning"/>
+    </div>
+
+    <div class="main-content">
+      <span class="prompt-title"> {{ NotificationsPromptLocalize.Title | localize }} </span>
+      <span class="prompt-message"> {{ NotificationsPromptLocalize.Message | localize }} </span>
+    </div>
+
+    <div class="close-button">
+      <ion-button
+        mode="ios" size="small"
+        fill="clear" color="medium"
+        [attr.aria-label]="NotificationsPromptLocalize.Dismiss | localize"
+        (click)="dismiss()" >
+        <ion-icon slot="icon-only" name="close-outline"/>
+      </ion-button>
+    </div>
+
+    <div class="actions">
+      <ion-button
+        class="clear-button"
+        mode="ios" size="small"
+        color="medium" fill="clear"
+        (click)="dismissForever()"
+      >
+        {{ NotificationsPromptLocalize.DismissForever | localize }}
+      </ion-button>
+
+      <ion-button
+        class="accept-button"
+        mode="ios" size="small"
+        [disabled]="busy()"
+        (click)="request()">
+        {{ NotificationsPromptLocalize.Allow | localize }}
+      </ion-button>
+    </div>
+  </div>
+}
