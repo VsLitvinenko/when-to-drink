@@ -1,4 +1,4 @@
-import { LocalizationPreset } from '../localize/localize.model';
+import { LocalizationPreset } from '../utils/localize';
 
 enum LocalizeEnum {
   EventCreated = 'EventCreated',

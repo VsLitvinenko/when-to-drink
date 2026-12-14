@@ -1,6 +1,6 @@
 import { buildUserMention, escapeHtml, fillTemplate, getEventCreator } from './notify.helpers';
 import { isUnreachableTgError, markUserUnreachable } from './tg-error.helper';
-import { getTgLocalize, getTgLocalizeByCode } from '../localize';
+import { getTgLocalize, getTgLocalizeByCode } from '../utils/localize';
 import { NotificationsLocalize } from './notifications.localize';
 import { formatRuDateOnly, toDateOnly } from '../utils/date';
 import { SendMessageOptions } from 'node-telegram-bot-api';

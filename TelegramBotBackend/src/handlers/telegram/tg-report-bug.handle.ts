@@ -3,7 +3,7 @@ import { TelegramLocalize } from './telegram.localize';
 import { handleBotError } from '../../telegram';
 import { createReport } from '../../database';
 import { createLogChild } from '../../logs';
-import { getTgLocalize } from '../../localize';
+import { getTgLocalize } from '../../utils/localize';
 import TelegramBot from 'node-telegram-bot-api';
 
 

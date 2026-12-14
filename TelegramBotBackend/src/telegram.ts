@@ -1,5 +1,5 @@
 import TelegramBot from 'node-telegram-bot-api';
-import { getTgLocalize } from './localize';
+import { getTgLocalize } from './utils/localize';
 import { createLogChild } from './logs';
 import { upsertUser } from './database';
 import { env } from './env';

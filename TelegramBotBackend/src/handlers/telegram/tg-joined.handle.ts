@@ -1,7 +1,7 @@
 import { getActiveEventsByMember, isTgUserExist } from '../../database';
 import { TelegramLocalize } from './telegram.localize';
 import { getBotUrl } from '../../telegram';
-import { getTgLocalize } from '../../localize';
+import { getTgLocalize } from '../../utils/localize';
 import TelegramBot from 'node-telegram-bot-api';
 
 

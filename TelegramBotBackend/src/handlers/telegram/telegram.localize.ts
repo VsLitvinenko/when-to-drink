@@ -1,5 +1,5 @@
+import { Localization, LocalizationPreset, LocalizationSet } from '../../utils/localize';
 import TelegramBot from 'node-telegram-bot-api';
-import { Localization, LocalizationPreset, LocalizationSet } from '../../localize/localize.model';
 
 
 export const getTgLocalizeByCode = (languageCode?: string): Localization => {
