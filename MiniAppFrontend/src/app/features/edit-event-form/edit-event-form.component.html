@@ -18,6 +18,7 @@
 
     <ion-input
       color="dark" slot="end"
+      [maxlength]="40"
       [formField]="eventForm.name"
       [placeholder]="EditEventFormLocalize.NamePlaceholder | localize"
     ></ion-input>
@@ -75,6 +76,7 @@
     <ion-label> {{ EditEventFormLocalize.Description | localize }} </ion-label>
     <ion-textarea
       color="dark" slot="end"
+      [maxlength]="200"
       [autoGrow]="true"
       [formField]="eventForm.description"
       [placeholder]="EditEventFormLocalize.DescriptionPlaceholder | localize"
