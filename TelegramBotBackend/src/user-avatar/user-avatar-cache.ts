@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { downloadTgFile, getUserAvatarRef } from './telegram';
-import { createLogChild } from './logs';
+import { downloadTgFile, getUserAvatarRef } from '../telegram';
+import { createLogChild } from '../logs';
 
 const logger = createLogChild('cache', 'userAvatar');
 

@@ -76,6 +76,7 @@ Backend — Express 5 + Telegram-бот
 Telegram отдаёт фото профиля с `t.me`, который заблокирован в РФ, поэтому приложение не грузит аватарки напрямую. Backend проксирует их через Bot API (`getUserProfilePhotos` + `getFileLink`) и раздаёт со своего домена:
 
 - `GET /api/avatars/tg/:userId` — проверяет id, находит пользователя и возвращает байты картинки.
+- Если фото нет, backend сам генерирует SVG-заглушку — инициалы на детерминированном градиенте (цвет зависит от пользователя). Это `200`, а не `404`, поэтому браузер кеширует «отсутствие фото» и не запрашивает его повторно.
 - Кеш в памяти процесса хранит контент по ключу `userId:file_unique_id` (версия меняется при смене фото), плюс негативный кеш для «нет фото» — так Bot API вызывается реже.
 - Браузер кеширует ответ (`Cache-Control: max-age=3600`) с `ETag` и `304`; фронт получает относительный URL и никогда не обращается к `t.me`.
 
@@ -176,6 +177,7 @@ Backend — Express 5 + Telegram bot
 Telegram serves profile photos from `t.me`, which is blocked in Russia, so the app never loads them directly. The backend proxies them through the Bot API (`getUserProfilePhotos` + `getFileLink`) and serves them from its own domain:
 
 - `GET /api/avatars/tg/:userId` — validates the id, resolves the user, and returns the image bytes.
+- When there is no photo, the backend generates an SVG placeholder — initials on a deterministic gradient (the color depends on the user). It is a `200`, not a `404`, so the browser caches "no photo" and does not request it again.
 - An in-memory cache stores content keyed by `userId:file_unique_id` (the version changes when the photo changes), plus a negative cache for "no photo", so the Bot API is hit rarely.
 - The browser caches the response (`Cache-Control: max-age=3600`) with `ETag`/`304`; the frontend receives a relative URL and never touches `t.me`.
 
