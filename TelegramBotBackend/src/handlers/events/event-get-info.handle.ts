@@ -85,7 +85,7 @@ export async function eventGetInfoHandle(
     specifyDaysOfWeek: event.specifyDaysOfWeek,
     isoDaysOfWeek: event.isoDaysOfWeek ?? undefined,
     notificationCooldown: !!event.notificationCooldown
-      ? format(event.notificationCooldown, "yyyy-MM-dd'T'HH:mm:ss")
+      ? format(new Date(event.notificationCooldown), "yyyy-MM-dd'T'HH:mm:ss")
       : undefined,
     creator: {
       fullName: `${creator.firstName} ${creator.lastName}`,
