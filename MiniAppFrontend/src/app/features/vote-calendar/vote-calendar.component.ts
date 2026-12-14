@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, Output, output, signal, viewChild } from '@angular/core';
 import { PreventContextDirective, VoteDataDirective, VoteHandleClickDirective, VoteHandlePopoverDirective } from './directives';
 import { distinctUntilChanged, finalize, map, merge, Observable, shareReplay, startWith, Subject, switchMap, tap, withLatestFrom } from 'rxjs';
+import { formatWallTime, getIsoDay, parseDateOnly } from 'src/app/shared/helpers';
 import { IonDatetime, IonChip, IonPopover, IonModal } from '@ionic/angular';
 import { TimeModalDataAction, VoteDate, VoteType } from './models';
 import { SmallToolsService, ToastService } from 'src/app/core/services';
@@ -11,12 +12,9 @@ import { form, FormField, validateTree } from '@angular/forms/signals';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { SharedFeatureModule } from 'src/app/shared';
-import { format, getISODay } from 'date-fns';
-import { parseDateOnly } from 'src/app/shared/helpers';
 import { isEqual } from 'lodash';
 
 
-const timeFormat = 'HH:mm';
 interface VoteUpdatedEvent {
   refreshUsers: boolean;
 }
@@ -58,7 +56,7 @@ export class VoteCalendarComponent {
       }
       // dateString приходит из ion-datetime как ISO (YYYY-MM-DD); парсим как локальную дату
       const date = parseDateOnly(dateString);
-      return daysOfWeekSet.has(getISODay(date));
+      return daysOfWeekSet.has(getIsoDay(date));
     };
   });
 
@@ -122,8 +120,8 @@ export class VoteCalendarComponent {
   );
 
   protected readonly timeFormModel = signal({
-    start: format(new Date(), timeFormat),
-    end: format(new Date(), timeFormat)
+    start: formatWallTime(new Date()),
+    end: formatWallTime(new Date())
   });
 
   protected readonly timeForm = form(this.timeFormModel, (path) => {

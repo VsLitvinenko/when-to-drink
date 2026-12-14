@@ -11,8 +11,7 @@ import { EditEventFormLocalize } from './edit-event-form.localize';
 import { SmallToolsService, ToastService } from 'src/app/core/services';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { map, Observable, of, switchMap, tap } from 'rxjs';
-import { formatDateOnly } from 'src/app/shared/helpers';
-import { addMonths } from 'date-fns';
+import { addMonths, formatDateOnly } from 'src/app/shared/helpers';
 import { isEqual } from 'lodash';
 
 

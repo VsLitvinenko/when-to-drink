@@ -6,7 +6,7 @@
  * - `Instant`   — момент времени, ISO 8601 с `Z` (UTC).
  *
  * Правило: date-only НИКОГДА не парсится через `new Date('YYYY-MM-DD')` (это UTC-полночь)
- * и не форматируется через `date-fns.format` по месту — только `parseDateOnly` / `formatDateOnly`.
+ * и не форматируется по месту — только `parseDateOnly` / `formatDateOnly`.
  */
 
 export type DateOnly = string; // 'YYYY-MM-DD'
@@ -46,4 +46,23 @@ export function dateOnlyMonthKey(value: DateOnly): DateOnly {
 export function formatDateOnlyRu(value: DateOnly): string {
   const [year, month, day] = value.split('-');
   return `${day}.${month}.${year}`;
+}
+
+/** Локальное время `Date` → `WallTime` `HH:mm`. */
+export function formatWallTime(date: Date): WallTime {
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Номер дня недели по ISO: понедельник = 1, воскресенье = 7. */
+export function getIsoDay(date: Date): number {
+  const day = date.getDay();
+  return day === 0 ? 7 : day;
+}
+
+/** Добавляет месяцы к дате, ограничивая день последним днём целевого месяца. */
+export function addMonths(date: Date, months: number): Date {
+  const target = new Date(date.getFullYear(), date.getMonth() + months, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(date.getDate(), lastDay));
+  return target;
 }

@@ -5,9 +5,8 @@ import { ResultViewDirective } from '../result-view.directive';
 import { VoteType } from '../../vote-calendar/models';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ResultViewLocalize } from '../result-view.localize';
-import { parseDateOnly } from 'src/app/shared/helpers';
+import { getIsoDay, parseDateOnly } from 'src/app/shared/helpers';
 import { IonDatetime } from '@ionic/angular';
-import { getISODay } from 'date-fns';
 import { groupBy } from 'lodash';
 
 @Component({
@@ -33,7 +32,7 @@ export class ResultViewCalendarComponent {
         return true;
       }
       const date = parseDateOnly(dateString);
-      return daysOfWeekSet.has(getISODay(date));
+      return daysOfWeekSet.has(getIsoDay(date));
     };
   });
 
