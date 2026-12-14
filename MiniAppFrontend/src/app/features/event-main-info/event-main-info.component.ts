@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, linkedSignal, Output } from '@angular/core';
 import { filter, finalize, from, map, of, shareReplay, startWith, Subject, switchMap, take, tap, timer } from 'rxjs';
-import { IonAccordion, IonAccordionGroup, IonAvatar, IonPopover } from '@ionic/angular';
+import { IonAvatar, IonPopover } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
-import { AvatarsListComponent } from 'src/app/shared/components';
+import { AvatarsListComponent, PanelComponent } from 'src/app/shared/components';
 import { EventMainInfoLocalize } from './event-main-info.localize';
 import { SmallToolsService, TelegramService, ToastService } from 'src/app/core/services';
 import { EventMainInfoRequestService } from './event-main-info-request.service';
@@ -22,8 +22,7 @@ import { Router } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SharedFeatureModule,
-    IonAccordionGroup,
-    IonAccordion,
+    PanelComponent,
     IonAvatar,
     IonPopover,
     EventMembersModalComponent,
