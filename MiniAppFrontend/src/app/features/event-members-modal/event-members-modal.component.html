@@ -29,8 +29,8 @@
           @if (userVote.hasValue()) {
             <ng-container *ngTemplateOutlet="datesListTemplate"/>
           } @else if (userVote.isLoading()) {
-            <div class="skeleton-container">
-              @for (i of [1, 2, 3, 4, 5]; track $index) {
+            <div class="skeleton-container" animate.enter="skeleton-enter">
+              @for (i of [1, 2, 3, 4]; track $index) {
                 <ion-skeleton-text mode="ios" [animated]="true"/>
               }
             </div>

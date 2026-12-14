@@ -42,6 +42,11 @@ ion-modal {
     display: flex;
     flex-direction: column;
     padding-left: 1rem;
+    opacity: 0.5;
+  }
+
+  .skeleton-enter {
+    animation: skeleton-fade-in 1s linear;
   }
 
   ion-skeleton-text {
@@ -53,13 +58,33 @@ ion-modal {
 
 ::ng-deep {
   .event-members-modal {
+    ion-item {
+      --background-activated: transparent;
+    }
+
     .not-active {
       pointer-events: none;
-      opacity: 0.5;
+      opacity: 0.3;
 
       &::part(detail-icon) {
         display: none;
       }
     }
+  }
+}
+
+@keyframes skeleton-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selected-user-container .skeleton-enter {
+    animation: none;
   }
 }
