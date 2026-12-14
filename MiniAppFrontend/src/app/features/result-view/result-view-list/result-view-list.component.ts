@@ -3,7 +3,7 @@ import { SharedFeatureModule } from 'src/app/shared';
 import { ResultViewDirective } from '../result-view.directive';
 import { ResultViewLocalize } from '../result-view.localize';
 import { ResultViewHelpers } from '../models';
-import { startOfMonth } from 'date-fns';
+import { dateOnlyMonthKey } from 'src/app/shared/helpers';
 import { LocalizeService } from 'src/app/shared/localize';
 import { SortByPipe } from 'src/app/shared/pipes';
 import { groupBy } from 'lodash';
@@ -23,7 +23,7 @@ export class ResultViewListComponent {
 
   protected readonly groupedDates = computed(() => {
     const dates = this.data.filteredDates();
-    return groupBy(dates, (d) => startOfMonth(d.date));
+    return groupBy(dates, (d) => dateOnlyMonthKey(d.date));
   });
 
   protected readonly Helpers = ResultViewHelpers;

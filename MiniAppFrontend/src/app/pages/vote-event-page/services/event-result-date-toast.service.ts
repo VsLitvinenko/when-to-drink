@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ToastController, ToastOptions } from '@ionic/angular';
 import { VotePageLocalize } from '../vote-event-page.localize';
-import { format } from 'date-fns';
+import { DateOnly, formatDateOnlyRu } from 'src/app/shared/helpers';
 
 
 @Service()
@@ -11,13 +11,13 @@ export class EventResultDateToastService {
   private readonly local = inject(LocalizeService);
   private toastRef?: any;
 
-  public async show(resultDate: Date, onShowResults?: () => void): Promise<void> {
+  public async show(resultDate: DateOnly, onShowResults?: () => void): Promise<void> {
     const header = this.local.localizeSync(VotePageLocalize.ResultDateSelected);
     const buttonText = this.local.localizeSync(VotePageLocalize.Results);
 
     const message = this.local
       .localizeSync(VotePageLocalize.ResultDateMessage)
-      .replace('{date}', format(new Date(resultDate), 'dd.MM.yyyy'));
+      .replace('{date}', formatDateOnlyRu(resultDate));
 
     const options: ToastOptions = {
       header,

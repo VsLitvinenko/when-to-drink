@@ -9,11 +9,11 @@ import { ResultFiltersComponent } from 'src/app/features/result-filters';
 import { VoteCalendarComponent } from 'src/app/features/vote-calendar';
 import { VotePageLocalize } from './vote-event-page.localize';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
-import { TelegramService } from 'src/app/core/services';
+import { TelegramService, TodayService } from 'src/app/core/services';
 import { ConfirmService } from 'src/app/core/confirm';
 import { LocalizeService } from 'src/app/shared/localize';
+import { DateOnly } from 'src/app/shared/helpers';
 import { PageCommonModule } from 'src/app/shared';
-import { startOfDay } from 'date-fns';
 import { Observable, of } from 'rxjs';
 
 
@@ -65,11 +65,11 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
 
   public readonly ViewPick = ViewPick;
   public readonly VotePageLocalize = VotePageLocalize;
-  private readonly today = startOfDay(new Date());
+  private readonly today = inject(TodayService).today;
 
   protected readonly hasEventEnded = computed(() => {
     const ends = this.mainInfoComponent().info()?.ends;
-    return ends ? this.today > new Date(ends) : false;
+    return ends ? this.today() > ends : false;
   });
 
   constructor() {
@@ -79,7 +79,7 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
       if (!event || prevEventId === event.id) {
         return;
       } else if (event.resultDate) {
-        this.showResultToast(new Date(event.resultDate));
+        this.showResultToast(event.resultDate);
       } else if (!event.isUserMember) {
         this.showJoinToast();
       }
@@ -123,7 +123,7 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
     this.resultDateToast.dismiss();
   }
 
-  private showResultToast(date: Date): void {
+  private showResultToast(date: DateOnly): void {
     this.resultDateToast.show(date, () => {
       this.tabValue.set('info');
       this.resultDirective()?.showResultDate(date);

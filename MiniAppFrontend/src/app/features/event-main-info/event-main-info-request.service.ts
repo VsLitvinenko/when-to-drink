@@ -2,22 +2,23 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { UserItem } from 'src/app/shared/components';
+import { DateOnly, Instant } from 'src/app/shared/helpers';
 
 
 export interface EventInfo {
   id: string;
   name: string;
-  starts: Date;
-  ends: Date;
+  starts: DateOnly;
+  ends: DateOnly;
   description?: string;
   avatarUrl?: string | null;
-  resultDate?: Date | null;
+  resultDate?: DateOnly | null;
   specifyDaysOfWeek?: boolean;
   isoDaysOfWeek?: number[];
   creator: UserItem;
   canEdit: boolean;
   isUserMember: boolean;
-  notificationCooldown?: Date;
+  notificationCooldown?: Instant | null;
 }
 
 export type EventUser = UserItem & {
@@ -29,7 +30,7 @@ export type EventUser = UserItem & {
 export type EventNotifyResult = {
   id: string;
   notified: number;
-  notificationCooldown?: Date | null;
+  notificationCooldown?: Instant | null;
 };
 
 @Injectable({

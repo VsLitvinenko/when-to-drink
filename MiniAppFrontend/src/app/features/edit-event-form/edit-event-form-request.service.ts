@@ -1,14 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
 import { UserItem } from 'src/app/shared/components';
+import { DateOnly } from 'src/app/shared/helpers';
+import { Observable } from 'rxjs';
 
 
 export interface EventInfo {
   id: string;
   name: string;
-  starts: string;
-  ends: string;
+  starts: DateOnly;
+  ends: DateOnly;
   description: string;
   avatarUrl: string | null;
   specifyDaysOfWeek: boolean;

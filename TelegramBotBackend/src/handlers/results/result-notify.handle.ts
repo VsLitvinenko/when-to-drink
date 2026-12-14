@@ -1,9 +1,9 @@
 import { getEventById, IEventDb, IUserDb, setEventNotificationCooldown } from '../../database';
 import { notifyEventMembersAboutResultDate } from '../../notifications';
+import { DateOnly, Instant, toDateOnly } from '../../utils/date';
 import { getDbUserId } from '../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
-import { format } from 'date-fns';
 import { isValidObjectId } from 'mongoose';
 
 
@@ -15,9 +15,9 @@ type ReqPar = {
 
 type ReqRes = {
   id: string;
-  resultDate: string;
+  resultDate: DateOnly;
   notified: number;
-  notificationCooldown: string | null;
+  notificationCooldown: Instant | null;
 };
 
 const logger = createLogChild('handler', 'result');
@@ -64,8 +64,8 @@ export async function resultNotifyHandle(
     .filter((member) => member.allowsWriteToPm !== false)
     .map((member) => ({ tgId: member.tgId, tgLanguageCode: member.tgLanguageCode }));
 
-  const date = new Date(event.resultDate);
-  const notified = await notifyEventMembersAboutResultDate(event as any, users, date);
+  const resultDateDb = event.resultDate!;
+  const notified = await notifyEventMembersAboutResultDate(event as any, users, resultDateDb);
 
   let nextNotificationAt: Date | null = null;
   if (notified > 0) {
@@ -76,9 +76,9 @@ export async function resultNotifyHandle(
   const requestRes = {
     id: String(event._id),
     notified,
-    resultDate: format(event.resultDate, 'yyyy-MM-dd'),
+    resultDate: toDateOnly(resultDateDb),
     notificationCooldown: nextNotificationAt
-      ? format(nextNotificationAt, "yyyy-MM-dd'T'HH:mm:ss")
+      ? nextNotificationAt.toISOString()
       : null,
   };
 

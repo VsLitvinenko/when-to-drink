@@ -3,8 +3,8 @@ import { notifyEventMembersToVote } from '../../notifications';
 import { getDbUserId } from './../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
-import { format } from 'date-fns';
 import { isValidObjectId } from 'mongoose';
+import { Instant } from '../../utils/date';
 
 
 /*-------------------------types-------------------------*/
@@ -16,7 +16,7 @@ type ReqPar = {
 type ReqRes = {
   id: string;
   notified: number;
-  notificationCooldown: string | null;
+  notificationCooldown: Instant | null;
 };
 
 const logger = createLogChild('handler', 'event');
@@ -82,7 +82,7 @@ export async function eventNotifyHandle(
     id: String(event._id),
     notified: notifiedDone,
     notificationCooldown: nextNotificationAt
-      ? format(nextNotificationAt, "yyyy-MM-dd'T'HH:mm:ss")
+      ? nextNotificationAt.toISOString()
       : null,
   });
 }

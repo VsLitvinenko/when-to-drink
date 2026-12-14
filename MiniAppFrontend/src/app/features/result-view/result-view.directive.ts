@@ -1,17 +1,15 @@
 import { computed, Directive, inject, input, output } from '@angular/core';
 import { VoteType } from '../vote-calendar/models';
-import { format, isSameDay, startOfDay } from 'date-fns';
-import { ResultDate } from './models';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { finalize, shareReplay, startWith, Subject, switchMap, tap } from 'rxjs';
 import { ResultViewRequestService } from './result-view-request.service';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
-import { ToastService } from 'src/app/core/services';
+import { ToastService, TodayService } from 'src/app/core/services';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ResultViewLocalize } from './result-view.localize';
+import { DateOnly } from 'src/app/shared/helpers';
+import { ResultDate } from './models';
 
-
-const today = startOfDay(new Date());
 
 @Directive({
   selector: '[appResultView]',
@@ -27,6 +25,7 @@ export class ResultViewDirective {
 
   private readonly toast = inject(ToastService);
   private readonly localize = inject(LocalizeService);
+  private readonly today = inject(TodayService).today;
 
   private readonly request = inject(ResultViewRequestService);
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
@@ -54,6 +53,7 @@ export class ResultViewDirective {
   });
 
   public readonly filteredDates = computed(() => {
+    const today = this.today();
     // voteTypes based on min filter
     return this.dates().filter((d) =>
       d.users.length >= this.min() &&
@@ -66,7 +66,7 @@ export class ResultViewDirective {
 
   private readonly filteredDatesMap = computed(() => {
     const filteredDates = this.filteredDates();
-    return new Map(filteredDates.map((i) => [this.formatVoteDate(i.date), i]));
+    return new Map(filteredDates.map((i) => [i.date, i]));
   });
 
   public readonly showModal = output<ResultDate>();
@@ -77,17 +77,12 @@ export class ResultViewDirective {
     this.refresh$.next(true);
   }
 
-  public formatVoteDate(date: Date) {
-    return format(date, 'yyyy-MM-dd');
+  public getVoteDate(date: DateOnly): ResultDate | undefined {
+    return this.filteredDatesMap().get(date);
   }
 
-  public getVoteDate(date: Date): ResultDate | undefined {
-    const formatted = this.formatVoteDate(date);
-    return this.filteredDatesMap().get(formatted);
-  }
-
-  public showResultDate(date: Date): void {
-    const resDate = this.dates().find((d) => isSameDay(d.date, date));
+  public showResultDate(date: DateOnly): void {
+    const resDate = this.dates().find((d) => d.date === date);
     if (resDate) {
       this.showModal.emit(resDate);
     } else {

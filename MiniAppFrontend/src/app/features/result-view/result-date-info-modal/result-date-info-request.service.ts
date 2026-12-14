@@ -1,18 +1,18 @@
+import { DateOnly, Instant } from 'src/app/shared/helpers';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { format } from 'date-fns';
 import { Observable } from 'rxjs';
 
 
 export interface SelectResultDateResponse {
   id: string;
-  resultDate: string | null;
+  resultDate: DateOnly | null;
 }
 
 export interface NotifyResultDateResponse {
   id: string;
-  resultDate: string;
-  notificationCooldown: string | null;
+  resultDate: DateOnly;
+  notificationCooldown: Instant | null;
 }
 
 @Injectable({
@@ -24,8 +24,8 @@ export class ResultDateInfoRequestService {
 
   constructor() { }
 
-  public selectResultDate(eventId: string, date: Date | null): Observable<SelectResultDateResponse> {
-    const body = { date: date ? format(date, 'yyyy-MM-dd') : null };
+  public selectResultDate(eventId: string, date: DateOnly | null): Observable<SelectResultDateResponse> {
+    const body = { date };
     return this.http.post<SelectResultDateResponse>(
       `${this.baseUrl}/select-date/${eventId}`,
       body

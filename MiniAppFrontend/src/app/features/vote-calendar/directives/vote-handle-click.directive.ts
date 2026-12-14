@@ -2,6 +2,7 @@ import { AfterViewInit, Directive, EventEmitter, inject, Input, Output } from '@
 import { VoteDataDirective } from './vote-data.directive';
 import { fromEvent, map, merge, switchMap, tap } from 'rxjs';
 import { TimeModalDataAction, TimeModalDataParam, VoteDate, VoteType } from '../models';
+import { DateOnly, dateOnlyFromParts } from 'src/app/shared/helpers';
 
 @Directive({
   selector: '[appVoteHandleClick]',
@@ -41,7 +42,7 @@ export class VoteHandleClickDirective implements AfterViewInit {
 
   private async handleClick(buttonEl: HTMLButtonElement): Promise<void> {
     const { day, month, year } = this.data.getDataFromButton(buttonEl);
-    const date = this.data.formatVoteDate(new Date(year, month - 1, day));
+    const date = dateOnlyFromParts(year, month, day);
     if (this.currentSet.has(date)) {
       // remove date from current set
       this.currentSet.delete(date);
@@ -50,7 +51,7 @@ export class VoteHandleClickDirective implements AfterViewInit {
       this.data.readyDates().delete(date);
       this.data.maybeDates().delete(date);
       this.data.timeDates().delete(date);
-      await this.addDateToSet(buttonEl, date, year, month, day);
+      await this.addDateToSet(buttonEl, date);
     }
     // emit changes
     this.data.emitAllDatesSignals();
@@ -58,10 +59,7 @@ export class VoteHandleClickDirective implements AfterViewInit {
 
   private async addDateToSet(
     buttonEl: HTMLButtonElement,
-    date: string,
-    year: number,
-    month: number,
-    day: number
+    date: DateOnly
   ): Promise<void> {
     switch (this.appVoteHandleClick) {
       case VoteType.Ready:
@@ -82,15 +80,11 @@ export class VoteHandleClickDirective implements AfterViewInit {
         if (!voteDateData) {
           return;
         }
-        const startDate = new Date(voteDateData.start);
-        const endDate = new Date(voteDateData.end);
-        startDate.setFullYear(year, month - 1, day);
-        endDate.setFullYear(year, month - 1, day);
         const voteDate: VoteDate = {
-          date: new Date(date),
+          date,
           voteType: VoteType.Time,
-          start: startDate,
-          end: endDate,
+          start: voteDateData.start,
+          end: voteDateData.end,
         };
         this.data.timeDates().set(date, voteDate);
         break;

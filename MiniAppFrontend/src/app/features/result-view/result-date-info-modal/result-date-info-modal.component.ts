@@ -6,9 +6,9 @@ import { SharedFeatureModule } from 'src/app/shared';
 import { UsersListComponent } from 'src/app/shared/components';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ResultViewLocalize } from '../result-view.localize';
-import { isSameDay } from 'date-fns';
 import { ToastService } from 'src/app/core/services';
 import { ConfirmService } from 'src/app/core/confirm';
+import { DateOnly } from 'src/app/shared/helpers';
 import { filter, switchMap } from 'rxjs';
 
 @Component({
@@ -24,7 +24,7 @@ import { filter, switchMap } from 'rxjs';
 })
 export class ResultDateInfoModalComponent {
   public readonly eventId = input.required<string>();
-  public readonly eventResult = model<Date | null | undefined>(undefined);
+  public readonly eventResult = model<DateOnly | null | undefined>(undefined);
 
   public readonly canEdit = input<boolean>(false, { transform: booleanAttribute });
   public readonly canNotify = input<boolean>(false, { transform: booleanAttribute });
@@ -36,7 +36,7 @@ export class ResultDateInfoModalComponent {
   protected readonly isEventResult = computed(() => {
     const res = this.resultDate();
     const eventResult = this.eventResult();
-    return res && eventResult ? isSameDay(res.date, eventResult): false;
+    return res && eventResult ? res.date === eventResult : false;
   });
 
   protected timeModeIndexes = new Set<number>();
@@ -73,7 +73,7 @@ export class ResultDateInfoModalComponent {
     }
   }
 
-  public selectResultDate(date: Date | null): void {
+  public selectResultDate(date: DateOnly | null): void {
     this.request
       .selectResultDate(this.eventId(), date)
       .subscribe(() => this.eventResult.set(date));

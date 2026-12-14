@@ -8,7 +8,7 @@
     @if (resultDate(); as resDate) {
       <div class="header">
         @if ((dateFormat$ | async); as format) {
-          <h3> {{ resDate.date | date : format.dateFormat : undefined : format.localize }} </h3>
+          <h3> {{ resDate.date | dateOnly : format.dateFormat : format.localize }} </h3>
         }
         @if (resDate.noTimeOverlap) {
           <ion-chip color="danger">
@@ -19,8 +19,8 @@
           <ion-chip [color]="Helpers.getColorByType(resDate.voteType)" class="ion-activated">
             <ion-icon [name]="Helpers.getIconByType(resDate.voteType)"></ion-icon>
             <ion-label>
-              {{ resDate.start ? (resDate.start | date : 'HH:mm') : '00:00' }} -
-              {{ resDate.end ? (resDate.end | date : 'HH:mm') : '23:59' }}
+              {{ resDate.start ?? '00:00' }} -
+              {{ resDate.end ?? '23:59' }}
             </ion-label>
           </ion-chip>
         }
@@ -46,8 +46,8 @@
           @if (timeModeIndexes.has(user.index)) {
             <!-- time mode -->
             <ion-text [color]="Helpers.getColorByType(user.voteType)" class="user-time-info">
-              {{ user.start ? (user.start | date : 'HH:mm') : '00:00' }} -
-              {{ user.end ? (user.end | date : 'HH:mm') : '23:59' }}
+              {{ user.start ?? '00:00' }} -
+              {{ user.end ?? '23:59' }}
             </ion-text>
           } @else {
             <!-- default mode -->

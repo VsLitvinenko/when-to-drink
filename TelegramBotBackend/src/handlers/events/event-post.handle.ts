@@ -1,17 +1,17 @@
+import { DateOnly, isDateOnly, toDateOnly } from '../../utils/date';
 import { sendMessageOnCreateEvent } from '../../notifications';
 import { getAuthData, getDbUserId } from '../../middlewares';
 import { createEvent } from '../../database';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
-import { format } from 'date-fns';
 
 
 /*-------------------------types-------------------------*/
 
 type ReqBody = {
   name: string;
-  starts: string;
-  ends: string;
+  starts: DateOnly;
+  ends: DateOnly;
   description?: string;
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
@@ -31,6 +31,12 @@ export async function eventPostHandle(
   if (!body.name || !body.starts || !body.ends) {
     res.status(400);
     throw new Error('Required field is missing');
+  } else if (!isDateOnly(body.starts) || !isDateOnly(body.ends)) {
+    res.status(400);
+    throw new Error('Invalid date format, expected YYYY-MM-DD');
+  } else if (body.starts >= body.ends) {
+    res.status(400);
+    throw new Error('Start date must be before end date');
   } else if (!creator) {
     res.status(502);
     throw new Error('Cannot get request creator');
@@ -51,8 +57,8 @@ export async function eventPostHandle(
   res.status(200).json({
     id: String(event._id),
     name: event.name,
-    starts: format(event.starts, 'yyyy-MM-dd'),
-    ends: format(event.ends, 'yyyy-MM-dd'),
+    starts: toDateOnly(event.starts),
+    ends: toDateOnly(event.ends),
     description: event.description ?? undefined,
     specifyDaysOfWeek: event.specifyDaysOfWeek,
     isoDaysOfWeek: event.isoDaysOfWeek,

@@ -80,6 +80,23 @@ Telegram отдаёт фото профиля с `t.me`, который забл
 - Кеш в памяти процесса хранит контент по ключу `userId:file_unique_id` (версия меняется при смене фото), плюс негативный кеш для «нет фото» — так Bot API вызывается реже.
 - Браузер кеширует ответ (`Cache-Control: max-age=3600`) с `ETag` и `304`; фронт получает относительный URL и никогда не обращается к `t.me`.
 
+### Даты и время
+
+В проекте три явные сущности дат (см. `TelegramBotBackend/src/utils/date.ts` и `MiniAppFrontend/src/app/shared/helpers/date-only.ts`):
+
+| Тип | Формат на границе API | Где хранится в MongoDB | Пример |
+|---|---|---|---|
+| `DateOnly` | `'YYYY-MM-DD'` | `Date` в **UTC-полночь** (`00:00:00.000Z`) | `'2026-12-14'` |
+| `Instant` | ISO 8601 с `Z` (UTC) | `Date` | `'2026-12-14T12:30:00.000Z'` |
+| `WallTime` | `'HH:mm'` | `Date`, «привязанный» к UTC-дате дня голоса | `'18:30'` |
+
+Подробнее:
+- `starts`, `ends`, `resultDate`, `dates[].date` — это `DateOnly`. В БД они остаются `Date` в UTC-полночь. Сериализуются только через `toDateOnly()` (`toISOString().slice(0, 10)`).
+- `notificationCooldown` — это `Instant`, всегда отдаётся как `toISOString()` (ISO с `Z`), чтобы клиент в любой зоне понял абсолютный момент времени.
+- `dates[].start` / `dates[].end` — «настенное» время (`WallTime`, `'HH:mm'`). В БД оно лежит как `Date`, привязанный к UTC-дате дня (`YYYY-MM-DDT HH:mm:00.000Z`), и читается через `toWallTime()`, поэтому не зависит от зоны процесса.
+- На фронтенде `DateOnly` парсится только через `parseDateOnly()` (локальная полночь, не `new Date('YYYY-MM-DD')`) и отображается пайпом `dateOnly`. Сравнения дат — лексикографические по строкам `YYYY-MM-DD`.
+- «Сегодня» на фронтенде берётся из `TodayService` (сигнал, обновляется в полночь).
+
 ### Технологии
 
 | Слой | Стек |
@@ -180,6 +197,24 @@ Telegram serves profile photos from `t.me`, which is blocked in Russia, so the a
 - When there is no photo, the backend generates an SVG placeholder — initials on a deterministic gradient (the color depends on the user). It is a `200`, not a `404`, so the browser caches "no photo" and does not request it again.
 - An in-memory cache stores content keyed by `userId:file_unique_id` (the version changes when the photo changes), plus a negative cache for "no photo", so the Bot API is hit rarely.
 - The browser caches the response (`Cache-Control: max-age=3600`) with `ETag`/`304`; the frontend receives a relative URL and never touches `t.me`.
+
+### Dates and time
+
+The project uses three explicit date concepts (see `TelegramBotBackend/src/utils/date.ts` and `MiniAppFrontend/src/app/shared/helpers/date-only.ts`):
+
+| Type | API boundary format | Stored in MongoDB | Example |
+|---|---|---|---|
+| `DateOnly` | `'YYYY-MM-DD'` | `Date` at **UTC midnight** (`00:00:00.000Z`) | `'2026-12-14'` |
+| `Instant` | ISO 8601 with `Z` (UTC) | `Date` | `'2026-12-14T12:30:00.000Z'` |
+| `WallTime` | `'HH:mm'` | `Date` bound to the UTC date of the vote day | `'18:30'` |
+
+Details:
+
+- `starts`, `ends`, `resultDate`, `dates[].date` are `DateOnly`. They stay `Date` at UTC midnight in the DB. They are serialized only via `toDateOnly()` (`toISOString().slice(0, 10)`).
+- `notificationCooldown` is an `Instant`, always returned as `toISOString()` (ISO with `Z`), so the client in any timezone understands the absolute moment in time.
+- `dates[].start` / `dates[].end` are wall-clock times (`WallTime`, `'HH:mm'`). In the DB they are stored as `Date` bound to the UTC date of the day (`YYYY-MM-DDT HH:mm:00.000Z`) and read via `toWallTime()`, so they do not depend on the process timezone.
+- On the frontend, `DateOnly` is parsed only via `parseDateOnly()` (local midnight, not `new Date('YYYY-MM-DD')`) and rendered with the `dateOnly` pipe. Date comparisons are lexicographic over `YYYY-MM-DD` strings.
+- "Today" on the frontend comes from `TodayService` (a signal updated at midnight).
 
 ### Technologies
 

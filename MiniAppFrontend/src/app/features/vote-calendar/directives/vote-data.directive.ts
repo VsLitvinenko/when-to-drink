@@ -1,9 +1,9 @@
 import { AfterViewInit, computed, Directive, effect, ElementRef, inject, Input, OnDestroy, signal } from '@angular/core';
 import { IonDatetime } from '@ionic/angular';
 import { VoteDate, VoteType } from '../models';
+import { DateOnly } from 'src/app/shared/helpers';
 import { ReplaySubject } from 'rxjs';
 import { groupBy } from 'lodash';
-import { format } from 'date-fns';
 
 @Directive({
   selector: '[appVoteData]',
@@ -15,26 +15,26 @@ export class VoteDataDirective implements AfterViewInit, OnDestroy {
     const ready = grouped[VoteType.Ready] ?? [];
     const maybe = grouped[VoteType.Maybe] ?? [];
     const time = grouped[VoteType.Time] ?? [];
-    this.readyDates.set(new Set(ready.map((d) => this.formatVoteDate(d.date))));
-    this.maybeDates.set(new Set(maybe.map((d) => this.formatVoteDate(d.date))));
-    this.timeDates.set(new Map(time.map((d) => [this.formatVoteDate(d.date), d])));
+    this.readyDates.set(new Set(ready.map((d) => d.date)));
+    this.maybeDates.set(new Set(maybe.map((d) => d.date)));
+    this.timeDates.set(new Map(time.map((d) => [d.date, d])));
   }
 
   public get voteDates(): VoteDate[] {
     return this.voteDatesSignal();
   }
 
-  public readonly readyDates = signal(new Set<string>());
-  public readonly maybeDates = signal(new Set<string>());
-  public readonly timeDates = signal(new Map<string, VoteDate>());
+  public readonly readyDates = signal(new Set<DateOnly>());
+  public readonly maybeDates = signal(new Set<DateOnly>());
+  public readonly timeDates = signal(new Map<DateOnly, VoteDate>());
 
-  public readonly voteDatesSignal = computed(() => {
+  public readonly voteDatesSignal = computed<VoteDate[]>(() => {
     const ready = this.readyDates();
     const maybe = this.maybeDates();
     const time = this.timeDates();
     return [
-      ...Array.from(ready).map((date) => ({ date: new Date(date), voteType: VoteType.Ready })),
-      ...Array.from(maybe).map((date) => ({ date: new Date(date), voteType: VoteType.Maybe })),
+      ...Array.from(ready).map((date) => ({ date, voteType: VoteType.Ready })),
+      ...Array.from(maybe).map((date) => ({ date, voteType: VoteType.Maybe })),
       ...Array.from(time.values())
     ];
   });
@@ -94,10 +94,6 @@ export class VoteDataDirective implements AfterViewInit, OnDestroy {
     this.readyDates.set(new Set(this.readyDates()));
     this.maybeDates.set(new Set(this.maybeDates()));
     this.timeDates.set(new Map(this.timeDates()));
-  }
-
-  public formatVoteDate(date: Date) {
-    return format(date, 'yyyy-MM-dd');
   }
 
   public getDataFromButton(buttonEl: HTMLElement): any {

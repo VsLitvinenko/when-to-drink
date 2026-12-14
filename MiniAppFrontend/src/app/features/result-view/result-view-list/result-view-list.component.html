@@ -3,7 +3,7 @@
   <ion-list mode="ios">
     <ion-item class="month-group-item">
       <ion-note>
-        {{ group.key |  date : 'LLLL  y': '' : dateLocalize| titlecase }}
+        {{ group.key |  dateOnly : 'LLLL  y' : dateLocalize | titlecase }}
       </ion-note>
     </ion-item>
 
@@ -19,10 +19,10 @@
           [name]="Helpers.getIconByType(item.voteType)"
         ></ion-icon>
         <ion-label>
-          {{ item.date | date : 'd MMM' : '' : dateLocalize }}
+          {{ item.date | dateOnly : 'd MMM' : dateLocalize }}
 
           <ion-note>
-            ({{ item.date | date : 'EEE' : '' : dateLocalize }})
+            ({{ item.date | dateOnly : 'EEE' : dateLocalize }})
           </ion-note>
         </ion-label>
 

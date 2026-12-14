@@ -1,8 +1,8 @@
 import { getEventById, getUserAvatarUrl, getUserByTgId, IEventDb, isEventDateVoted, isEventExist, IUserDb } from '../../database';
+import { toDateOnly, DateOnly, Instant } from '../../utils/date';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
-import { format } from 'date-fns';
 
 /*-------------------------types-------------------------*/
 
@@ -15,14 +15,14 @@ type ReqRes = {
   canEdit: boolean;
   isUserMember: boolean;
   name: string;
-  starts: string;
-  ends: string;
+  starts: DateOnly;
+  ends: DateOnly;
   avatarUrl: string | null;
-  resultDate: string | null;
+  resultDate: DateOnly | null;
   description?: string;
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
-  notificationCooldown?: string;
+  notificationCooldown?: Instant;
   creator: {
     fullName: string;
     photoUrl?: string;
@@ -63,12 +63,12 @@ export async function eventGetInfoHandle(
   const dbUser = await getUserByTgId(requestUserTgId);
   const creator = event.creator;
 
-  let resultDate = event.resultDate;
-  if (resultDate) {
-    // if result date became empty
-    const rd = new Date(resultDate);
-    resultDate = (await isEventDateVoted(eventId, rd))
-      ? format(rd, 'yyyy-MM-dd')
+  let resultDate: DateOnly | null = null;
+  const dbResultDate = event.resultDate;
+  if (dbResultDate) {
+    // if result date became empty (no votes on that date anymore)
+    resultDate = (await isEventDateVoted(eventId, dbResultDate))
+      ? toDateOnly(dbResultDate)
       : null;
   }
 
@@ -78,14 +78,14 @@ export async function eventGetInfoHandle(
     isUserMember: !!dbUser && event.members.includes(dbUser.id),
     name: event.name,
     resultDate: resultDate ?? null,
-    starts: format(event.starts, 'yyyy-MM-dd'),
-    ends: format(event.ends, 'yyyy-MM-dd'),
+    starts: toDateOnly(event.starts),
+    ends: toDateOnly(event.ends),
     avatarUrl: event.avatarUrl ?? null,
     description: event.description,
     specifyDaysOfWeek: event.specifyDaysOfWeek,
     isoDaysOfWeek: event.isoDaysOfWeek ?? undefined,
-    notificationCooldown: !!event.notificationCooldown
-      ? format(new Date(event.notificationCooldown), "yyyy-MM-dd'T'HH:mm:ss")
+    notificationCooldown: event.notificationCooldown
+      ? event.notificationCooldown.toISOString()
       : undefined,
     creator: {
       fullName: `${creator.firstName} ${creator.lastName}`,

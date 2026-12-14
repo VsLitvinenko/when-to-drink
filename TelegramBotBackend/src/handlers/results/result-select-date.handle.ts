@@ -1,8 +1,8 @@
 import { getEventById, IEventDb, isEventDateVoted, setEventResultDate } from '../../database';
+import { DateOnly, isDateOnly, parseDateOnly, toDateOnly } from '../../utils/date';
 import { getDbUserId } from '../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
-import { format, isValid } from 'date-fns';
 import { isValidObjectId } from 'mongoose';
 
 
@@ -13,12 +13,12 @@ type ReqPar = {
 };
 
 type ReqBody = {
-  date?: string | null;
+  date?: DateOnly | null;
 };
 
 type ReqRes = {
   id: string;
-  resultDate: string | null;
+  resultDate: DateOnly | null;
 };
 
 const logger = createLogChild('handler', 'result');
@@ -41,13 +41,12 @@ export async function resultSelectDateHandle(
     throw new Error('Field date must be a string or null');
   }
 
-  const date = dateValue === null ? null : new Date(dateValue);
-
-  if (date !== null && !isValid(date)) {
+  if (dateValue !== null && !isDateOnly(dateValue)) {
     res.status(400);
-    throw new Error('Invalid date format');
+    throw new Error('Invalid date format, expected YYYY-MM-DD');
   }
 
+  const date = dateValue === null ? null : parseDateOnly(dateValue);
   const event = await getEventById(req.params.id).select<ECreator>(['_id', 'creator']);
 
   if (!event) {
@@ -67,7 +66,7 @@ export async function resultSelectDateHandle(
 
   const requestRes = {
     id: String(event._id),
-    resultDate: date ? format(date, 'yyyy-MM-dd') : null,
+    resultDate: date ? toDateOnly(date) : null,
   };
 
   console.log('event result date selected', requestRes);

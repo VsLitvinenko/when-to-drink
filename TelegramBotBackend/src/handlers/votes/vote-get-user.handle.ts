@@ -1,6 +1,6 @@
 import { getVoteById, getUserById, isEventExist, isVoteExist, IVoteDb } from '../../database';
+import { toDateOnly, toWallTime } from '../../utils/date';
 import { Request, Response } from 'express';
-import { format } from 'date-fns';
 import { isValidObjectId } from 'mongoose';
 
 
@@ -53,18 +53,13 @@ export async function voteGetUserHandle(
 
   const vote = await getVoteById(voteId).select<VDates>('dates');
   // convert dates
-  const dFormat = 'yyyy-MM-dd';
-  const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
   const dates = vote!.dates
-    .sort((a, b) =>
-      new Date(a.date).getTime() -
-      new Date(b.date).getTime()
-    )
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
     .map((d) => ({
-      date: format(d.date, dFormat),
+      date: toDateOnly(d.date),
       voteType: d.voteType,
-      start: d.start ? format(d.start, tFormat) : undefined,
-      end: d.end ? format(d.end, tFormat) : undefined,
+      start: d.start ? toWallTime(d.start) : undefined,
+      end: d.end ? toWallTime(d.end) : undefined,
     }));
 
   res.status(200).json({ dates, alreadyVoted: true });

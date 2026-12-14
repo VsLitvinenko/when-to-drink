@@ -1,7 +1,7 @@
-import { getEventById, getUserAvatarUrl, IEvent, isEventExist, IUserDb, UVoteModel } from '../../database';
+import { getEventById, getUserAvatarUrl, IEventDb, isEventExist, IUserDb, UVoteModel } from '../../database';
+import { DateOnly, toDateOnly, toWallTime, WallTime } from '../../utils/date';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
-import { format, startOfDay } from 'date-fns';
 import { isValidObjectId } from 'mongoose';
 
 
@@ -81,7 +81,13 @@ export async function resultGetHandle(
     })
     .unwind('$user')
     .group({
-      _id: '$dates.date',
+      _id: {
+        $dateToString: {
+          format: '%Y-%m-%d',
+          date: '$dates.date',
+          timezone: 'UTC'
+        },
+      },
       start: { $max: '$dates.start' },
       end: { $min: '$dates.end' },
       items: {
@@ -100,20 +106,18 @@ export async function resultGetHandle(
   // convert result fields
   const convertedDates = dbData
     .map((val) => {
-      const dFormat = 'yyyy-MM-dd';
-      const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
-      const date = format(new Date(val._id), dFormat);
-      const start = val.start ? format(val.start, tFormat) : undefined;
-      const end = val.end ? format(val.end, tFormat) : undefined;
+      const date: DateOnly = val._id;
+      const start: WallTime | undefined = val.start ? toWallTime(val.start) : undefined;
+      const end: WallTime | undefined = val.end ? toWallTime(val.end) : undefined;
       const isWithMe = val.items.some((i) => i.user.tgId === tgUserId);
       const noTimeOverlap = (start && end) ? start > end : undefined;
-      const users = val.items.map((item) => mapUser(item, tFormat));
+      const users = val.items.map((item) => mapUser(item));
       return { date, start, end, isWithMe, noTimeOverlap, users, ...countVoteTypes(val) };
     });
 
-  const today = startOfDay(new Date());
+  const today = toDateOnly(new Date());
   const actualOverlaps = dbData
-    .filter((d) => new Date(d._id) >= today)
+    .filter((d) => d._id >= today)
     .map((d) => d.items.length);
     
   // return result
@@ -126,29 +130,29 @@ export async function resultGetHandle(
 
 /*-------------------------helpers-------------------------*/
 
-type EInfo = Pick<IEvent, 'starts' | 'ends' | 'specifyDaysOfWeek' | 'isoDaysOfWeek'>;
+type EInfo = Pick<IEventDb, 'starts' | 'ends' | 'specifyDaysOfWeek' | 'isoDaysOfWeek'>;
 
 type DateUser = {
   user: IUserDb;
   voteType: 'ready' | 'maybe' | 'time';
-  start?: string;
-  end?: string;
+  start?: Date | null;
+  end?: Date | null;
 };
 
 type DateUserGroup = {
-  _id: string;
+  _id: DateOnly;
   start: Date | null;
   end: Date | null;
   items: DateUser[];
 };
 
-const mapUser = (item: DateUser, tFormat: string) => ({
+const mapUser = (item: DateUser) => ({
   fullName: `${item.user.firstName} ${item.user.lastName}`,
   photoUrl: getUserAvatarUrl(item.user),
   username: item.user.username,
   voteType: item.voteType,
-  start: item.start ? format(item.start, tFormat) : undefined,
-  end: item.end ? format(item.end, tFormat) : undefined,
+  start: item.start ? toWallTime(item.start) : undefined,
+  end: item.end ? toWallTime(item.end) : undefined,
 });
 
 const countVoteTypes = (group: DateUserGroup) => {

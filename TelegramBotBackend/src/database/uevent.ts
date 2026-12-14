@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { deleteVotesByEvent } from './uvote';
 import { deleteEventAvatarByEvent } from './eavatar';
+import { DateOnly, Instant, startOfUtcDay } from '../utils/date';
 
 export const UEventSchema = new mongoose.Schema({
   creator: {
@@ -12,10 +13,12 @@ export const UEventSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // DateOnly
   starts: {
     type: Date,
     required: true,
   },
+  // DateOnly
   ends: {
     type: Date,
     required: true,
@@ -27,7 +30,9 @@ export const UEventSchema = new mongoose.Schema({
   isoDaysOfWeek: [Number],
   description: String,
   avatarUrl: String,
+  // Instant
   notificationCooldown: Date,
+  // DateOnly
   resultDate: Date,
   votes: {
     type: [{
@@ -69,22 +74,26 @@ export const UEventModel = mongoose.model('UEvent', UEventSchema);
 export interface IEvent {
   creator: any;
   name: string;
-  starts: string;
-  ends: string;
+  starts: DateOnly;
+  ends: DateOnly;
   specifyDaysOfWeek: boolean;
   isoDaysOfWeek?: number[];
   description?: string;
   avatarUrl?: string | null;
-  notificationCooldown?: string,
-  resultDate?: string | null;
+  notificationCooldown?: Instant | null;
+  resultDate?: DateOnly | null;
 }
 
-export interface IEventDb extends IEvent {
+export interface IEventDb extends Omit<IEvent, 'starts' | 'ends' | 'notificationCooldown' | 'resultDate'> {
   _id: any;
   createdAt: Date;
   updatedAt: Date;
   votes: any[];
   members: any[];
+  starts: Date;
+  ends: Date;
+  notificationCooldown?: Date | null;
+  resultDate?: Date | null;
 }
 
 export type PEvent = Partial<IEvent>;
@@ -93,7 +102,8 @@ export const getEventById = (id: any) => UEventModel.findById(id);
 export const getEventsByCreator = (creator: any) => UEventModel.find({ creator });
 
 export const getActiveEventsByMember = (member: any) => UEventModel
-	.find({ members: member, ends: { $gt: new Date() } })
+	// включаем события, последний день которых — сегодня
+	.find({ members: member, ends: { $gte: startOfUtcDay(new Date()) } })
 	.sort({ ends: 1 });
 
 export const isEventExist = (id: any) => UEventModel.exists({ _id: id }).then((exist) => exist?._id);

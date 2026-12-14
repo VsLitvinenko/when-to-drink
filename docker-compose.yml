@@ -26,6 +26,7 @@ services:
         condition: service_healthy
     environment:
       PORT: 8080
+      TZ: UTC
       LOG_LEVEL: ${LOG_LEVEL:-info}
       APP_VERSION: ${IMAGE_TAG:-latest}
       PRODUCTION: "true"

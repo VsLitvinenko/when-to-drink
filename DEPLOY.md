@@ -63,6 +63,12 @@
    # {"health":true,"version":"latest","db":true}
    ```
 
+## Часовой пояс backend
+
+Требование к окружению backend: **`TZ=UTC`**. Оно задано в
+`TelegramBotBackend/Dockerfile` (`ENV TZ=UTC`) и продублировано в
+`docker-compose.yml` (`TZ: UTC`) — это страховка.
+
 ## Свой домен в CloudPub
 
 По умолчанию используется бесплатный поддомен `*.cloudpub.ru`. Чтобы

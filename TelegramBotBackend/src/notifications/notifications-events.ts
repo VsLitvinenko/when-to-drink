@@ -2,12 +2,12 @@ import { buildUserMention, escapeHtml, fillTemplate, getEventCreator } from './n
 import { isUnreachableTgError, markUserUnreachable } from './tg-error.helper';
 import { getTgLocalize, getTgLocalizeByCode } from '../localize';
 import { NotificationsLocalize } from './notifications.localize';
+import { formatRuDateOnly, toDateOnly } from '../utils/date';
 import { SendMessageOptions } from 'node-telegram-bot-api';
 import { InitData } from '@telegram-apps/init-data-node';
 import { bot, getBotUrl } from '../telegram';
 import { IEventDb, IUser } from '../database';
 import { createLogChild } from '../logs';
-import { format } from 'date-fns';
 
 const logger = createLogChild('telegram', 'eventNotify');
 
@@ -79,7 +79,7 @@ export const notifyEventMembersAboutResultDate = async (event: IEventDb, users: 
   const eventLink = await getBotUrl().then((url) => `${url}?startapp=event${event._id}`);
   const options: SendMessageOptions = { disable_web_page_preview: true, parse_mode: 'HTML' };
   const uniqueUsers = [...(new Map(users.map((u) => [u.tgId, u])).values())];
-  const dateString = format(resultDate, 'dd.MM.yyyy');
+  const dateString = formatRuDateOnly(toDateOnly(resultDate));
   const creator = await getEventCreator(event);
 
   const results = await Promise.allSettled(uniqueUsers.map((user) => {

@@ -11,15 +11,16 @@ import { EditEventFormLocalize } from './edit-event-form.localize';
 import { SmallToolsService, ToastService } from 'src/app/core/services';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { map, Observable, of, switchMap, tap } from 'rxjs';
-import { addMonths, format } from 'date-fns';
+import { formatDateOnly } from 'src/app/shared/helpers';
+import { addMonths } from 'date-fns';
 import { isEqual } from 'lodash';
 
 
 const emptyEventForm = (): EventBody => ({
   name: '',
   description: '',
-  starts: format(new Date(), 'yyyy-MM-dd'),
-  ends: format(addMonths(new Date(), 1), 'yyyy-MM-dd'),
+  starts: formatDateOnly(new Date()),
+  ends: formatDateOnly(addMonths(new Date(), 1)),
   specifyDaysOfWeek: false,
   isoDaysOfWeek: [],
 });
@@ -84,8 +85,8 @@ export class EditEventFormComponent {
     required(path.ends);
 
     validateTree(path, (ctx) => {
-      const starts = new Date(ctx.valueOf(path.starts));
-      const ends = new Date(ctx.valueOf(path.ends));
+      const starts = ctx.valueOf(path.starts);
+      const ends = ctx.valueOf(path.ends);
       return starts >= ends ? { kind: this.InvalidDatesError } : null;
     });
   });

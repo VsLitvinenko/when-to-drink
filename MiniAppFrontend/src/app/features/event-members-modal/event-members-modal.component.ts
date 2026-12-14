@@ -9,8 +9,8 @@ import { IonAvatar, IonModal, IonSkeletonText } from '@ionic/angular';
 import { LocalizeService } from 'src/app/shared/localize';
 import { ImgLoadDirective } from 'src/app/shared/directives';
 import { DbImageSrcPipe, SortByPipe } from 'src/app/shared/pipes';
+import { dateOnlyMonthKey } from 'src/app/shared/helpers';
 import { ResultViewHelpers } from '../result-view';
-import { startOfMonth } from 'date-fns';
 import { groupBy } from 'lodash';
 import { of } from 'rxjs';
 
@@ -55,7 +55,7 @@ export class EventMembersModalComponent {
 
   protected readonly groupedDates = computed(() => {
     const dates = this.userVote.value()?.dates ?? [];
-    return groupBy(dates, (d) => startOfMonth(d.date));
+    return groupBy(dates, (d) => dateOnlyMonthKey(d.date));
   });
 
   private readonly modalRef = viewChild(IonModal);

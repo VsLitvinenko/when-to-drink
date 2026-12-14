@@ -1,6 +1,7 @@
 import { AfterViewInit, Directive, ElementRef, inject, OnDestroy, Output } from '@angular/core';
 import { filter, fromEvent, map, merge, pairwise, ReplaySubject, startWith, switchMap, tap } from 'rxjs';
 import { ResultViewDirective } from '../result-view.directive';
+import { dateOnlyFromParts } from 'src/app/shared/helpers';
 import { ResultDate } from '../models';
 
 
@@ -64,7 +65,7 @@ export class ResultViewCalendarPickerDirective implements AfterViewInit, OnDestr
     const day = Number(buttonEl.getAttribute('data-day'));
     const month = Number(buttonEl.getAttribute('data-month'));
     const year = Number(buttonEl.getAttribute('data-year'));
-    const date = new Date(year, month - 1, day);
+    const date = dateOnlyFromParts(year, month, day);
     return {
       prevBgColor: buttonEl.style.backgroundColor,
       prevColor: buttonEl.style.color,

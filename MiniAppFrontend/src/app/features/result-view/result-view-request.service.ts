@@ -1,8 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
 import { ResultInfo } from './models';
-import { VoteDateConverter } from 'src/app/shared/helpers';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -15,11 +14,6 @@ export class ResultViewRequestService {
 
   public getEventResults(eventId: string): Observable<ResultInfo> {
     const params = { eventId };
-    return this.http.get<ResultInfo>(this.baseUrl, { params }).pipe(
-      map((info) => {
-        const dates = info.dates.map((d) => VoteDateConverter.toJsDates(d));
-        return { ...info, dates };
-      })
-    );
+    return this.http.get<ResultInfo>(this.baseUrl, { params });
   }
 }

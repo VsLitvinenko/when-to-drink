@@ -1,9 +1,9 @@
+import { DateOnly, isDateOnly, isWallTime, parseDateOnly, parseWallTime, toDateOnly, toWallTime, WallTime } from '../../utils/date';
 import { createVote, getVoteById, isEventExist, isVoteExist, updateVote } from '../../database';
 import { getDbUserId } from '../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
 import { isValidObjectId } from 'mongoose';
-import { format } from 'date-fns';
 
 
 /*-------------------------types-------------------------*/
@@ -14,10 +14,10 @@ type ReqQuery = {
 
 type ReqBody = {
   dates: Array<{
-    date: string;
+    date: DateOnly;
     voteType: string;
-    start?: string;
-    end?: string;
+    start?: WallTime;
+    end?: WallTime;
   }>;
 };
 
@@ -48,10 +48,30 @@ export async function votePostHandle(
     res.status(417);
     throw new Error('Cannot get sender user id');
   }
-  
+
+  // strict input validation: date-only (YYYY-MM-DD) and wall-time (HH:mm)
+  for (const item of body.dates) {
+    if (!isDateOnly(item.date)) {
+      res.status(400);
+      throw new Error('Invalid date format, expected YYYY-MM-DD');
+    }
+    if (item.start !== undefined && !isWallTime(item.start)) {
+      res.status(400);
+      throw new Error('Invalid start time format, expected HH:mm');
+    }
+    if (item.end !== undefined && !isWallTime(item.end)) {
+      res.status(400);
+      throw new Error('Invalid end time format, expected HH:mm');
+    }
+    if (item.start !== undefined && item.end !== undefined && item.start >= item.end) {
+      res.status(400);
+      throw new Error('Start time must be before end time');
+    }
+  }
+
   const voteId = await isVoteExist(user, event);
   let alreadyVoted: boolean;
-  
+
   if (voteId) {
     const vDates = await getVoteById(voteId).select<{ dates: any[] }>('dates');
     alreadyVoted = !!vDates?.dates.length;
@@ -59,9 +79,16 @@ export async function votePostHandle(
     alreadyVoted = false;
   }
 
+  const dbDates = body.dates.map((d) => ({
+    voteType: d.voteType,
+    date: parseDateOnly(d.date),
+    start: d.start !== undefined ? parseWallTime(d.date, d.start) : undefined,
+    end: d.end !== undefined ? parseWallTime(d.date, d.end) : undefined,
+  }));
+
   const vote = await (!voteId
-    ? createVote({ user, event, ...body })
-    : updateVote(voteId, body));
+    ? createVote({ user, event, dates: dbDates })
+    : updateVote(voteId, { dates: dbDates }));
 
   if (!vote) {
     res.status(500);
@@ -71,13 +98,11 @@ export async function votePostHandle(
   console.log(`vote ${!voteId ? 'created' : 'updated'}`, vote);
   logger.info(`vote ${!voteId ? 'created' : 'updated'}`, vote);
   // convert dates to response
-  const dFormat = 'yyyy-MM-dd';
-  const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
   const dates = vote.dates.map((d) => ({
-    date: format(d.date, dFormat),
+    date: toDateOnly(d.date),
     voteType: d.voteType,
-    start: d.start ? format(d.start, tFormat) : undefined,
-    end: d.end ? format(d.end, tFormat) : undefined,
+    start: d.start ? toWallTime(d.start) : undefined,
+    end: d.end ? toWallTime(d.end) : undefined,
   }));
 
   res.status(200).json({ dates, alreadyVoted });

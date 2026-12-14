@@ -1,8 +1,8 @@
-import { getDbUserId } from './../../middlewares';
 import { getEventById, IEventDb, PEvent, updateEvent } from '../../database';
+import { DateOnly, isDateOnly, toDateOnly } from '../../utils/date';
+import { getDbUserId } from './../../middlewares';
 import { Request, Response } from 'express';
 import { createLogChild } from '../../logs';
-import { format } from 'date-fns';
 import { isValidObjectId } from 'mongoose';
 
 
@@ -14,8 +14,8 @@ type ReqPar = {
 
 type ReqBody = {
   name?: string;
-  starts?: string;
-  ends?: string;
+  starts?: DateOnly;
+  ends?: DateOnly;
   description?: string;
   specifyDaysOfWeek?: boolean;
   isoDaysOfWeek?: number[];
@@ -43,7 +43,8 @@ export async function eventPatchHandle(
     throw new Error('Invalid event id');
   }
   const creator = getDbUserId(res);
-  const event = await getEventById(req.params.id).select<ECreator>('creator');
+  const event = await getEventById(req.params.id).select<ECreator>(['_id', 'creator']);
+
   if (!event) {
     res.status(404);
     throw new Error('Cannot find event to modify');
@@ -59,6 +60,20 @@ export async function eventPatchHandle(
       .map((field) => [field, body[field]])
   );
 
+  // strict validation for provided dates only
+  if (updates.starts !== undefined && !isDateOnly(updates.starts)) {
+    res.status(400);
+    throw new Error('Invalid start date format, expected YYYY-MM-DD');
+  }
+  if (updates.ends !== undefined && !isDateOnly(updates.ends)) {
+    res.status(400);
+    throw new Error('Invalid end date format, expected YYYY-MM-DD');
+  }
+  if (updates.starts !== undefined && updates.ends !== undefined && updates.starts >= updates.ends) {
+    res.status(400);
+    throw new Error('Start date must be before end date');
+  }
+
   const newEvent = await updateEvent(event._id, updates);
   if (!newEvent) {
     res.status(500);
@@ -70,8 +85,8 @@ export async function eventPatchHandle(
   res.status(200).json({
     id: String(newEvent._id),
     name: newEvent.name,
-    starts: format(newEvent.starts, 'yyyy-MM-dd'),
-    ends: format(newEvent.ends, 'yyyy-MM-dd'),
+    starts: toDateOnly(newEvent.starts),
+    ends: toDateOnly(newEvent.ends),
     description: newEvent.description ?? undefined,
     specifyDaysOfWeek: newEvent.specifyDaysOfWeek,
     isoDaysOfWeek: newEvent.isoDaysOfWeek,
@@ -80,4 +95,4 @@ export async function eventPatchHandle(
 
 /*-------------------------helpers-------------------------*/
 
-type ECreator = Pick<IEventDb, 'creator'>;
+type ECreator = Pick<IEventDb, '_id' | 'creator'>;

@@ -1,4 +1,5 @@
 import { addMemberToEvent, addVoteToEvent, removeVoteFromEvent } from './uevent';
+import { DateOnly, WallTime } from '../utils/date';
 import { IUserDb } from './user';
 import mongoose from 'mongoose';
 
@@ -22,7 +23,9 @@ export const UVoteSchema = new mongoose.Schema({
         enum: ['ready', 'maybe', 'time'],
         default: 'ready',
       },
+      // DateOnly
       date: { type: Date, required: true },
+      // WallTime
       start: Date,
       end: Date,
     }],
@@ -60,30 +63,39 @@ export interface IVote {
   user: any;
   event: any;
   dates: Array<{
-    date: string;
+    date: DateOnly;
     voteType: string;
-    start?: string;
-    end?: string;
+    start?: WallTime;
+    end?: WallTime;
   }>;
 };
 
-export interface IVoteDb extends IVote {
+export interface IVoteDb extends Omit<IVote, 'dates'> {
   _id: any;
   createdAt: Date;
   updatedAt: Date;
+  dates: Array<{
+    date: Date;
+    voteType: string;
+    start?: Date | null;
+    end?: Date | null;
+  }>;
 };
 
 export interface IVoteUserDb extends IVoteDb {
   user: IUserDb;
 }
 
-export type PVote = Omit<IVote, 'user' | 'event'>;
+/** Данные голоса в форме, пригодной для записи в БД. */
+export type PVote = { dates: IVoteDb['dates'] };
 
 export const getVoteById = (id: any) => UVoteModel.findById(id);
 export const getVotesByUser = (user: any) => UVoteModel.find({ user });
 export const getVotesByEvent = (event: any) => UVoteModel.find({ event });
 export const deleteVotesByEvent = (event: any) => UVoteModel.deleteMany({ event });
-export const createVote = (val: IVote) => new UVoteModel(val).save().then((vote) => vote.toObject());
+
+export const createVote = (val: Omit<IVote, 'dates'> & PVote) =>
+  new UVoteModel(val).save().then((vote) => vote.toObject());
 
 export const isVoteExist = (user: any, event: any) =>
   UVoteModel.exists({ user, event }).then((exist) => exist?._id);

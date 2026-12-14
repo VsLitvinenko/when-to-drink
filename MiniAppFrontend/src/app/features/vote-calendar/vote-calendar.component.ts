@@ -12,10 +12,11 @@ import { FeatureLoadDirective } from 'src/app/shared/directives';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { SharedFeatureModule } from 'src/app/shared';
 import { format, getISODay } from 'date-fns';
+import { parseDateOnly } from 'src/app/shared/helpers';
 import { isEqual } from 'lodash';
 
 
-const timeFormat = "yyyy-MM-dd'T'HH:mm:ss";
+const timeFormat = 'HH:mm';
 interface VoteUpdatedEvent {
   refreshUsers: boolean;
 }
@@ -55,7 +56,8 @@ export class VoteCalendarComponent {
       if (daysOfWeekSet.size === 0) {
         return true;
       }
-      const date = new Date(dateString);
+      // dateString приходит из ion-datetime как ISO (YYYY-MM-DD); парсим как локальную дату
+      const date = parseDateOnly(dateString);
       return daysOfWeekSet.has(getISODay(date));
     };
   });
@@ -126,8 +128,8 @@ export class VoteCalendarComponent {
 
   protected readonly timeForm = form(this.timeFormModel, (path) => {
     validateTree(path, (ctx) => {
-      const start = new Date(ctx.valueOf(path.start));
-      const end = new Date(ctx.valueOf(path.end));
+      const start = ctx.valueOf(path.start);
+      const end = ctx.valueOf(path.end);
       return start >= end ? { kind: 'datesStartAfterEnd' } : null;
     });
   })
@@ -166,12 +168,8 @@ export class VoteCalendarComponent {
   public updateFocusedDate(voteDate?: VoteDate): void {
     this.focusedDate = voteDate;
 
-    const start = voteDate?.start
-      ? format(voteDate.start, timeFormat)
-      : this.lastAppliedStartTime;
-    const end = voteDate?.end
-      ? format(voteDate.end, timeFormat)
-      : this.lastAppliedEndTime;
+    const start = voteDate?.start ?? this.lastAppliedStartTime;
+    const end = voteDate?.end ?? this.lastAppliedEndTime;
 
     this.timeFormModel.set({ start, end });
   }
