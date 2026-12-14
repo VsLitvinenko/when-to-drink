@@ -1,9 +1,10 @@
-import { IonAccordion, IonAccordionGroup, IonCheckbox, IonRange } from '@ionic/angular';
+import { IonCheckbox, IonRange } from '@ionic/angular';
 import { ResultFiltersLocalize } from './result-filters.localize';
 import { Component, Input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SharedFeatureModule } from 'src/app/shared';
 import { isNil } from 'lodash';
+import { PanelComponent } from 'src/app/shared/components';
 
 @Component({
   selector: 'app-result-filters',
@@ -11,8 +12,7 @@ import { isNil } from 'lodash';
   styleUrls: ['./result-filters.component.scss'],
   imports: [
     SharedFeatureModule,
-    IonAccordionGroup,
-    IonAccordion,
+    PanelComponent,
     IonCheckbox,
     IonRange,
     FormsModule,

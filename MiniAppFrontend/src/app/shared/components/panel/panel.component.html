@@ -13,8 +13,8 @@
 @if (expanded()) {
   <div
     class="panel-content"
-    animate.enter="panel-enter"
-    animate.leave="panel-leave"
+    [animate.enter]="animateOpacity() ? 'panel-enter panel-fade' : 'panel-enter'"
+    [animate.leave]="animateOpacity() ? 'panel-leave panel-fade' : 'panel-leave'"
     [style.--panel-offset-y]="offsetY()"
   >
     <div

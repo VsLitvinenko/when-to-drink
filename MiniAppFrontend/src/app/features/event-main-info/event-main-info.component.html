@@ -8,7 +8,7 @@
   externalAnimateEl="#votePageMainContent"
 >
   <!-- header -->
-  <div panel-header class="header-item" [class.expanded]="panel.expanded()">
+  <div panel-header class="header-item">
     <ion-avatar slot="start">
       @let imgSrc = eventInfo ? (eventInfo.avatarUrl ?? eventInfo.creator.photoUrl) : null;
       <img appImgLoad [src]="imgSrc | dbImageSrc"/>

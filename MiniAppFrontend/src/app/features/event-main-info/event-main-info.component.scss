@@ -70,7 +70,7 @@ $avatarScale: 2.5;
   }
 }
 
-.header-item.expanded {
+app-panel.expanded .header-item {
   ion-label {
     opacity: 0;
     transform: translateX(calc(50vw - 1rem));

@@ -1,49 +1,58 @@
 
-<ion-accordion-group mode="ios" [class.disabled]="disabled">
-  <ion-accordion value="filters" toggleIcon="remove-outline">
-
-    <ion-item slot="header" class="header-item">
+<app-panel
+  #panel
+  [animateOpacity]="false"
+  [class.disabled]="disabled"
+  externalAnimateEl="#resultMainContainer"
+>
+  <div class="header-item" panel-header>
+    <ion-item mode="ios" lines="none">
       <ion-label> {{ ResultFiltersLocalize.FilterResults | localize }} </ion-label>
+      <ion-icon
+        slot="end"
+        color="dark"
+        aria-hidden="true"
+        name="chevron-forward-outline"/>
+    </ion-item>
+  </div>
+
+  <ion-list panel-content mode="ios">
+    <ion-item>
+      <ion-checkbox [(ngModel)]="trimPast">
+        {{ ResultFiltersLocalize.IgnorePastDates | localize }}
+      </ion-checkbox>
+    </ion-item>
+    <ion-item>
+      <ion-checkbox [(ngModel)]="onlyWithMe">
+        {{ ResultFiltersLocalize.OnlyWithMe | localize }}
+      </ion-checkbox>
+    </ion-item>
+    <ion-item>
+      <ion-checkbox [(ngModel)]="onlyReady">
+        {{ ResultFiltersLocalize.Only | localize }}
+        <ion-text color="primary">
+          {{ ResultFiltersLocalize.Ready | localize }}
+        </ion-text>
+      </ion-checkbox>
     </ion-item>
 
-    <ion-list slot="content" mode="ios">
-      <ion-item>
-        <ion-checkbox [(ngModel)]="trimPast">
-          {{ ResultFiltersLocalize.IgnorePastDates | localize }}
-        </ion-checkbox>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox [(ngModel)]="onlyWithMe">
-          {{ ResultFiltersLocalize.OnlyWithMe | localize }}
-        </ion-checkbox>
-      </ion-item>
-      <ion-item>
-        <ion-checkbox [(ngModel)]="onlyReady">
-          {{ ResultFiltersLocalize.Only | localize }}
-          <ion-text color="primary">
-            {{ ResultFiltersLocalize.Ready | localize }}
-          </ion-text>
-        </ion-checkbox>
-      </ion-item>
-
-      <ion-item lines="none" >
-        <ion-label>
-          {{ ResultFiltersLocalize.AtLeast | localize }}
-        </ion-label>
-        <ion-note>
-          {{ membersCount() }}
-          {{ ResultFiltersLocalize.Member | localizeMany : membersCount() }}
-        </ion-note>
-      </ion-item>
-      <ion-item lines="none" class="range-list-item">
-        <ion-range
-          [(ngModel)]="membersCount"
-          [snaps]="true"
-          [min]="1"
-          [max]="maxMembers"
-          [ticks]="maxMembers <= 10"
-        ></ion-range>
-      </ion-item>
-    </ion-list>
-  </ion-accordion>
-</ion-accordion-group>
+    <ion-item lines="none" >
+      <ion-label>
+        {{ ResultFiltersLocalize.AtLeast | localize }}
+      </ion-label>
+      <ion-note>
+        {{ membersCount() }}
+        {{ ResultFiltersLocalize.Member | localizeMany : membersCount() }}
+      </ion-note>
+    </ion-item>
+    <ion-item lines="none" class="range-list-item">
+      <ion-range
+        [(ngModel)]="membersCount"
+        [snaps]="true"
+        [min]="1"
+        [max]="maxMembers"
+        [ticks]="maxMembers <= 10"
+      ></ion-range>
+    </ion-item>
+  </ion-list>
+</app-panel>

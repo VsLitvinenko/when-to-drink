@@ -8,15 +8,19 @@ let nextPanelId = 0;
   templateUrl: './panel.component.html',
   styleUrls: ['./panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.expanded]': 'expanded()',
+  },
 })
 export class PanelComponent implements AfterViewInit, OnDestroy {
   public readonly expanded = model(false);
-
 
   // additional static offset to animation height
   public readonly offsetY = input<string>();
   // any neighbor panel animation should move to
   public readonly externalAnimateEl = input<HTMLElement | string>();
+  // whether the panel fades in/out during enter/leave animation
+  public readonly animateOpacity = input(true);
 
   protected readonly contentId = `app-panel-content-${nextPanelId++}`;
   private readonly el = inject(ElementRef);
