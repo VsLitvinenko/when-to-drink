@@ -131,7 +131,7 @@ export class EventMainInfoComponent {
     const message = this.local.localizeSync(EventMainInfoLocalize.NotifyDetails);
     const okText = this.local.localizeSync(EventMainInfoLocalize.NotifyAction);
     const sentMessage = this.local.localizeSync(EventMainInfoLocalize.NotificationSent);
-    const emptyMessage = this.local.localizeSync(EventMainInfoLocalize.AllAnswered);
+    const emptyMessage = this.local.localizeSync(EventMainInfoLocalize.NobodyToNotify);
 
     this.confirm.createConfirm({ header, message, okText }).pipe(
       filter(Boolean),
@@ -145,7 +145,7 @@ export class EventMainInfoComponent {
       if (res.notified > 0) {
         this.toast.success(sentMessage, 'notifications-outline');
       } else {
-        this.toast.light(emptyMessage, 'checkmark-outline');
+        this.toast.light(emptyMessage, 'notifications-off-outline');
       }
     });
   }

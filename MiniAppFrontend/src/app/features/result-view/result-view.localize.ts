@@ -57,8 +57,8 @@ export const ResultViewLocalize: LocalizationPreset<LocalizeEnum> = {
     ru: 'Отправить',
   },
   NobodyToNotify: {
-    en: 'Nobody to notify',
-    ru: 'Некого уведомлять',
+    en: 'No members to notify',
+    ru: 'Нет участников, которым можно отправить уведомление',
   },
   ResultDateBecameEmpty: {
     en: 'Seems like no one is choosing this date anymore',

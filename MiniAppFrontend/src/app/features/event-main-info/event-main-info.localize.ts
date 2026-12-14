@@ -26,7 +26,7 @@ enum LocalizeEnum {
   YouCanJoinLater = 'YouCanJoinLater',
   EventWasLeft = 'EventWasLeft',
   NotificationSent = 'NotificationSent',
-  AllAnswered = 'AllAnswered',
+  NobodyToNotify = 'NobodyToNotify',
 }
 
 export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
@@ -130,8 +130,8 @@ export const EventMainInfoLocalize: LocalizationPreset<LocalizeEnum> = {
     en: 'Reminder was sent to the members',
     ru: 'Напоминание отправлено участникам',
   },
-  AllAnswered: {
-    en: 'Everyone has already answered',
-    ru: 'Все уже ответили',
+  NobodyToNotify: {
+    en: 'No members to notify',
+    ru: 'Нет участников, которым можно отправить уведомление',
   },
 };

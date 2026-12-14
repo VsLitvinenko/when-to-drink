@@ -94,7 +94,7 @@ export class ResultDateInfoModalComponent {
         const sentMessage = this.local.localizeSync(ResultViewLocalize.ResultNotified);
         this.toast.success(sentMessage, 'notifications-outline');
       } else {
-        this.toast.light(emptyMessage, 'sad-outline');
+        this.toast.light(emptyMessage, 'notifications-off-outline');
       }
     });
   }
