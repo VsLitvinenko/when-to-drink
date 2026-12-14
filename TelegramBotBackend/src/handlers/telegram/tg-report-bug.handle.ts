@@ -1,8 +1,9 @@
-import { handleBotError } from '../../telegram';
 import { notifyAdminAboutReport } from '../../notifications';
+import { TelegramLocalize } from './telegram.localize';
+import { handleBotError } from '../../telegram';
 import { createReport } from '../../database';
 import { createLogChild } from '../../logs';
-import { getTgLocalize, TelegramLocalize } from './telegram.localize';
+import { getTgLocalize } from '../../localize';
 import TelegramBot from 'node-telegram-bot-api';
 
 

@@ -1,6 +1,7 @@
 import { getEventsByCreator, isTgUserExist } from '../../database';
-import { getTgLocalize, TelegramLocalize } from './telegram.localize';
+import { TelegramLocalize } from './telegram.localize';
 import { getBotUrl } from '../../telegram';
+import { getTgLocalize } from '../../localize';
 import TelegramBot from 'node-telegram-bot-api';
 
 

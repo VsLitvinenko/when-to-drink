@@ -1,4 +1,5 @@
-import { getTgLocalize, TelegramLocalize } from './telegram.localize';
+import { TelegramLocalize } from './telegram.localize';
+import { getTgLocalize } from '../../localize';
 import { env } from '../../env';
 import TelegramBot from 'node-telegram-bot-api';
 

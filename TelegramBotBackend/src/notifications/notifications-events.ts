@@ -1,11 +1,12 @@
 import { isUnreachableTgError, markUserUnreachable } from './tg-error.helper';
+import { getTgLocalize, getTgLocalizeByCode } from '../localize';
+import { NotificationsLocalize } from './notifications.localize';
 import { SendMessageOptions } from 'node-telegram-bot-api';
 import { InitData } from '@telegram-apps/init-data-node';
-import { format } from 'date-fns';
 import { bot, getBotUrl } from '../telegram';
-import { getTgLocalize, getTgLocalizeByCode, TelegramLocalize } from '../handlers/telegram';
 import { IEventDb, IUser } from '../database';
 import { createLogChild } from '../logs';
+import { format } from 'date-fns';
 
 const logger = createLogChild('telegram', 'eventNotify');
 
@@ -21,8 +22,8 @@ export const sendMessageOnCreateEvent = async (data: InitData, event: IEventDb) 
     const loc = getTgLocalize(data.user as any);
     const options: SendMessageOptions = { disable_web_page_preview: true };
     const eventLink = `${event.name} - ${botUrl}?startapp=event${event._id}`;
-    const baseMessage = TelegramLocalize.EventCreated[loc];
-    const shareMessage = TelegramLocalize.ShareWithFriends[loc];
+    const baseMessage = NotificationsLocalize.EventCreated[loc];
+    const shareMessage = NotificationsLocalize.ShareWithFriends[loc];
     const message = `${baseMessage}:\n\n${eventLink}\n\n${shareMessage}`;
     await bot.sendMessage(data.user.id, message, options);
   } catch (e) {
@@ -46,7 +47,7 @@ export const notifyEventMembersToVote = async (event: IEventDb, users: IUser[]):
 
   const results = await Promise.allSettled(uniqueUsers.map((user) => {
     const loc = getTgLocalizeByCode(user.tgLanguageCode);
-    const remindText = TelegramLocalize.RemindToVote[loc].replace('{eventName}', event.name);
+    const remindText = NotificationsLocalize.RemindToVote[loc].replace('{eventName}', event.name);
     const message = `${remindText}\n${eventLink}`;
     return bot.sendMessage(user.tgId, message, options);
   }));
@@ -77,7 +78,7 @@ export const notifyEventMembersAboutResultDate = async (event: IEventDb, users: 
 
   const results = await Promise.allSettled(uniqueUsers.map((user) => {
     const loc = getTgLocalizeByCode(user.tgLanguageCode);
-    const text = TelegramLocalize.ResultDateSelected[loc]
+    const text = NotificationsLocalize.ResultDateSelected[loc]
       .replace('{eventName}', event.name)
       .replace('{date}', dateString);
 

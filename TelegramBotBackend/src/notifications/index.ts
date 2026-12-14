@@ -1,2 +1,2 @@
-export * from './event.notify';
-export * from './report.notify';
+export * from './notifications-events';
+export * from './notifications-reports';
