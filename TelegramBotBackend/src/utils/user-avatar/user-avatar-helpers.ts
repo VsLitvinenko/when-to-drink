@@ -1,5 +1,5 @@
-import { createLogChild } from '../logs';
-import { bot } from '../telegram';
+import { createLogChild } from '../../logs';
+import { bot } from '../../telegram';
 
 const avatarLogger = createLogChild('telegram', 'avatar');
 

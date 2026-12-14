@@ -1,6 +1,6 @@
 import { downloadTgFile, getUserAvatarRef } from './user-avatar-helpers';
 import { createHash } from 'node:crypto';
-import { createLogChild } from '../logs';
+import { createLogChild } from '../../logs';
 
 const logger = createLogChild('cache', 'userAvatar');
 

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { IUserDb } from '../database';
+import { IUserDb } from '../../database';
 
 /**
  * Placeholder avatar for users without a profile photo.

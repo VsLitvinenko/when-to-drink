@@ -1,5 +1,5 @@
+import { buildUserAvatarPlaceholder, getUserAvatar } from '../../utils/user-avatar';
 import { getUserById, IUserDb } from '../../database';
-import { buildUserAvatarPlaceholder, getUserAvatar } from '../../user-avatar';
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 
