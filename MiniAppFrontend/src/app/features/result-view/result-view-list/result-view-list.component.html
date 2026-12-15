@@ -1,5 +1,5 @@
 @let dateLocalize = (localizeFormat$ | async) ?? undefined;
-@for (group of (groupedDates() | keyvalue | sortBy : 'key' : 'desc'); track group.key) {
+@for (group of (groupedDates() | keyvalue | sortBy : 'key'); track group.key) {
   <ion-list mode="ios">
     <ion-item class="month-group-item">
       <ion-note>
