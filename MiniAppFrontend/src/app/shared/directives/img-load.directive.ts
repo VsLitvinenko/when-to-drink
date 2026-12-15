@@ -6,6 +6,7 @@ import { Directive, ElementRef, inject, Input } from '@angular/core';
 })
 export class ImgLoadDirective {
   @Input() set src(imgSrc: string | null | undefined) {
+    this.loadFailed = false;
     if (imgSrc) {
       this.img.src = imgSrc;
       this.showPlaceholder();
@@ -15,6 +16,7 @@ export class ImgLoadDirective {
   }
 
   @Input() imgPlaceholder: string = 'assets/no-avatar.png'
+  private loadFailed = false;
 
   private readonly elRef = inject(ElementRef);
   private get img(): HTMLImageElement {
@@ -25,6 +27,16 @@ export class ImgLoadDirective {
 
   constructor() {
     this.img.onload = () => this.hidePlaceholder();
+    // blocked / missing image (e.g. an avatar route that returns 404) must not
+    // leave the skeleton spinning forever — fall back to the placeholder once.
+    this.img.onerror = () => {
+      this.hidePlaceholder();
+      if (this.loadFailed) {
+        return;
+      }
+      this.loadFailed = true;
+      this.img.src = this.imgPlaceholder;
+    };
   }
 
   private showPlaceholder(): void {

@@ -1,14 +1,14 @@
-import { computed, Directive, inject, input } from '@angular/core';
+import { computed, Directive, inject, input, output } from '@angular/core';
 import { VoteType } from '../vote-calendar/models';
-import { format, startOfDay } from 'date-fns';
-import { ResultDate } from './models';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { finalize, shareReplay, startWith, Subject, switchMap, tap } from 'rxjs';
 import { ResultViewRequestService } from './result-view-request.service';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
+import { ToastService, TodayService } from 'src/app/core/services';
+import { ResultViewLocalize } from './result-view.localize';
+import { DateOnly } from 'src/app/shared/helpers';
+import { ResultDate } from './models';
 
-
-const today = startOfDay(new Date());
 
 @Directive({
   selector: '[appResultView]',
@@ -18,20 +18,22 @@ export class ResultViewDirective {
   public readonly eventId = input.required<string>();
   // filters
   public readonly min = input.required<number>();
-  public readonly noMaybe = input.required<boolean>();
-  public readonly noTime = input.required<boolean>();
+  public readonly onlyReady = input.required<boolean>();
   public readonly onlyWithMe = input.required<boolean>();
   public readonly trimPast = input.required<boolean>();
+
+  private readonly toast = inject(ToastService);
+  private readonly today = inject(TodayService).today;
 
   private readonly request = inject(ResultViewRequestService);
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
 
   private readonly refresh$ = new Subject<boolean>();
-  private readonly eventid$ = toObservable(this.eventId);
-  
+  private readonly eventId$ = toObservable(this.eventId);
+
   private readonly info$ = this.refresh$.pipe(
     startWith(true),
-    switchMap(() => this.eventid$),
+    switchMap(() => this.eventId$),
     tap(() => this.featureLoad?.incrLoading()),
     switchMap((eventId) =>
       this.request.getEventResults(eventId)
@@ -41,35 +43,63 @@ export class ResultViewDirective {
   );
 
   public readonly info = toSignal(this.info$);
-  private readonly dates = computed(() => this.info()?.dates ?? []);
+
+  private readonly dates = computed(() => {
+    const dates = this.info()?.dates ?? [];
+    // voteTypes based on min filter
+    return this.calculateVoteTypes(dates, this.min())
+  });
 
   public readonly filteredDates = computed(() => {
-    return this.dates().filter((date) =>
-      date.users.length >= this.min()
-      && (!this.trimPast() || date.date >= today)
-      && (!this.noMaybe() || date.voteType !== VoteType.Maybe)
-      && (!this.noTime() || date.voteType !== VoteType.Time)
-      && (!this.onlyWithMe() || date.isWithMe)
+    const today = this.today();
+    // voteTypes based on min filter
+    return this.dates().filter((d) =>
+      d.users.length >= this.min() &&
+      (!this.onlyReady() || d.voteType === VoteType.Ready) &&
+      (!this.trimPast() || d.date >= today) &&
+      (!this.onlyWithMe() || d.isWithMe)
     );
   });
 
+
   private readonly filteredDatesMap = computed(() => {
     const filteredDates = this.filteredDates();
-    return new Map(filteredDates.map((i) => [this.formatVoteDate(i.date), i]));
+    return new Map(filteredDates.map((i) => [i.date, i]));
   });
-  
+
+  public readonly showModal = output<ResultDate>();
+
   constructor() { }
 
   public refresh(): void {
     this.refresh$.next(true);
   }
 
-  public formatVoteDate(date: Date) {
-    return format(date, 'yyyy-MM-dd');
+  public getVoteDate(date: DateOnly): ResultDate | undefined {
+    return this.filteredDatesMap().get(date);
   }
 
-  public getVoteDate(date: Date): ResultDate | undefined {
-    const formatted = this.formatVoteDate(date);
-    return this.filteredDatesMap().get(formatted);
+  public showResultDate(date: DateOnly): void {
+    const resDate = this.dates().find((d) => d.date === date);
+    if (resDate) {
+      this.showModal.emit(resDate);
+    } else {
+      this.toast.warning(ResultViewLocalize.ResultDateBecameEmpty, 'sad-outline');
+    }
+  }
+
+  private calculateVoteTypes(dates: ResultDate[], min: number): ResultDate[] {
+    return dates.map((d) => {
+      let voteType: VoteType;
+      if (d.countReady >= min) {
+        voteType = VoteType.Ready;
+      } else if ((d.countReady + d.countTime) >= min) {
+        voteType = VoteType.Time;
+      } else {
+        voteType = VoteType.Maybe;
+      }
+
+      return { ...d, voteType };
+    });
   }
 }

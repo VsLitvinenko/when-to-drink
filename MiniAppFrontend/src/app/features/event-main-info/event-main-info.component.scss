@@ -1,36 +1,17 @@
-ion-accordion-group {
+@use "sass:math";
+
+app-panel {
+  display: block;
   border-radius: 0.5rem;
 }
 
 ion-list.info-list {
-  margin-top: 0.5rem;
+  // margin-top: 0.25rem;
   background: transparent;
 }
+
 ion-item {
   --background: transparent;
-
-  &.header-item {
-    border-radius: 0.5rem;
-    --padding-start: 0.75rem;
-    --min-height: 3.7rem;
-    ion-avatar {
-      width: 2.75rem !important;
-      height: 2.75rem !important;
-    }
-    .menu-button {
-      margin-right: -1rem;
-      ion-icon {
-        font-size: 1.25rem;
-      }
-    }
-    ::ng-deep {
-      .ion-accordion-toggle-icon {
-        position: absolute;
-        right: 3rem;
-      }
-    }
-  }
-
   &.notes-item {
     ion-label {
       margin-bottom: auto;
@@ -43,6 +24,71 @@ ion-item {
   }
 }
 
+$avatarSize: 3.5rem;
+$avatarScale: 2.5;
+
+.header-item {
+  display: flex;
+  align-items: flex-start;
+
+  margin-top: -1rem;
+  padding: 1.25rem 0.75rem 0.25rem;
+  background-color: var(--ion-background-color, #fff);
+
+  ion-avatar {
+    width: $avatarSize;
+    height: $avatarSize;
+    outline: 4px solid var(--ion-background-color, #fff);
+
+    transition: transform 250ms;
+  }
+
+  ion-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 1.25rem 1rem;
+
+    opacity: 1;
+    transition: transform 250ms, opacity 350ms;
+  }
+
+  .chevron-icon {
+    margin-top: 17px;
+    margin-bottom: 15px;
+    margin-left: auto;
+
+    font-size: 1.5rem;
+    transition: transform 250ms;
+  }
+
+  .menu-button {
+    margin-left: 0.25rem;
+    margin-right: -0.75rem;
+    ion-icon {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+app-panel.expanded .header-item {
+  ion-label {
+    opacity: 0;
+    transform: translateX(calc(50vw - 1rem));
+    transition: transform 250ms, opacity 150ms;
+  }
+
+  ion-avatar {
+    $centerOffset: math.div($avatarSize, 2) + 0.75rem + 1rem;
+    $verticalOffset: math.div($avatarSize, ($avatarScale - 1) * 2);
+    transform: translateX(calc(50vw - #{$centerOffset})) scale($avatarScale) translateY($verticalOffset);
+  }
+
+  .chevron-icon {
+    transform: rotate(90deg);
+  }
+}
+
 ion-popover {
   --offset-y: -0.25rem;
   --offset-x: -0.6rem;
@@ -51,17 +97,14 @@ ion-popover {
     padding: 0.25rem 0;
     background-color: var(--popover-menu-bg);
     white-space: nowrap;
+
+    .disabled-list-item {
+      pointer-events: none;
+      opacity: 0.5;
+    }
   }
 }
 
 app-avatars-list {
   opacity: 0.9;
-}
-
-ion-modal {
-  --height: auto;
-  app-users-list {
-    height: 60vh;
-    padding: 1rem;
-  }
 }

@@ -10,13 +10,15 @@
 
 <ion-list mode="ios">
   @for (user of filteredUsers(); track $index) {
+    @let ngClass = itemNgClass()?.(user);
     <ion-item
       [lines]="$last ? 'none' : ''"
+      [ngClass]="ngClass"
       [button]="clickable()"
       (click)="onUserClicked($index, user)"
     >
       <ion-avatar slot="start">
-        <img appImgLoad [src]="user.photoUrl"/>
+        <img appImgLoad [src]="user.photoUrl | dbImageSrc"/>
       </ion-avatar>
       @if (altLabelTemplateRef) {
         <ng-container

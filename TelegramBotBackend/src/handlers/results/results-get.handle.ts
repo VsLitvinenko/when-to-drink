@@ -1,7 +1,8 @@
+import { getEventById, getUserAvatarUrl, IEventDb, isEventExist, IUserDb, UVoteModel } from '../../database';
+import { DateOnly, toDateOnly, toWallTime, WallTime } from '../../utils/date';
 import { getAuthData } from '../../middlewares';
-import { getEventById, IEvent, isEventExist, IUserDb, UVoteModel } from '../../database';
 import { Request, Response } from 'express';
-import { format } from 'date-fns';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -11,14 +12,16 @@ type ReqQuery = {
 }
 type ReqRes = {
   eventId: string;
-  maxOverlap: number;
+  actualOverlap: number;
   dates: Array<{
     date: string;
-    voteType: string;
     isWithMe: boolean;
     start?: string;
     end?: string;
     noTimeOverlap?: boolean;
+    countReady: number;
+    countMaybe: number;
+    countTime: number;
     users: Array<{
       fullName: string;
       photoUrl?: string;
@@ -36,20 +39,23 @@ export async function resultGetHandle(
   req: Request<{}, ReqRes, {}, ReqQuery>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.query.eventId)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const eventId = await isEventExist(req.query.eventId);
   if (!eventId) {
     res.status(404);
     throw new Error('Cannot find event with this id');
   }
-  const tgAuthData = getAuthData(res);
-  const tgUserId = tgAuthData.user?.id;
+
   // get event start & end dates
-  const eInfo = await getEventById(eventId).select<EInfo>([
+  const eInfo = await getEventById(eventId).select([
     'specifyDaysOfWeek',
     'isoDaysOfWeek',
     'starts',
     'ends',
-  ]);
+  ]) as EInfo;
   // handle days of week params to secure previously created events
   const specifyDaysOfWeek = !!(eInfo.specifyDaysOfWeek && eInfo.isoDaysOfWeek?.length);
   const daysOfWeek = eInfo.isoDaysOfWeek ?? [];
@@ -59,7 +65,7 @@ export async function resultGetHandle(
     .match({ event: eventId })
     .unwind('$dates')
     .match({
-      'dates.date': { 
+      'dates.date': {
         $gte: eInfo.starts,
         $lte: eInfo.ends,
       },
@@ -75,7 +81,13 @@ export async function resultGetHandle(
     })
     .unwind('$user')
     .group({
-      _id: '$dates.date',
+      _id: {
+        $dateToString: {
+          format: '%Y-%m-%d',
+          date: '$dates.date',
+          timezone: 'UTC'
+        },
+      },
       start: { $max: '$dates.start' },
       end: { $min: '$dates.end' },
       items: {
@@ -87,64 +99,80 @@ export async function resultGetHandle(
         }
       }}
     )
-    .sort('_id'); 
+    .sort('_id');
+
+  // get auth data
+  const tgUserId = getAuthData(res).user?.id;
   // convert result fields
   const convertedDates = dbData
     .map((val) => {
-      const dFormat = 'yyyy-MM-dd';
-      const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
-      const date = format(new Date(val._id), dFormat);
-      const start = val.start ? format(val.start, tFormat) : undefined;
-      const end = val.end ? format(val.end, tFormat) : undefined;
+      const date: DateOnly = val._id;
+      const start: WallTime | undefined = val.start ? toWallTime(val.start) : undefined;
+      const end: WallTime | undefined = val.end ? toWallTime(val.end) : undefined;
       const isWithMe = val.items.some((i) => i.user.tgId === tgUserId);
       const noTimeOverlap = (start && end) ? start > end : undefined;
-      const voteType = aggregateVoteType(val.items);
-      const users = val.items.map((item) => ({
-        fullName: `${item.user.firstName} ${item.user.lastName}`,
-        photoUrl: item.user.photoUrl,
-        username: item.user.username,
-        voteType: item.voteType,
-        start: item.start ? format(item.start, tFormat) : undefined,
-        end: item.end ? format(item.end, tFormat) : undefined,
-      }));
-      return { date, start, end, isWithMe, noTimeOverlap, voteType, users };
+      const users = val.items.map((item) => mapUser(item));
+      return { date, start, end, isWithMe, noTimeOverlap, users, ...countVoteTypes(val) };
     });
+
+  const today = toDateOnly(new Date());
+  const actualOverlaps = dbData
+    .filter((d) => d._id >= today)
+    .map((d) => d.items.length);
+    
   // return result
   res.status(200).json({
     eventId: String(eventId),
     dates: convertedDates,
-    maxOverlap: convertedDates.length > 0
-      ? Math.max(...convertedDates.map((i) => i.users.length))
-      : 0,
+    actualOverlap: !!actualOverlaps.length ? Math.max(...actualOverlaps) : 0,
   });
 }
 
 /*-------------------------helpers-------------------------*/
 
-type EInfo = Pick<IEvent, 'starts' | 'ends' | 'specifyDaysOfWeek' | 'isoDaysOfWeek'>;
+type EInfo = Pick<IEventDb, 'starts' | 'ends' | 'specifyDaysOfWeek' | 'isoDaysOfWeek'>;
 
 type DateUser = {
   user: IUserDb;
   voteType: 'ready' | 'maybe' | 'time';
-  start?: string;
-  end?: string;
+  start?: Date | null;
+  end?: Date | null;
 };
 
 type DateUserGroup = {
-  _id: string;
+  _id: DateOnly;
   start: Date | null;
   end: Date | null;
   items: DateUser[];
 };
 
-const aggregateVoteType = (dates: DateUser[]): string => {
-  const voteTypes = dates.map((val) => val.voteType);
-  const voteTypesSet = new Set(voteTypes);
-  if (voteTypesSet.has('maybe')) {
-    return 'maybe';
-  } else if (voteTypesSet.has('time')) {
-    return 'time';
-  } else {
-    return 'ready'
-  }
+const mapUser = (item: DateUser) => ({
+  fullName: `${item.user.firstName} ${item.user.lastName}`,
+  photoUrl: getUserAvatarUrl(item.user),
+  username: item.user.username,
+  voteType: item.voteType,
+  start: item.start ? toWallTime(item.start) : undefined,
+  end: item.end ? toWallTime(item.end) : undefined,
+});
+
+const countVoteTypes = (group: DateUserGroup) => {
+  let countReady = 0;
+  let countMaybe = 0;
+  let countTime = 0;
+
+  group.items.forEach((i) => {
+    switch (i.voteType) {
+      case 'ready':
+        countReady++;
+        break;
+      case 'maybe':
+        countMaybe++;
+        break;
+      case 'time':
+        countTime++;
+        break;
+    }
+  });
+
+  return { countReady, countMaybe, countTime };
 };

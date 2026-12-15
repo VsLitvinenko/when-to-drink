@@ -1,13 +1,15 @@
-import { handleBotError, notifyAdminAboutReport } from '../../telegram';
+import { notifyAdminAboutReport } from '../../notifications';
+import { TelegramLocalize } from './telegram.localize';
+import { handleBotError } from '../../telegram';
 import { createReport } from '../../database';
 import { createLogChild } from '../../logs';
-import { getTgLocalize, TelegramLocalize } from './telegram.localize';
+import { getTgLocalize } from '../../utils/localize';
 import TelegramBot from 'node-telegram-bot-api';
 
 
 const logger = createLogChild('telegram', 'ReportBug');
 
-export const reportBugCommandHandle = async (bot: TelegramBot, chatId: number, user?: TelegramBot.User) => {
+export const reportBugCommandHandle = async (bot: TelegramBot, chatId: number, user: TelegramBot.User) => {
   const loc = getTgLocalize(user);
   const options: TelegramBot.SendMessageOptions = { reply_markup: { force_reply: true, selective: true } };
   const replyText = TelegramLocalize.ReportBugInit[loc];

@@ -3,19 +3,44 @@
   pointer-events: none;
 }
 
-ion-accordion {
-  background: var(--ion-color-light, #f4f5f8);
-  border-radius: 0.5rem;
-  --padding-end: 0;
+app-panel {
+  overflow: hidden;
 }
 
 .header-item {
-  --inner-padding-end: 0.9rem;
+  background-color: var(--ion-background-color, #fff);
+
+  ion-item {
+    background: var(--ion-color-light, #f4f5f8);
+    border-radius: 0.5rem;
+    transition: border-radius 250ms step-end;
+  }
+
+  ion-icon {
+    margin-right: 1px;
+    font-size: 1.25rem;
+    transition: transform 250ms;
+  }
 }
 
-ion-list {  
-  background: var(--ion-color-light, #f4f5f8);
+app-panel.expanded .header-item {
+  ion-item  {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    transition: border-radius 250ms step-start;
+  }
+
+  ion-icon {
+    transform: rotate(90deg);
+  }
 }
+
+ion-list {
+  background: var(--ion-color-light, #f4f5f8);
+  border-bottom-left-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+}
+
 ion-item {
   --background: transparent;
   ion-text {

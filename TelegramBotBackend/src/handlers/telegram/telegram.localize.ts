@@ -1,21 +1,23 @@
+import { Localization, LocalizationPreset, LocalizationSet } from '../../utils/localize';
 import TelegramBot from 'node-telegram-bot-api';
-import { Localization, LocalizationPreset, LocalizationSet } from '../../localize/localize.model';
 
 
-export const getTgLocalize = (user: TelegramBot.User): Localization => {
-  const loc = user?.language_code as Localization;
+export const getTgLocalizeByCode = (languageCode?: string): Localization => {
+  const loc = languageCode as Localization;
   return LocalizationSet.has(loc) ? loc : Localization.en;
+};
+
+export const getTgLocalize = (user?: TelegramBot.User): Localization => {
+  return getTgLocalizeByCode(user?.language_code);
 };
 
 
 enum LocalizeEnum {
   StartMessage = 'StartMessage',
   NoCreatedEvents = 'NoCreatedEvents',
-  NoVotedEvents = 'NoVotedEvents',
+  NoMemberEvents = 'NoMemberEvents',
   AmountOfCreated = 'AmountOfCreated',
-  AmountOfVoted = 'AmountOfVoted',
-  EventCreated = 'EventCreated',
-  ShareWithFriends = 'ShareWithFriends',
+  AmountOfMemberEvents = 'AmountOfMemberEvents',
   ReportBugInit = 'ReportBugInit',
   ReportBugCancel = 'ReportBugCancel',
   ReportBugSuccess = 'ReportBugSuccess',
@@ -33,25 +35,17 @@ export const TelegramLocalize: LocalizationPreset<LocalizeEnum> = {
     en: 'You have not created any events yet',
     ru: 'Вы все еще не создали ни одного события',
   },
-  NoVotedEvents: {
-    en: 'You have not voted in any events yet',
-    ru: 'Вы все еще не поучаствовали ни в одном событии',
+  NoMemberEvents: {
+    en: 'You are not a member of any upcoming events yet',
+    ru: 'Вы пока не участвуете ни в одном предстоящем событии',
   },
   AmountOfCreated: {
     en: 'Amount of created events',
     ru: 'Всего создано событий',
   },
-  AmountOfVoted: {
-    en: 'Amount of events you have voted',
+  AmountOfMemberEvents: {
+    en: 'Amount of upcoming events you take part in',
     ru: 'Количество событий, в которых вы участвуете',
-  },
-  EventCreated: {
-    en: 'You have created a new event',
-    ru: 'Вы создали новое событие',
-  },
-  ShareWithFriends: {
-    en: 'Do not forget to share it with your friends!',
-    ru: 'Не забудьте поделиться им с друзьями!'
   },
   ReportBugInit: {
     en: 'Please describe the issue you encountered. Optionally attach a screenshot as a photo (not a file).',

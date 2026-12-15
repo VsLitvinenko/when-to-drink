@@ -1,22 +1,29 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
 import { UserItem } from 'src/app/shared/components';
+import { DateOnly } from 'src/app/shared/helpers';
+import { Observable } from 'rxjs';
 
 
 export interface EventInfo {
   id: string;
   name: string;
-  starts: string;
-  ends: string;
-  description?: string;
-  specifyDaysOfWeek?: boolean;
-  isoDaysOfWeek?: number[];
+  starts: DateOnly;
+  ends: DateOnly;
+  description: string;
+  avatarUrl: string | null;
+  specifyDaysOfWeek: boolean;
+  isoDaysOfWeek: number[];
   creator: UserItem;
   canEdit: boolean;
 }
 
-export type EventBody = Omit<EventInfo, 'id' | 'users' | 'creator'>;
+export type EventBody = Omit<EventInfo, 'id' | 'users' | 'creator' | 'avatarUrl' | 'canEdit'>;
+
+export interface EventAvatarResponse {
+  id: string;
+  avatarUrl?: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -37,5 +44,15 @@ export class EdiEventFormRequestService {
 
   public updateEvent(eventId: string, body: EventBody): Observable<EventInfo> {
     return this.http.patch<any>(`${this.baseUrl}/${eventId}`, body);
+  }
+
+  public uploadEventAvatar(eventId: string, file: File): Observable<EventAvatarResponse> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    return this.http.post<EventAvatarResponse>(`${this.baseUrl}/${eventId}/avatar`, formData);
+  }
+
+  public deleteEventAvatar(eventId: string): Observable<EventAvatarResponse> {
+    return this.http.delete<EventAvatarResponse>(`${this.baseUrl}/${eventId}/avatar`);
   }
 }

@@ -2,123 +2,146 @@
 @let eventUsers = users();
 @let localizeFormat = (localizeFormat$ | async) ?? undefined;
 
-<ion-accordion-group mode="ios">
-  <ion-accordion value="info">
-    <!-- header -->
-    <ion-item slot="header" class="header-item">
-      <ion-avatar slot="start">
-        <img appImgLoad [src]="eventInfo?.creator?.photoUrl"/>
-      </ion-avatar>
-      <ion-label> {{ eventInfo?.name ?? 'Event name' }} </ion-label>
-      <ion-button
-        id="menu-popover-trigger"
-        class="menu-button" slot="end"
-        color="dark" fill="clear" size="large"
-        (click)="$event.stopPropagation()">
-        <ion-icon name="ellipsis-vertical" slot="icon-only"/>
-      </ion-button>
-      <ion-popover
-        mode="ios"
-        trigger="menu-popover-trigger"
-        triggerAction="click"
-        [dismissOnSelect]="true"
-        [arrow]="false">
-        <ng-template>
-          <ion-list class="popover-menu-list" lines="none">
-            <ion-item button [detail]="false" (click)="refreshInfo(); refreshUsers()">
-              <ion-icon name="refresh-outline" slot="start" color="medium"/>
-              <ion-label> {{ EventMainInfoLocalize.Refresh | localize }} </ion-label>
-            </ion-item>
-            <ion-item button [detail]="false" (click)="share()">
-              <ion-icon name="share-social-outline" slot="start" color="medium"/>
-              <ion-label> {{ EventMainInfoLocalize.Share | localize }} </ion-label>
-            </ion-item>
-            <ion-item button [detail]="false" (click)="copyToClipboard()">
-              <ion-icon name="link-outline" slot="start" color="medium"/>
-              <ion-label> {{ EventMainInfoLocalize.Link | localize }} </ion-label>
-            </ion-item>
-            <!-- creator only actions -->
-            @if (eventInfo?.canEdit) {
-              <ion-item button [detail]="false" (click)="redirectToEdit()">
-                <ion-icon name="create-outline" slot="start" color="medium"/>
-                <ion-label> {{ EventMainInfoLocalize.Edit | localize }} </ion-label>
-              </ion-item>
-              <ion-item button [detail]="false" (click)="deleteEvent()">
-                <ion-icon name="trash-outline" slot="start" color="danger"/>
-                <ion-label color="danger"> {{ EventMainInfoLocalize.Delete | localize }} </ion-label>
-              </ion-item>
-            }
-          </ion-list>
-        </ng-template>
-      </ion-popover>
+<app-panel
+  #panel
+  offsetY="calc(3.5rem * (2.5 - 1))"
+  externalAnimateEl="#votePageMainContent"
+>
+  <!-- header -->
+  <div panel-header class="header-item">
+    <ion-avatar slot="start">
+      @let imgSrc = eventInfo ? (eventInfo.avatarUrl ?? eventInfo.creator.photoUrl) : null;
+      <img appImgLoad [src]="imgSrc | dbImageSrc"/>
+    </ion-avatar>
+
+    <ion-label> {{ eventInfo?.name ?? 'Event name' }} </ion-label>
+
+    <ion-icon
+      class="chevron-icon"
+      slot="end"
+      color="dark"
+      aria-hidden="true"
+      name="chevron-forward-outline"/>
+
+    <ion-button
+      id="menu-popover-trigger"
+      class="menu-button" slot="end"
+      color="dark" fill="clear"
+      size="large" shape="round"
+      (click)="$event.stopPropagation()">
+      <ion-icon name="ellipsis-vertical" slot="icon-only"/>
+    </ion-button>
+  </div>
+
+  <ion-list panel-content class="info-list" mode="ios">
+    @let membersCount = eventUsers?.length ?? 0;
+    @if (membersCount > 0) {
+      <ion-item button [detail]="true" (click)="membersModal.show(eventUsers ?? [])">
+        <ion-label>
+          {{ membersCount }}
+          {{ EventMainInfoLocalize.Member | localizeMany : membersCount }}
+        </ion-label>
+        <app-avatars-list [users]="eventUsers ?? []"/>
+      </ion-item>
+    }
+
+    <ion-item>
+      <ion-label> {{ EventMainInfoLocalize.EventName | localize }} </ion-label>
+      <ion-note color="dark"> {{ eventInfo?.name }} </ion-note>
     </ion-item>
-    <!-- content -->
-    <ion-list class="info-list" slot="content" mode="ios">
-      @let membersCount = eventUsers?.length ?? 0;
-      @if (membersCount > 0) {
-        <ion-item button [detail]="false" (click)="usersModal.present()">
-          <ion-label>
-            {{ membersCount }}
-            {{ EventMainInfoLocalize.Member | localizeMany : membersCount }}
-          </ion-label>
-          <app-avatars-list [users]="eventUsers ?? []"/>
+
+    <ion-item>
+      <ion-label> {{ EventMainInfoLocalize.Initiator | localize }} </ion-label>
+      <ion-note> {{ eventInfo?.creator?.fullName }} </ion-note>
+    </ion-item>
+
+    <ion-item>
+      <ion-label> {{ EventMainInfoLocalize.Starts | localize }} </ion-label>
+      <ion-note> {{ eventInfo?.starts | dateOnly : 'dd.MM.yyyy'}} </ion-note>
+    </ion-item>
+
+    @let hasDaysOfWeek = !!(eventInfo?.specifyDaysOfWeek && eventInfo?.isoDaysOfWeek?.length);
+    @let hasDescription = !!eventInfo?.description;
+
+    <ion-item [lines]="hasDaysOfWeek || hasDescription ? '' : 'none'">
+      <ion-label> {{ EventMainInfoLocalize.Ends | localize }} </ion-label>
+      <ion-note> {{ eventInfo?.ends | dateOnly : 'dd.MM.yyyy'}} </ion-note>
+    </ion-item>
+
+    @if (hasDaysOfWeek) {
+      <ion-item [lines]="eventInfo?.description ? '' : 'none'">
+        <ion-label> {{ EventMainInfoLocalize.DaysOfWeek | localize }} </ion-label>
+        <ion-note>
+          @for (item of eventInfo?.isoDaysOfWeek; track $index) {
+            @let label = daysOfWeek[item - 1] | date : 'EEE' : undefined : localizeFormat;
+            {{ label | titlecase }}{{ $last ? '' : ',' }}
+          }
+        </ion-note>
+      </ion-item>
+    }
+
+    @if (hasDescription) {
+      <ion-item class="notes-item" lines="none">
+        <ion-label> {{ EventMainInfoLocalize.Description | localize }} </ion-label>
+        <ion-note> {{ eventInfo?.description }} </ion-note>
+      </ion-item>
+    }
+  </ion-list>
+</app-panel>
+
+<!-- actions popover -->
+<ion-popover
+  mode="ios"
+  trigger="menu-popover-trigger"
+  triggerAction="click"
+  [dismissOnSelect]="true"
+  [arrow]="false">
+  <ng-template>
+    <ion-list class="popover-menu-list" lines="none">
+      <ion-item button [detail]="false" (click)="refresh.emit(void 0); refreshInfo(); refreshUsers()">
+        <ion-icon name="refresh-outline" slot="start" color="medium"/>
+        <ion-label> {{ EventMainInfoLocalize.Refresh | localize }} </ion-label>
+      </ion-item>
+      <ion-item button [detail]="false" (click)="share()">
+        <ion-icon name="share-social-outline" slot="start" color="medium"/>
+        <ion-label> {{ EventMainInfoLocalize.Share | localize }} </ion-label>
+      </ion-item>
+      <ion-item button [detail]="false" (click)="copyToClipboard()">
+        <ion-icon name="link-outline" slot="start" color="medium"/>
+        <ion-label> {{ EventMainInfoLocalize.Link | localize }} </ion-label>
+      </ion-item>
+      <!-- non-creator actions -->
+      @if (!eventInfo?.canEdit) {
+        <ion-item button [detail]="false" (click)="leaveEvent()">
+          <ion-icon name="log-out-outline" slot="start" color="danger"/>
+          <ion-label color="danger"> {{ EventMainInfoLocalize.Leave | localize }} </ion-label>
         </ion-item>
       }
-      <ion-item>
-        <ion-label> {{ EventMainInfoLocalize.Initiator | localize }} </ion-label>
-        <ion-note> {{ eventInfo?.creator?.fullName }} </ion-note>
-      </ion-item>
-
-      <ion-item>
-        <ion-label> {{ EventMainInfoLocalize.Starts | localize }} </ion-label>
-        <ion-note> {{ eventInfo?.starts | date : 'dd.MM.yyyy'}} </ion-note>
-      </ion-item>
-
-      @let hasDaysOfWeek = !!(eventInfo?.specifyDaysOfWeek && eventInfo?.isoDaysOfWeek?.length);
-      @let hasDescription = !!eventInfo?.description;
-
-      <ion-item [lines]="hasDaysOfWeek || hasDescription ? '' : 'none'">
-        <ion-label> {{ EventMainInfoLocalize.Ends | localize }} </ion-label>
-        <ion-note> {{ eventInfo?.ends | date : 'dd.MM.yyyy'}} </ion-note>
-      </ion-item>
-
-      @if (hasDaysOfWeek) {
-        <ion-item [lines]="eventInfo?.description ? '' : 'none'">
-          <ion-label> {{ EventMainInfoLocalize.DaysOfWeek | localize }} </ion-label>
-          <ion-note>
-            @for (item of eventInfo?.isoDaysOfWeek; track $index) {
-              @let label = daysOfWeek[item - 1] | date : 'EEE' : undefined : localizeFormat;
-              {{ label | titlecase }}{{ $last ? '' : ',' }}
-            }
-          </ion-note>
+      <!-- creator only actions -->
+      @if (eventInfo?.canEdit) {
+        @if (!eventInfo.resultDate) {
+          @let canNotify = canNotify$ | async;
+          <ion-item
+            button [detail]="false"
+            [class.disabled-list-item]="!canNotify"
+            (click)="notifyMembers()">
+            <ion-icon
+              slot="start" color="medium"
+              [name]="canNotify ? 'notifications-outline' : 'notifications-off-outline'"/>
+            <ion-label> {{ EventMainInfoLocalize.Notify | localize }} </ion-label>
+          </ion-item>
+        }
+        <ion-item button [detail]="false" (click)="redirectToEdit()">
+          <ion-icon name="create-outline" slot="start" color="medium"/>
+          <ion-label> {{ EventMainInfoLocalize.Edit | localize }} </ion-label>
         </ion-item>
-      }
-
-      @if (hasDescription) {
-        <ion-item class="notes-item" lines="none">
-          <ion-label> {{ EventMainInfoLocalize.Description | localize }} </ion-label>
-          <ion-note> {{ eventInfo?.description }} </ion-note>
+        <ion-item button [detail]="false" (click)="deleteEvent()">
+          <ion-icon name="trash-outline" slot="start" color="danger"/>
+          <ion-label color="danger"> {{ EventMainInfoLocalize.Delete | localize }} </ion-label>
         </ion-item>
       }
     </ion-list>
-  </ion-accordion>
-</ion-accordion-group>
-
-<ion-modal
-  #usersModal
-  [initialBreakpoint]="1"
-  [breakpoints]="[0, 1]">
-  <ng-template>
-    <app-users-list
-      [users]="eventUsers ?? []"
-      (searchFocused)="usersModal.backdropDismiss = !$event"
-    >
-      <ng-template #end let-user>
-        <ion-note *ngIf="user.username" class="username">
-          {{ '@' + user.username }}
-        </ion-note>
-      </ng-template>
-    </app-users-list>
   </ng-template>
-</ion-modal>
+</ion-popover>
 
+<app-event-members-modal #membersModal [eventId]="eventInfo?.id!"/>

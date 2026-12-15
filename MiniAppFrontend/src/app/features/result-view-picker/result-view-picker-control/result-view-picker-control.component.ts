@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { SharedFeatureModule } from 'src/app/shared';
 import { ViewPick } from '../models/view-pick.enum';
 
@@ -13,8 +13,6 @@ export class ResultViewPickerControlComponent {
 
   public readonly ViewPick = ViewPick;
   public readonly value = signal(ViewPick.List);
-
-  @Output() refresh = new EventEmitter();
 
   constructor() {}
 }

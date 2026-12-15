@@ -1,3 +1,5 @@
+import { DateOnly, WallTime } from 'src/app/shared/helpers';
+
 export enum VoteType {
   Ready = 'ready',
   Maybe = 'maybe',
@@ -5,8 +7,8 @@ export enum VoteType {
 }
 
 export interface VoteDate {
-  date: Date;
+  date: DateOnly;
   voteType: VoteType;
-  start?: Date;
-  end?: Date; 
+  start?: WallTime;
+  end?: WallTime;
 }

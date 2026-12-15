@@ -1,5 +1,5 @@
 import { Directive, inject, OnDestroy, OnInit } from '@angular/core';
-import { IonPopover } from '@ionic/angular/standalone';
+import { IonPopover } from '@ionic/angular';
 import { filter, fromEvent, Subject, switchMap, takeUntil } from 'rxjs';
 
 @Directive({

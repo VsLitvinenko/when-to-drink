@@ -1,16 +1,19 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { IonAccordion, IonAccordionGroup, IonAvatar, IonModal, IonPopover } from '@ionic/angular/standalone';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, linkedSignal, Output } from '@angular/core';
+import { filter, finalize, from, map, of, shareReplay, startWith, Subject, switchMap, take, tap, timer } from 'rxjs';
+import { IonAvatar, IonPopover } from '@ionic/angular';
 import { SharedFeatureModule } from 'src/app/shared';
-import { AvatarsListComponent, UsersListComponent } from 'src/app/shared/components';
+import { AvatarsListComponent, PanelComponent } from 'src/app/shared/components';
 import { EventMainInfoLocalize } from './event-main-info.localize';
-import { Router } from '@angular/router';
 import { SmallToolsService, TelegramService, ToastService } from 'src/app/core/services';
-import { ConfirmService } from 'src/app/core/confirm';
-import { LocalizeService } from 'src/app/shared/localize';
-import { filter, finalize, from, shareReplay, startWith, Subject, switchMap, take, tap } from 'rxjs';
 import { EventMainInfoRequestService } from './event-main-info-request.service';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FeatureLoadDirective, ImgLoadDirective } from 'src/app/shared/directives';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { EventMembersModalComponent } from '../event-members-modal';
+import { LocalizeService } from 'src/app/shared/localize';
+import { ConfirmService } from 'src/app/core/confirm';
+import { DbImageSrcPipe } from 'src/app/shared/pipes';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-event-main-info',
@@ -19,14 +22,13 @@ import { FeatureLoadDirective, ImgLoadDirective } from 'src/app/shared/directive
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SharedFeatureModule,
-    IonAccordionGroup,
-    IonAccordion,
+    PanelComponent,
     IonAvatar,
-    IonModal,
     IonPopover,
+    EventMembersModalComponent,
     AvatarsListComponent,
-    UsersListComponent,
     ImgLoadDirective,
+    DbImageSrcPipe,
   ],
 })
 export class EventMainInfoComponent {
@@ -40,6 +42,7 @@ export class EventMainInfoComponent {
   private readonly request = inject(EventMainInfoRequestService);
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
 
+  @Output() refresh = new EventEmitter<void>();
   private refreshInfo$ = new Subject<boolean>();
   private refreshUsers$ = new Subject<boolean>();
 
@@ -66,10 +69,9 @@ export class EventMainInfoComponent {
   );
 
 
-
   public readonly info = toSignal(this.info$);
   public readonly users = toSignal(this.users$);
-  
+
   private readonly local = inject(LocalizeService);
   public readonly localizeFormat$ = this.local.localizationWithFormat$;
   public readonly EventMainInfoLocalize = EventMainInfoLocalize;
@@ -77,7 +79,22 @@ export class EventMainInfoComponent {
   private readonly tools = inject(SmallToolsService);
   public readonly daysOfWeek = this.tools.daysOfWeek;
 
-  constructor() { }
+  private readonly notifyCooldownDate = linkedSignal(() => {
+    const info = this.info();
+    return info?.notificationCooldown
+      ? new Date(info.notificationCooldown)
+      : null;
+  });
+
+  public readonly canNotify$ = toObservable(this.notifyCooldownDate).pipe(
+    switchMap((date) => date
+      ? timer(date).pipe(map(() => true), startWith(false))
+      : of(true)
+    ),
+    shareReplay(1)
+  );
+
+  constructor() {}
 
   public refreshInfo(): void {
     this.refreshInfo$.next(true);
@@ -88,15 +105,10 @@ export class EventMainInfoComponent {
   }
 
   public copyToClipboard(): void {
-    this.tg.getEventTgLink(this.eventId())
-      .pipe(
-        switchMap((link) => from(navigator.clipboard.writeText(link))),
-        take(1)
-      )
-      .subscribe(() => {
-        const toastMessage = this.local.localizeSync(EventMainInfoLocalize.ClipboardLink);
-        this.toast.light(toastMessage, 'clipboard-outline')
-      });
+    this.tg.getEventTgLink(this.eventId()) .pipe(
+      switchMap((link) => from(navigator.clipboard.writeText(link))),
+      take(1)
+    ).subscribe(() => this.toast.light(EventMainInfoLocalize.ClipboardLink, 'clipboard-outline'));
   }
 
   public share(): void {
@@ -105,21 +117,67 @@ export class EventMainInfoComponent {
     }
   }
 
+  public updateNotifyCooldown(date: Date): void {
+    this.notifyCooldownDate.set(date);
+  }
+
+  public notifyMembers(): void {
+    this.confirm.createConfirm({
+      header: EventMainInfoLocalize.NotifyQuestion,
+      message: EventMainInfoLocalize.NotifyDetails,
+      okText: EventMainInfoLocalize.NotifyAction,
+    }).pipe(
+      filter(Boolean),
+      tap(() => this.featureLoad?.incrLoading()),
+      switchMap(() => this.request.notifyMembers(this.eventId())),
+      finalize(() => this.featureLoad?.decrLoading())
+    ).subscribe((res) => {
+      if (res.notificationCooldown) {
+        this.notifyCooldownDate.set(new Date(res.notificationCooldown));
+      }
+      if (res.notified > 0) {
+        this.toast.success(EventMainInfoLocalize.NotificationSent, 'notifications-outline');
+      } else {
+        this.toast.light(EventMainInfoLocalize.NobodyToNotify, 'notifications-off-outline');
+      }
+    });
+  }
+
   public redirectToEdit(): void {
     const queryParams = { eventId: this.eventId() };
     this.router.navigate(['edit'], { queryParams });
   }
 
+  public leaveEvent(): void {
+    this.confirm.createConfirm({
+      header: EventMainInfoLocalize.LeaveQuestion,
+      message: EventMainInfoLocalize.YouCanJoinLater,
+      okText: EventMainInfoLocalize.Leave,
+      okDanger: true,
+    }).pipe(
+      filter(Boolean),
+      tap(() => this.featureLoad?.incrLoading()),
+      switchMap(() => this.request.leaveEvent(this.eventId())),
+      tap(() => this.toast.info(EventMainInfoLocalize.EventWasLeft, 'log-out-outline')),
+      finalize(() => this.featureLoad?.decrLoading())
+    ).subscribe(() => {
+      this.refreshInfo();
+      this.refreshUsers();
+      this.refresh.emit(void 0);
+    });
+  }
+
   public deleteEvent(): void {
-    const header = this.local.localizeSync(EventMainInfoLocalize.DeleteQuestion);
-    const message = this.local.localizeSync(EventMainInfoLocalize.CannotBeUndone);
-    const okText = this.local.localizeSync(EventMainInfoLocalize.Delete);
-    const toastMessage = this.local.localizeSync(EventMainInfoLocalize.EventWasDeleted);
-    this.confirm.createConfirm({ header, message, okText, okDanger: true }).pipe(
+    this.confirm.createConfirm({
+      header: EventMainInfoLocalize.DeleteQuestion,
+      message: EventMainInfoLocalize.CannotBeUndone,
+      okText: EventMainInfoLocalize.Delete,
+      okDanger: true,
+    }).pipe(
       filter(Boolean),
       tap(() => this.featureLoad?.incrLoading()),
       switchMap(() => this.request.deleteEvent(this.eventId())),
-      tap(() => this.toast.info(toastMessage, 'trash-outline')),
+      tap(() => this.toast.info(EventMainInfoLocalize.EventWasDeleted, 'trash-outline')),
       finalize(() => this.featureLoad?.decrLoading())
     ).subscribe(() => this.router.navigate(['edit']))
   }

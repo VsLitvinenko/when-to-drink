@@ -1,20 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, Output, output, signal, viewChild } from '@angular/core';
 import { PreventContextDirective, VoteDataDirective, VoteHandleClickDirective, VoteHandlePopoverDirective } from './directives';
 import { distinctUntilChanged, finalize, map, merge, Observable, shareReplay, startWith, Subject, switchMap, tap, withLatestFrom } from 'rxjs';
-import { IonDatetime, IonChip, IonPopover, IonModal } from '@ionic/angular/standalone';
-import { SharedFeatureModule } from 'src/app/shared';
-import { format, getISODay } from 'date-fns';
+import { formatWallTime, getIsoDay, parseDateOnly } from 'src/app/shared/helpers';
+import { IonDatetime, IonChip, IonPopover, IonModal } from '@ionic/angular';
 import { TimeModalDataAction, VoteDate, VoteType } from './models';
-import { FormsModule } from '@angular/forms';
 import { SmallToolsService, ToastService } from 'src/app/core/services';
 import { LocalizeService } from 'src/app/shared/localize';
 import { VoteCalendarLocalize } from './vote-calendar.localize';
-import { EventVote, VoteCalendarRequestService } from './vote-calendar-request.service';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { VoteCalendarRequestService } from './vote-calendar-request.service';
+import { form, FormField, validateTree } from '@angular/forms/signals';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { SharedFeatureModule } from 'src/app/shared';
 import { isEqual } from 'lodash';
 
-const timeFormat = "yyyy-MM-dd'T'HH:mm:ss";
+
+interface VoteUpdatedEvent {
+  refreshUsers: boolean;
+}
 
 @Component({
   selector: 'app-vote-calendar',
@@ -27,7 +30,7 @@ const timeFormat = "yyyy-MM-dd'T'HH:mm:ss";
     IonChip,
     IonPopover,
     IonModal,
-    FormsModule,
+    FormField,
     VoteDataDirective,
     VoteHandleClickDirective,
     VoteHandlePopoverDirective,
@@ -41,8 +44,9 @@ export class VoteCalendarComponent {
   public readonly eventId = input.required<string>();
   public readonly minDate = input();
   public readonly maxDate = input();
+  public readonly disabled = input<boolean>(false);
   public readonly daysOfWeek = input<number[]>();
-  public readonly voteUpdated = output<EventVote>();
+  public readonly voteUpdated = output<VoteUpdatedEvent>();
 
   public readonly isDateEnabled = computed(() => {
     const daysOfWeekSet = new Set(this.daysOfWeek());
@@ -50,8 +54,9 @@ export class VoteCalendarComponent {
       if (daysOfWeekSet.size === 0) {
         return true;
       }
-      const date = new Date(dateString);
-      return daysOfWeekSet.has(getISODay(date));
+      // dateString приходит из ion-datetime как ISO (YYYY-MM-DD); парсим как локальную дату
+      const date = parseDateOnly(dateString);
+      return daysOfWeekSet.has(getIsoDay(date));
     };
   });
 
@@ -61,14 +66,20 @@ export class VoteCalendarComponent {
   public readonly saveDates$ = new Subject<boolean>();
 
   private readonly request = inject(VoteCalendarRequestService);
+  private readonly refresh$ = new Subject<void>();
   private readonly featureLoad = inject(FeatureLoadDirective, { optional: true });
 
   // get init data
   private readonly loadedEventVote$ = toObservable(this.eventId).pipe(
-    tap(() => this.featureLoad?.incrLoading()),
     switchMap((eventId) =>
-      this.request.getEventVote(eventId)
-        .pipe(finalize(() => this.featureLoad?.decrLoading()))
+      this.refresh$.pipe(
+        startWith(void 0),
+        tap(() => this.featureLoad?.incrLoading()),
+        switchMap(() =>
+          this.request.getEventVote(eventId)
+            .pipe(finalize(() => this.featureLoad?.decrLoading()))
+        )
+      )
     ),
     shareReplay(1)
   );
@@ -81,11 +92,11 @@ export class VoteCalendarComponent {
       this.request.updateEventVote(this.eventId(), dates)
         .pipe(finalize(() => this.featureLoad?.decrLoading()))
     ),
-    tap((eventVote) => this.voteUpdated.emit(eventVote)),
-    tap(() => {
-      const message = this.loc.localizeSync(VoteCalendarLocalize.HasBeenSaved);
-      this.toast.info(message, 'cloud-done-outline');
+    tap((res) => {
+      const refreshUsers = !res.alreadyVoted || res.dates.length === 0;
+      this.voteUpdated.emit({ refreshUsers });
     }),
+    tap(() => this.toast.info(VoteCalendarLocalize.HasBeenSaved, 'cloud-done-outline')),
     shareReplay(1)
   );
 
@@ -104,17 +115,22 @@ export class VoteCalendarComponent {
       map((dates) => dates.slice())
     ),
   );
-  
-  public readonly startTime = signal(format(new Date(), timeFormat));
-  public readonly endTime = signal(format(new Date(), timeFormat));
-  public lastAppliedStartTime = this.startTime();
-  public lastAppliedEndTime = this.endTime();
-  
-  public readonly isTimeInvalid = computed(() => {
-    const startDate = new Date(this.startTime());
-    const endDate = new Date(this.endTime());
-    return startDate >= endDate;
+
+  protected readonly timeFormModel = signal({
+    start: formatWallTime(new Date()),
+    end: formatWallTime(new Date())
   });
+
+  protected readonly timeForm = form(this.timeFormModel, (path) => {
+    validateTree(path, (ctx) => {
+      const start = ctx.valueOf(path.start);
+      const end = ctx.valueOf(path.end);
+      return start >= end ? { kind: 'datesStartAfterEnd' } : null;
+    });
+  })
+
+  protected lastAppliedStartTime = this.timeFormModel().start;
+  protected lastAppliedEndTime = this.timeFormModel().end;
 
   public focusedDate?: VoteDate = undefined;
   public timeModalAction = signal<TimeModalDataAction | undefined>(undefined);
@@ -140,30 +156,30 @@ export class VoteCalendarComponent {
 
   constructor() { }
 
+  public refresh(): void {
+    this.refresh$.next(void 0);
+  }
+
   public updateFocusedDate(voteDate?: VoteDate): void {
     this.focusedDate = voteDate;
 
-    const startValue = voteDate?.start
-      ? format(voteDate.start, timeFormat)
-      : this.lastAppliedStartTime;
-    const endValue = voteDate?.end
-      ? format(voteDate.end, timeFormat)
-      : this.lastAppliedEndTime;
-      
-    this.startTime.set(startValue);
-    this.endTime.set(endValue);
+    const start = voteDate?.start ?? this.lastAppliedStartTime;
+    const end = voteDate?.end ?? this.lastAppliedEndTime;
+
+    this.timeFormModel.set({ start, end });
   }
 
   public onTimeSelected(timeModal: IonModal): void {
-    this.lastAppliedStartTime = this.startTime();
-    this.lastAppliedEndTime = this.endTime();
+    this.lastAppliedStartTime = this.timeFormModel().start;
+    this.lastAppliedEndTime = this.timeFormModel().end;
+
     const action = this.timeModalAction();
     if (action) {
-      action({ time: true, start: this.startTime(), end: this.endTime() });
+      action({ time: true, ...this.timeFormModel() });
       this.timeModalAction.set(undefined);
       this.timeModalCancel.set(undefined);
     }
     timeModal.dismiss();
   }
-  
+
 }

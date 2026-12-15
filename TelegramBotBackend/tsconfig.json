@@ -1,13 +1,15 @@
 {
   "compilerOptions": {
     "module": "NodeNext",
-    "baseUrl": "src",
+    "target": "ES2022",
+    "rootDir": "src",
     "outDir": "dist",
     "sourceMap": true,
     "noImplicitAny": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "strict": true
   },
   "include": ["src/**/*"]
 }

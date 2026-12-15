@@ -1,32 +1,47 @@
-import { authMiddleware, dbUserMiddleware, errorHandleMiddleware, getAuthData, getDbUserId } from './middlewares';
-import { eventsRouter, resultsRouter, utilsRouter, votesRouter } from './routes';
+import { avatarsRouter, eventAvatarsRouter, eventsRouter, resultsRouter, utilsRouter, votesRouter } from './routes';
+import { authMiddleware, dbUserMiddleware, errorHandleMiddleware } from './middlewares';
+import { logger } from './logs';
 import { env } from './env';
-import express from 'express';
-import http from 'http';
-import cors from 'cors';
 import compression from 'compression';
 import bodyParser from 'body-parser';
+import express from 'express';
+import mongoose from 'mongoose';
+import http from 'http';
+import cors from 'cors';
+
 
 const app = express();
 
-export const initServer = () => {
+const healthPayload = () => ({
+  health: true,
+  version: env.appVersion(),
+  db: mongoose.connection.readyState === 1,
+});
+
+export const initServer = (): http.Server => {
   app.use(cors({ credentials: true }));
   app.use(compression());
   app.use(bodyParser.json());
 
+  // health check
+  app.get('/health', (req, res) => {
+    res.json(healthPayload());
+  });
+
+  app.post('/health', (req, res) => {
+    res.json(healthPayload());
+  });
+
+  // images rote
+  app.use('/api/avatars', avatarsRouter);
+
   app.use(authMiddleware);
   app.use(dbUserMiddleware);
 
-  // health check
-  app.post('/health', (req, res) => {
-    const authData = getAuthData(res);
-    const dbUserId = getDbUserId(res);
-    console.log('TG AUTH DATA', authData);
-    res.json({ tgAuth: authData, dbId: dbUserId });
-  });
-
   // routes
   app.use('/api/events', eventsRouter);
+  app.use('/api/events', eventAvatarsRouter);
+
   app.use('/api/votes', votesRouter);
   app.use('/api/results', resultsRouter);
   app.use('/api/utils', utilsRouter);
@@ -35,5 +50,9 @@ export const initServer = () => {
   app.use(errorHandleMiddleware);
 
   const server = http.createServer(app);
-  server.listen(env.port());
-}
+  server.listen(env.port(), '0.0.0.0', () => {
+    logger.info(`HTTP server listening on 0.0.0.0:${env.port()}`);
+  });
+
+  return server;
+};

@@ -1,0 +1,98 @@
+<ion-modal
+  #modal
+  [initialBreakpoint]="1"
+  [breakpoints]="[0, 1]"
+  (ionModalDidDismiss)="clearData()"
+>
+  <ng-template>
+    @if (resultDate(); as resDate) {
+      <div class="header">
+        @if ((dateFormat$ | async); as format) {
+          <h3> {{ resDate.date | dateOnly : format.dateFormat : format.localize }} </h3>
+        }
+        @if (resDate.noTimeOverlap) {
+          <ion-chip color="danger">
+            <ion-icon name="alert-circle-outline"/>
+            <ion-label> {{ ResultViewLocalize.NoTimeOverlap | localize }} </ion-label>
+          </ion-chip>
+        } @else {
+          <ion-chip [color]="Helpers.getColorByType(resDate.voteType)" class="ion-activated">
+            <ion-icon [name]="Helpers.getIconByType(resDate.voteType)"></ion-icon>
+            <ion-label>
+              {{ resDate.start ?? '00:00' }} -
+              {{ resDate.end ?? '23:59' }}
+            </ion-label>
+          </ion-chip>
+        }
+      </div>
+
+      <app-users-list
+        [users]="resDate.users"
+        [clickable]="true"
+        (userClicked)="toggleUserMode($event.user)"
+        (searchFocused)="modal.backdropDismiss = !$event">
+        <ng-template #altLabel let-user>
+          <ion-label class="user-label">
+            @if (timeModeIndexes.has(user.index)) {
+              <ion-text color="medium">
+                {{ user.username ? ('@' + user.username) : user.fullName }}
+              </ion-text>
+            }
+            @else { {{ user.fullName }} }
+          </ion-label>
+        </ng-template>
+
+        <ng-template #end let-user>
+          @if (timeModeIndexes.has(user.index)) {
+            <!-- time mode -->
+            <ion-text [color]="Helpers.getColorByType(user.voteType)" class="user-time-info">
+              {{ user.start ?? '00:00' }} -
+              {{ user.end ?? '23:59' }}
+            </ion-text>
+          } @else {
+            <!-- default mode -->
+            <ion-icon
+              [color]="Helpers.getColorByType(user.voteType)"
+              [icon]="Helpers.getIconByType(user.voteType)"
+            ></ion-icon>
+          }
+
+        </ng-template>
+      </app-users-list>
+
+      @if (canEdit()) {
+        <div class="creator-actions">
+          @if (isEventResult()) {
+            <ion-button
+              class="main-button"
+              mode="ios" color="dark"
+              (click)="selectResultDate(null)"
+            > {{ ResultViewLocalize.CancelSelection | localize }} </ion-button>
+
+            <ion-button
+              class="secondary-button"
+              mode="ios" color="warning"
+              [disabled]="!canNotify()"
+              (click)="notifyResultDate()"
+            >
+              @let icon = canNotify() ? 'notifications-outline' : 'notifications-off-outline';
+              <ion-icon slot="icon-only" [name]="icon"/>
+            </ion-button>
+          } @else {
+            <ion-button
+              class="main-button"
+              mode="ios" color="light"
+              (click)="selectResultDate(resDate.date)"
+            >
+              @let buttonLabel = eventResult()
+                ? ResultViewLocalize.ChangeSelection
+                : ResultViewLocalize.SelectDate;
+
+              {{ buttonLabel | localize }}
+            </ion-button>
+          }
+        </div>
+      }
+    }
+  </ng-template>
+</ion-modal>

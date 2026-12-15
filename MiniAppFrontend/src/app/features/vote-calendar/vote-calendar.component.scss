@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: center;
   height: 100%;
-  min-width: 350px;
+  min-width: 320px;
   align-self: center;
 }
 
@@ -26,9 +26,14 @@
   }
   .chips {
     display: flex;
-    padding: 0 0.2rem;
+    padding: 0 0.5rem;
     justify-content: space-between;
     gap: 0.5rem;
+
+    ion-chip {
+      margin-inline: 0;
+    }
+
     .chip-container.active {
       ion-chip {
         background: rgba(var(--ion-color-base-rgb, 0, 0, 0), 0.215) !important;
@@ -61,7 +66,10 @@
 }
 
 ion-datetime {
-  border-radius: 0;
+  &:last-child {
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+  }
 }
 
 ion-popover {

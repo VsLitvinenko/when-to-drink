@@ -1,0 +1,93 @@
+name: when-to-drink
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:?MONGO_USER is required}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?MONGO_PASSWORD is required}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:-vslitvinenko}/when-to-drink/backend:${IMAGE_TAG:-latest}
+    build: ./TelegramBotBackend
+    restart: unless-stopped
+    init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      TZ: UTC
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_VERSION: ${IMAGE_TAG:-latest}
+      PRODUCTION: "true"
+      WEB_APP_URL: ${WEB_APP_URL:?WEB_APP_URL is required}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:?TELEGRAM_TOKEN is required}
+      TELEGRAM_ADMIN_ID: ${TELEGRAM_ADMIN_ID:?TELEGRAM_ADMIN_ID is required}
+      TELEGRAM_TOKEN_EXPIRES_IN: ${TELEGRAM_TOKEN_EXPIRES_IN:-86400}
+      DATABASE_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/wtd?authSource=admin
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_OWNER:-vslitvinenko}/when-to-drink/frontend:${IMAGE_TAG:-latest}
+    build: ./MiniAppFrontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      FRONTEND_API_URL: ${FRONTEND_API_URL:-/api}
+      FRONTEND_IS_TELEGRAM_MINI_APP: ${FRONTEND_IS_TELEGRAM_MINI_APP:-true}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Public entry point. CloudPub (RU-friendly) publishes the frontend over HTTPS.
+  # Keep the `hostname` and the cloudpub_data volume unchanged: the agent identity
+  # (and therefore the public *.cloudpub.ru URL) is derived from them.
+  cloudpub:
+    image: cloudpub/cloudpub:latest
+    restart: unless-stopped
+    hostname: cloudpub
+    command: run
+    environment:
+      TOKEN: ${CLOUDPUB_TOKEN:?CLOUDPUB_TOKEN is required}
+      HTTP: frontend:80
+    volumes:
+      - cloudpub_data:/home/cloudpub
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+  # Optional fallback: docker compose --profile cloudflare up -d
+  cloudflared:
+    profiles: ["cloudflare"]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+  cloudpub_data:

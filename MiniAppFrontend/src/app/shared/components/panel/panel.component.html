@@ -1,0 +1,27 @@
+<div
+  class="panel-header"
+  role="button"
+  tabindex="0"
+  [attr.aria-expanded]="expanded()"
+  [attr.aria-controls]="expanded() ? contentId : null"
+  (keydown)="onHeaderKeydown($event)"
+  (click)="toggle()"
+>
+  <ng-content select="[panel-header]" />
+</div>
+
+@if (expanded()) {
+  <div
+    class="panel-content"
+    [animate.enter]="animateOpacity() ? 'panel-enter panel-fade' : 'panel-enter'"
+    [animate.leave]="animateOpacity() ? 'panel-leave panel-fade' : 'panel-leave'"
+    [style.--panel-offset-y]="offsetY()"
+  >
+    <div
+      class="panel-content-inner"
+      [id]="contentId"
+    >
+      <ng-content select="[panel-content]" />
+    </div>
+  </div>
+}

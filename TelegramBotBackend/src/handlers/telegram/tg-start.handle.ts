@@ -1,9 +1,10 @@
-import { getTgLocalize, TelegramLocalize } from './telegram.localize';
+import { TelegramLocalize } from './telegram.localize';
+import { getTgLocalize } from '../../utils/localize';
 import { env } from '../../env';
 import TelegramBot from 'node-telegram-bot-api';
 
 
-export const startCommandHandle = async (bot: TelegramBot, chatId: number, user?: TelegramBot.User) => {
+export const startCommandHandle = async (bot: TelegramBot, chatId: number, user: TelegramBot.User) => {
   const options: TelegramBot.SendMessageOptions = {
     reply_markup: {
       inline_keyboard: [

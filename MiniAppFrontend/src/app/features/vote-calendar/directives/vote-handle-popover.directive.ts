@@ -1,8 +1,8 @@
 import { AfterViewInit, Directive, inject, Input, Output } from '@angular/core';
 import { VoteDataDirective } from './vote-data.directive';
 import { fromEvent, map, merge, Subject, switchMap, take, tap, throttleTime } from 'rxjs';
-import { IonPopover } from '@ionic/angular/standalone';
-import { touchHoldEvent } from 'src/app/shared/helpers';
+import { IonPopover } from '@ionic/angular';
+import { dateOnlyFromParts, touchHoldEvent } from 'src/app/shared/helpers';
 import { VoteDate, VoteType } from '../models';
 
 @Directive({
@@ -17,14 +17,13 @@ export class VoteHandlePopoverDirective implements AfterViewInit {
     map((el) => {
       if (!el) { return undefined; }
       const { day, month, year } = this.data.getDataFromButton(el);
-      const date = new Date(year, month - 1, day);
-      const formatted = this.data.formatVoteDate(date);
-      if (this.data.readyDates().has(formatted)) {
+      const date = dateOnlyFromParts(year, month, day);
+      if (this.data.readyDates().has(date)) {
         return { date, voteType: VoteType.Ready }
-      } else if (this.data.maybeDates().has(formatted)) {
+      } else if (this.data.maybeDates().has(date)) {
         return { date, voteType: VoteType.Maybe };
       } else {
-        return this.data.timeDates().get(formatted);
+        return this.data.timeDates().get(date);
       }
     })
   );
@@ -70,33 +69,28 @@ export class VoteHandlePopoverDirective implements AfterViewInit {
   }
 
   private handlePopoverButtons(event: any, year: number, month: number, day: number): void {
-    const date = new Date(year, month - 1, day);
-    const formatted = this.data.formatVoteDate(date);
+    const date = dateOnlyFromParts(year, month, day);
     if (event.clear || !event.ready && !event.maybe && !event.time) {
       // clear all if some action
-      this.data.readyDates().delete(formatted);
-      this.data.maybeDates().delete(formatted);
-      this.data.timeDates().delete(formatted);
+      this.data.readyDates().delete(date);
+      this.data.maybeDates().delete(date);
+      this.data.timeDates().delete(date);
     }
     if (event.ready) {
       // handle ready date
-      this.data.readyDates().add(formatted);
+      this.data.readyDates().add(date);
     } else if (event.maybe) {
       // handle maybe date
-      this.data.maybeDates().add(formatted);
+      this.data.maybeDates().add(date);
     } else if (event.time) {
       // handle time date
-      const startDate = new Date(event.start);
-      const endDate = new Date(event.end);
-      startDate.setFullYear(year, month - 1, day);
-      endDate.setFullYear(year, month - 1, day);
       const voteDate: VoteDate = {
         date: date,
         voteType: VoteType.Time,
-        start: startDate,
-        end: endDate,
+        start: event.start,
+        end: event.end,
       };
-      this.data.timeDates().set(formatted, voteDate);
+      this.data.timeDates().set(date, voteDate);
     }
     this.data.emitAllDatesSignals();
   }

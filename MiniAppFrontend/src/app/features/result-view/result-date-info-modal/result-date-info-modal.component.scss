@@ -1,0 +1,54 @@
+ion-modal {
+  --height: auto;
+  app-users-list {
+    padding: 0 1rem 1rem;
+    height: 52.25vh;
+
+    &:not(:last-child) {
+      height: calc(52.25vh - 4.625rem);
+    }
+  }
+}
+
+.header {
+  padding: 2rem 2rem 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+
+  h3 {
+    margin: 0;
+  }
+
+  ion-chip {
+    pointer-events: none;
+    margin: 0;
+  }
+}
+
+.user-label {
+  margin-block: 1rem;
+}
+
+.user-time-info {
+  font-size: 0.85rem;
+  margin-bottom: -1px;
+}
+
+.creator-actions {
+  padding: 0 1.75rem 1rem;
+  display: flex;
+  gap: 0.5rem;
+
+  .main-button {
+    flex-grow: 1;
+  }
+
+  .secondary-button {
+    width: 50px;
+    height: 50px;
+  }
+}

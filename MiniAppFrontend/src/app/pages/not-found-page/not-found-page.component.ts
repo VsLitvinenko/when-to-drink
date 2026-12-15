@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { IonButton } from '@ionic/angular/standalone';
+import { IonButton } from '@ionic/angular';
 import { PageCommonModule } from 'src/app/shared';
 import { NotFoundPageLocalize } from './not-found-page.localize';
 import { Router } from '@angular/router';

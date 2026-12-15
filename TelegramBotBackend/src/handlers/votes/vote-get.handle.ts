@@ -1,7 +1,8 @@
-import { format } from 'date-fns';
 import { getVoteById, isEventExist, isTgUserExist, isVoteExist, IVoteDb } from '../../database';
+import { toDateOnly, toWallTime } from '../../utils/date';
 import { getAuthData } from '../../middlewares';
 import { Request, Response } from 'express';
+import { isValidObjectId } from 'mongoose';
 
 
 /*-------------------------types-------------------------*/
@@ -26,6 +27,10 @@ export async function voteGetHandle(
   req: Request<{}, ReqRes, {}, ReqQuery>,
   res: Response<ReqRes>
 ) {
+  if (!isValidObjectId(req.query.eventId)) {
+    res.status(400);
+    throw new Error('Invalid event id');
+  }
   const tgAuth = getAuthData(res);
   const event = await isEventExist(req.query.eventId);
   if (!event) {
@@ -41,13 +46,11 @@ export async function voteGetHandle(
   }
   const vote = await getVoteById(voteId).select<VDates>('dates');
   // convert dates
-  const dFormat = 'yyyy-MM-dd';
-  const tFormat = "yyyy-MM-dd'T'HH:mm:ss";
-  const dates = vote.dates.map((d) => ({
-    date: format(d.date, dFormat),
+  const dates = vote!.dates.map((d) => ({
+    date: toDateOnly(d.date),
     voteType: d.voteType,
-    start: d.start ? format(d.start, tFormat) : undefined,
-    end: d.end ? format(d.end, tFormat) : undefined,
+    start: d.start ? toWallTime(d.start) : undefined,
+    end: d.end ? toWallTime(d.end) : undefined,
   }));
   res.status(200).json({ dates, alreadyVoted: true });
 }

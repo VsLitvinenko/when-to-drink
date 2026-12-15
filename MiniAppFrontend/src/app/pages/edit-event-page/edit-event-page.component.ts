@@ -1,13 +1,12 @@
 import { Component, inject, input } from '@angular/core';
 import { PageCommonModule } from 'src/app/shared';
 import { EditEventFormComponent } from 'src/app/features/edit-event-form';
-import { IonButton, ViewDidLeave } from '@ionic/angular/standalone';
-import { LocalizeService } from 'src/app/shared/localize';
+import { IonButton, ViewDidLeave } from '@ionic/angular';
 import { TelegramService, ToastService } from 'src/app/core/services';
 import { EditEventPageLocalize } from './edit-event-page.localize';
-import { Router } from '@angular/router';
 import { from, Observable, of, switchMap, take } from 'rxjs';
 import { ConfirmService } from 'src/app/core/confirm';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-edit-event-page',
@@ -30,8 +29,7 @@ export class EditEventPageComponent implements ViewDidLeave {
   private readonly toast = inject(ToastService);
   private readonly tg = inject(TelegramService);
   private readonly confirm = inject(ConfirmService);
-  
-  private readonly local = inject(LocalizeService);
+
   public readonly EditEventPageLocalize = EditEventPageLocalize;
 
   private preventLeave = false;
@@ -43,11 +41,14 @@ export class EditEventPageComponent implements ViewDidLeave {
   }
 
   canDeactivate(): Observable<boolean> {
-    const header = this.local.localizeSync(EditEventPageLocalize.LeaveQuestion);
-    const message = this.local.localizeSync(EditEventPageLocalize.LoseUnsaved);
-    return this.preventLeave
-      ? this.confirm.createConfirm({ header, message })
-      : of(true);
+    if (this.preventLeave) {
+      return this.confirm.createConfirm({
+        header: EditEventPageLocalize.LeaveQuestion,
+        message: EditEventPageLocalize.LoseUnsaved,
+      });
+    } else {
+      return of(true);
+    }
   }
 
   public onNoUnsavedChanges(noUnsaved: boolean): void {
@@ -62,8 +63,7 @@ export class EditEventPageComponent implements ViewDidLeave {
         take(1)
       )
       .subscribe(() => {
-        const toastMessage = this.local.localizeSync(EditEventPageLocalize.ClipboardLink);
-        this.toast.light(toastMessage, 'clipboard-outline')
+        this.toast.light(EditEventPageLocalize.ClipboardLink, 'clipboard-outline')
       });
   }
 

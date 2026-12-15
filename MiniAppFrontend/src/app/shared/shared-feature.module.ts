@@ -1,12 +1,14 @@
-import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { IonButton, IonLabel, IonIcon, IonButtons, IonItem, IonNote, IonList, IonText } from '@ionic/angular';
 import { LocalizeManyPipe, LocalizePipe } from './localize';
-import { IonButton, IonLabel, IonIcon, IonButtons, IonItem, IonNote, IonList, IonText } from '@ionic/angular/standalone';
+import { DateOnlyPipe } from './pipes/date-only.pipe';
+import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
 
 const sharedFeatureImports = [
   CommonModule,
   LocalizePipe,
   LocalizeManyPipe,
+  DateOnlyPipe,
   IonLabel,
   IonButton,
   IonButtons,
