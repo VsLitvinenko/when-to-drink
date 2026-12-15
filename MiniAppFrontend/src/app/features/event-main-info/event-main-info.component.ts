@@ -105,15 +105,10 @@ export class EventMainInfoComponent {
   }
 
   public copyToClipboard(): void {
-    this.tg.getEventTgLink(this.eventId())
-      .pipe(
-        switchMap((link) => from(navigator.clipboard.writeText(link))),
-        take(1)
-      )
-      .subscribe(() => {
-        const toastMessage = this.local.localizeSync(EventMainInfoLocalize.ClipboardLink);
-        this.toast.light(toastMessage, 'clipboard-outline')
-      });
+    this.tg.getEventTgLink(this.eventId()) .pipe(
+      switchMap((link) => from(navigator.clipboard.writeText(link))),
+      take(1)
+    ).subscribe(() => this.toast.light(EventMainInfoLocalize.ClipboardLink, 'clipboard-outline'));
   }
 
   public share(): void {
@@ -127,13 +122,11 @@ export class EventMainInfoComponent {
   }
 
   public notifyMembers(): void {
-    const header = this.local.localizeSync(EventMainInfoLocalize.NotifyQuestion);
-    const message = this.local.localizeSync(EventMainInfoLocalize.NotifyDetails);
-    const okText = this.local.localizeSync(EventMainInfoLocalize.NotifyAction);
-    const sentMessage = this.local.localizeSync(EventMainInfoLocalize.NotificationSent);
-    const emptyMessage = this.local.localizeSync(EventMainInfoLocalize.NobodyToNotify);
-
-    this.confirm.createConfirm({ header, message, okText }).pipe(
+    this.confirm.createConfirm({
+      header: EventMainInfoLocalize.NotifyQuestion,
+      message: EventMainInfoLocalize.NotifyDetails,
+      okText: EventMainInfoLocalize.NotifyAction,
+    }).pipe(
       filter(Boolean),
       tap(() => this.featureLoad?.incrLoading()),
       switchMap(() => this.request.notifyMembers(this.eventId())),
@@ -143,9 +136,9 @@ export class EventMainInfoComponent {
         this.notifyCooldownDate.set(new Date(res.notificationCooldown));
       }
       if (res.notified > 0) {
-        this.toast.success(sentMessage, 'notifications-outline');
+        this.toast.success(EventMainInfoLocalize.NotificationSent, 'notifications-outline');
       } else {
-        this.toast.light(emptyMessage, 'notifications-off-outline');
+        this.toast.light(EventMainInfoLocalize.NobodyToNotify, 'notifications-off-outline');
       }
     });
   }
@@ -156,16 +149,16 @@ export class EventMainInfoComponent {
   }
 
   public leaveEvent(): void {
-    const header = this.local.localizeSync(EventMainInfoLocalize.LeaveQuestion);
-    const message = this.local.localizeSync(EventMainInfoLocalize.YouCanJoinLater);
-    const okText = this.local.localizeSync(EventMainInfoLocalize.Leave);
-    const toastMessage = this.local.localizeSync(EventMainInfoLocalize.EventWasLeft);
-
-    this.confirm.createConfirm({ header, message, okText, okDanger: true }).pipe(
+    this.confirm.createConfirm({
+      header: EventMainInfoLocalize.LeaveQuestion,
+      message: EventMainInfoLocalize.YouCanJoinLater,
+      okText: EventMainInfoLocalize.Leave,
+      okDanger: true,
+    }).pipe(
       filter(Boolean),
       tap(() => this.featureLoad?.incrLoading()),
       switchMap(() => this.request.leaveEvent(this.eventId())),
-      tap(() => this.toast.info(toastMessage, 'log-out-outline')),
+      tap(() => this.toast.info(EventMainInfoLocalize.EventWasLeft, 'log-out-outline')),
       finalize(() => this.featureLoad?.decrLoading())
     ).subscribe(() => {
       this.refreshInfo();
@@ -175,16 +168,16 @@ export class EventMainInfoComponent {
   }
 
   public deleteEvent(): void {
-    const header = this.local.localizeSync(EventMainInfoLocalize.DeleteQuestion);
-    const message = this.local.localizeSync(EventMainInfoLocalize.CannotBeUndone);
-    const okText = this.local.localizeSync(EventMainInfoLocalize.Delete);
-    const toastMessage = this.local.localizeSync(EventMainInfoLocalize.EventWasDeleted);
-
-    this.confirm.createConfirm({ header, message, okText, okDanger: true }).pipe(
+    this.confirm.createConfirm({
+      header: EventMainInfoLocalize.DeleteQuestion,
+      message: EventMainInfoLocalize.CannotBeUndone,
+      okText: EventMainInfoLocalize.Delete,
+      okDanger: true,
+    }).pipe(
       filter(Boolean),
       tap(() => this.featureLoad?.incrLoading()),
       switchMap(() => this.request.deleteEvent(this.eventId())),
-      tap(() => this.toast.info(toastMessage, 'trash-outline')),
+      tap(() => this.toast.info(EventMainInfoLocalize.EventWasDeleted, 'trash-outline')),
       finalize(() => this.featureLoad?.decrLoading())
     ).subscribe(() => this.router.navigate(['edit']))
   }

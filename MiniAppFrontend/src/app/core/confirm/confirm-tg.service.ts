@@ -10,6 +10,7 @@ export class ConfirmTgService extends ConfirmService {
   constructor() { super(); }
 
   public createConfirm(options: ConfirmOptions): Observable<boolean> {
+    const { header, message, cancelText, okText, okDanger } = this.resolveOptions(options);
     const res$ = new Subject<boolean>();
     return this.tg.miniApp$.pipe(
       tap((miniApp) => {
@@ -19,18 +20,18 @@ export class ConfirmTgService extends ConfirmService {
           return;
         }
         const params = {
-          title: options.header,
-          message: options.message,
+          title: header,
+          message,
           buttons: [
             {
               id: 'ok',
-              text: options.okText ?? 'OK',
-              type: options.okDanger ? 'destructive' : 'default',
+              text: okText ?? 'OK',
+              type: okDanger ? 'destructive' : 'default',
             },
             {
               id: 'cancel',
-              text: options.cancelText,
-              type: options.cancelText ? 'default' : 'cancel',
+              text: cancelText,
+              type: cancelText ? 'default' : 'cancel',
             },
           ],
         };

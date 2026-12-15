@@ -11,7 +11,6 @@ import { VotePageLocalize } from './vote-event-page.localize';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
 import { TelegramService, TodayService } from 'src/app/core/services';
 import { ConfirmService } from 'src/app/core/confirm';
-import { LocalizeService } from 'src/app/shared/localize';
 import { DateOnly } from 'src/app/shared/helpers';
 import { PageCommonModule } from 'src/app/shared';
 import { Observable, of } from 'rxjs';
@@ -59,7 +58,6 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
 
   private readonly tg = inject(TelegramService);
   private readonly confirm = inject(ConfirmService);
-  private readonly local = inject(LocalizeService);
   private readonly joinToast = inject(EventJoinToastService);
   private readonly resultDateToast = inject(EventResultDateToastService);
 
@@ -107,11 +105,14 @@ export class VoteEventPageComponent  implements ViewWillEnter, ViewDidLeave {
   }
 
   canDeactivate(): Observable<boolean> {
-    const header = this.local.localizeSync(VotePageLocalize.LeaveQuestion);
-    const message = this.local.localizeSync(VotePageLocalize.LoseUnsaved);
-    return this.preventLeave
-      ? this.confirm.createConfirm({ header, message })
-      : of(true);
+    if (this.preventLeave) {
+      return this.confirm.createConfirm({
+        header: VotePageLocalize.LeaveQuestion,
+        message: VotePageLocalize.LoseUnsaved,
+      });
+    } else {
+      return of(true);
+    }
   }
 
   public onNoUnsavedChanges(noUnsaved: boolean): void {

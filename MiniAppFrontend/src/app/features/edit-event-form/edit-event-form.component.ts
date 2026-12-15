@@ -162,8 +162,7 @@ export class EditEventFormComponent {
   }
 
   private onSaved(event: EventInfo): void {
-    const mes = this.local.localizeSync(EditEventFormLocalize.HasBeenSaved);
-    this.toast.info(mes, 'cloud-done-outline');
+    this.toast.info(EditEventFormLocalize.HasBeenSaved, 'cloud-done-outline');
 
     this.eventInfo.set(event);
     this.eventAvatarFile.set(null);

@@ -5,7 +5,6 @@ import { finalize, shareReplay, startWith, Subject, switchMap, tap } from 'rxjs'
 import { ResultViewRequestService } from './result-view-request.service';
 import { FeatureLoadDirective } from 'src/app/shared/directives';
 import { ToastService, TodayService } from 'src/app/core/services';
-import { LocalizeService } from 'src/app/shared/localize';
 import { ResultViewLocalize } from './result-view.localize';
 import { DateOnly } from 'src/app/shared/helpers';
 import { ResultDate } from './models';
@@ -24,7 +23,6 @@ export class ResultViewDirective {
   public readonly trimPast = input.required<boolean>();
 
   private readonly toast = inject(ToastService);
-  private readonly localize = inject(LocalizeService);
   private readonly today = inject(TodayService).today;
 
   private readonly request = inject(ResultViewRequestService);
@@ -86,8 +84,7 @@ export class ResultViewDirective {
     if (resDate) {
       this.showModal.emit(resDate);
     } else {
-      const message = this.localize.localizeSync(ResultViewLocalize.ResultDateBecameEmpty);
-      this.toast.warning(message, 'sad-outline');
+      this.toast.warning(ResultViewLocalize.ResultDateBecameEmpty, 'sad-outline');
     }
   }
 

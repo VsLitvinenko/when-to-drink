@@ -80,21 +80,19 @@ export class ResultDateInfoModalComponent {
   }
 
   public notifyResultDate(): void {
-    const header = this.local.localizeSync(ResultViewLocalize.NotifyQuestion);
-    const message = this.local.localizeSync(ResultViewLocalize.NotifyDetails);
-    const okText = this.local.localizeSync(ResultViewLocalize.NotifyAction);
-    const emptyMessage = this.local.localizeSync(ResultViewLocalize.NobodyToNotify);
-
-    this.confirm.createConfirm({ header, message, okText }).pipe(
+    this.confirm.createConfirm({
+      header: ResultViewLocalize.NotifyQuestion,
+      message: ResultViewLocalize.NotifyDetails,
+      okText: ResultViewLocalize.NotifyAction,
+    }).pipe(
       filter(Boolean),
       switchMap(() => this.request.notifyResultDate(this.eventId()))
     ).subscribe((res) => {
       if (res.notificationCooldown) {
         this.notified.emit(new Date(res.notificationCooldown));
-        const sentMessage = this.local.localizeSync(ResultViewLocalize.ResultNotified);
-        this.toast.success(sentMessage, 'notifications-outline');
+        this.toast.success(ResultViewLocalize.ResultNotified, 'notifications-outline');
       } else {
-        this.toast.light(emptyMessage, 'notifications-off-outline');
+        this.toast.light(ResultViewLocalize.NobodyToNotify, 'notifications-off-outline');
       }
     });
   }

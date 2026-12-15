@@ -96,10 +96,7 @@ export class VoteCalendarComponent {
       const refreshUsers = !res.alreadyVoted || res.dates.length === 0;
       this.voteUpdated.emit({ refreshUsers });
     }),
-    tap(() => {
-      const message = this.loc.localizeSync(VoteCalendarLocalize.HasBeenSaved);
-      this.toast.info(message, 'cloud-done-outline');
-    }),
+    tap(() => this.toast.info(VoteCalendarLocalize.HasBeenSaved, 'cloud-done-outline')),
     shareReplay(1)
   );
 

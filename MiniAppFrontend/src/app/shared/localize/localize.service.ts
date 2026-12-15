@@ -1,9 +1,9 @@
-import { inject, Injectable } from '@angular/core';
-import { TelegramService } from 'src/app/core/services';
+
+import { Localization, LocalizationPresetLeaf, LocalizationSet, MaybeLocalizationPresetLeaf } from './localize.model';import { inject, Injectable } from '@angular/core';
 import { first, map, Observable, shareReplay, startWith } from 'rxjs';
-import { Localization, LocalizationPresetLeaf, LocalizationSet } from './localize.model';
-import { inRange } from 'lodash';
+import { TelegramService } from 'src/app/core/services';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { inRange } from 'lodash';
 
 
 @Injectable({
@@ -54,8 +54,8 @@ export class LocalizeService {
     return onlyFirst ? res$.pipe(first()) : res$;
   }
 
-  public localizeSync(value: LocalizationPresetLeaf): string {
-    return value[this.localizationSignal()];
+  public localizeSync(value: MaybeLocalizationPresetLeaf): string {
+    return typeof value === 'string' ? value : value[this.localizationSignal()];
   }
 
   public localizeMany(value: LocalizationPresetLeaf, n: number, onlyFirst?: boolean): Observable<string> {

@@ -2,9 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, input, linkedSignal, model } from '@angular/core';
 import { IonAvatar, IonIcon, IonItem, IonLabel, IonList } from '@ionic/angular';
 import { imageCompress, ImageCompressOptions } from '../../helpers';
-import { ToastService } from 'src/app/core/services';
-import { LocalizePipe, LocalizeService } from '../../localize';
 import { ImageLoaderLocalize } from './image-loader.localize';
+import { ToastService } from 'src/app/core/services';
+import { LocalizePipe } from '../../localize';
 import { ImgLoadDirective } from '../../directives';
 
 @Component({
@@ -40,7 +40,6 @@ export class ImageLoaderComponent {
   });
 
   private readonly toast = inject(ToastService);
-  private readonly localize = inject(LocalizeService);
   protected readonly ImageLoaderLocalize = ImageLoaderLocalize;
 
   constructor() { }
@@ -53,8 +52,7 @@ export class ImageLoaderComponent {
     if (!file) {
       return;
     } else if (!file.type.startsWith('image/')) {
-      const message = this.localize.localizeSync(ImageLoaderLocalize.UnsupportedFileFormat);
-      this.toast.error(message);
+      this.toast.error(ImageLoaderLocalize.UnsupportedFileFormat);
       return;
     }
 
